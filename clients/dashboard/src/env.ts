@@ -12,6 +12,8 @@ type RuntimeConfig = {
   inactivityIdleMs: number;
   /** Warning-countdown length (ms) before auto sign-out. */
   inactivityWarningMs: number;
+  /** Per-deployment default UI language (BCP 47); the i18n fallback when nothing is persisted/detected. */
+  defaultLanguage: string;
 };
 
 // Dashboard defaults: 20 minutes idle, then a 60-second warning.
@@ -37,6 +39,7 @@ export async function loadRuntimeConfig(): Promise<void> {
     defaultTenant: cfg.defaultTenant ?? "acme",
     inactivityIdleMs: positiveOr(cfg.inactivityIdleMs, DEFAULT_INACTIVITY_IDLE_MS),
     inactivityWarningMs: positiveOr(cfg.inactivityWarningMs, DEFAULT_INACTIVITY_WARNING_MS),
+    defaultLanguage: cfg.defaultLanguage ?? "en-US",
   };
 }
 
@@ -54,4 +57,5 @@ export const env = {
   get defaultTenant(): string { return get().defaultTenant; },
   get inactivityIdleMs(): number { return get().inactivityIdleMs; },
   get inactivityWarningMs(): number { return get().inactivityWarningMs; },
+  get defaultLanguage(): string { return get().defaultLanguage; },
 };
