@@ -27,6 +27,13 @@ public class ApplicationUserConfig : IEntityTypeConfiguration<FshUser>
         builder
             .HasIndex(u => u.IntId)
             .IsUnique();
+
+        // A BCP-47 tag is short and bounded; 10 covers language-script-region (zh-Hant-TW). Writes are
+        // additionally constrained to SupportedCultures.Tags by UpdateUserCommandValidator, so this is
+        // the storage-level backstop, not the validation.
+        builder
+            .Property(u => u.Locale)
+                .HasMaxLength(10);
     }
 }
 
@@ -51,6 +58,13 @@ public class ApplicationRoleClaimConfig : IEntityTypeConfiguration<FshRoleClaim>
             .ToTable("RoleClaims", IdentityModuleConstants.SchemaName);
 
         //builder.HasKey(rc => rc.Id);
+
+        // One row per grant. ClaimValue is nullable and PostgreSQL treats NULLs as distinct here,
+        // which is fine: a null-valued claim grants nothing and the permission sync removes it.
+        builder
+            .HasIndex(rc => new { rc.RoleId, rc.ClaimType, rc.ClaimValue })
+            .IsUnique()
+            .HasDatabaseName(RoleClaimUniqueness.IndexName);
     }
 }
 

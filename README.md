@@ -29,7 +29,7 @@ You scaffold with the `fsh` CLI and get the **complete, detached source** — ev
 dotnet tool install -g FullStackHero.CLI
 fsh new MyApp
 cd MyApp
-dotnet run --project src/Host/FSH.Starter.AppHost   # 🎉 whole stack up: API + React app + Postgres + Redis + MinIO
+dotnet run --project src/Host/FSH.Starter.AppHost   # 🎉 whole stack up: API + React app + Postgres + Valkey + RustFS
 ```
 
 > Then open the **Aspire dashboard** at `https://localhost:15888`, the **API + Scalar docs** at `https://localhost:7030/scalar`, the **dashboard app** at `http://localhost:5174`. Sign in with a seeded demo account (e.g. `admin@acme.com` / `Password123!`).
@@ -42,19 +42,19 @@ dotnet run --project src/Host/FSH.Starter.AppHost   # 🎉 whole stack up: API +
 - **.NET 10 · C# latest · Minimal APIs · [Mediator](https://github.com/martinothamar/Mediator) (source-generated CQRS) · FluentValidation**
 - **EF Core 10** on **PostgreSQL** (Npgsql), with domain events, the specification pattern, soft-delete + audit interceptors, and `DbContext`s.
 - **JWT auth + ASP.NET Identity** — issuance/refresh, roles & fine-grained permissions, rate-limited auth, password policies, sessions, impersonation.
-- **Cross-cutting**: HybridCache on **Redis**, **Hangfire** jobs, presigned S3/**MinIO** storage, mailing, idempotency, rate limiting, API versioning, RFC 9457 `ProblemDetails`.
+- **Cross-cutting**: HybridCache on **Valkey** (Redis-compatible), **Hangfire** jobs, presigned S3 storage (**RustFS** locally), mailing, idempotency, rate limiting, API versioning, RFC 9457 `ProblemDetails`.
 - **Observability**: Serilog structured logging + **OpenTelemetry** traces/metrics/logs, health probes, security/exception auditing.
 - **Docs**: **OpenAPI** + the **Scalar** API reference UI.
 
 ### Front-end — one React 19 app
-- **`clients/dashboard`** (client app): **React 19 + Vite 7 + TypeScript**, **TanStack Query v5**, **React Router 7**, **Radix + Tailwind v4** (shadcn-style), real-time via **SignalR**/**SSE**.
+- **`clients/dashboard`** (client app): **React 19 + Vite 8 + TypeScript 6**, **TanStack Query v5**, **React Router 7**, **Radix + Tailwind v4** (shadcn-style), real-time via **SignalR**/**SSE**.
 - Runtime config (`/config.json`, no rebuild per environment), hand-written typed API client.
 
 ### Modules (bounded contexts)
 **Identity · Billing · Catalog · Tickets · Chat · Files · Webhooks · Auditing · Notifications** — each a runtime project plus a `.Contracts` project (its only public surface).
 
 ### Cloud-native & DevOps
-- **.NET Aspire** orchestrates the entire stack locally with one command (Redis + RedisInsight, MinIO, migrator, demo-seeder, API, and React app).
+- **.NET Aspire** orchestrates the entire stack locally with one command (Postgres + pgAdmin, Valkey + RedisInsight, RustFS, migrator, demo-seeder, API, and React app).
 - A one-shot **DbMigrator** (migrations are never run at API startup), and the **`fsh` CLI** + `dotnet new` template for distribution.
 
 ---
@@ -91,7 +91,7 @@ git clone https://github.com/fullstackhero/dotnet-starter-kit.git MyApp && cd My
 dotnet run --project src/Host/FSH.Starter.AppHost
 ```
 
-> **Prerequisites:** [.NET 10 SDK](https://dotnet.microsoft.com/download) · [Docker](https://www.docker.com/) (Postgres/Redis/MinIO via Aspire) · [Node 20+](https://nodejs.org/) (for the React app).
+> **Prerequisites:** [.NET 10 SDK](https://dotnet.microsoft.com/download) · [Docker](https://www.docker.com/) (Postgres/Valkey/RustFS via Aspire) · [Node 20.19+ or 22.13+](https://nodejs.org/) (for the React app).
 
 **`fsh` commands:** `new` · `doctor` · `info` · `update` · `--version`. Full reference → [fullstackhero.net/docs/cli](https://fullstackhero.net/docs/cli/).
 
@@ -101,13 +101,13 @@ dotnet run --project src/Host/FSH.Starter.AppHost
 
 | Backend | | Frontend | |
 |---|---|---|---|
-| Runtime | .NET 10 / C# latest | Framework | React 19 + Vite 7 + TS 5 |
+| Runtime | .NET 10 / C# latest | Framework | React 19 + Vite 8 + TS 6 |
 | API | Minimal APIs + Mediator (CQRS) | Data | TanStack Query v5 |
 | Validation | FluentValidation | Routing | React Router 7 |
 | ORM / DB | EF Core 10 / PostgreSQL | UI | Radix + Tailwind v4 (shadcn) |
 | Auth | JWT + ASP.NET Identity | Realtime | SignalR · SSE |
-| Cache / Jobs | Redis · Hangfire | | |
-| Storage | S3 / MinIO (presigned) | **Infra** | |
+| Cache / Jobs | Valkey · Hangfire | | |
+| Storage | S3 / RustFS (presigned) | **Infra** | |
 | Docs | OpenAPI + Scalar | Orchestration | .NET Aspire |
 | Observability | Serilog + OpenTelemetry |
 
@@ -120,7 +120,7 @@ dotnet run --project src/Host/FSH.Starter.AppHost
 | `src/BuildingBlocks/` | Shared framework libraries (Core, Persistence, Web, Caching, Eventing, Eventing.Abstractions, Jobs, Mailing, Storage) |
 | `src/Modules/{Name}/` | Bounded contexts — each with a runtime project + a `.Contracts` project (its public API) |
 | `src/Host/FSH.Starter.Api` | Composition-root Web API host |
-| `src/Host/FSH.Starter.AppHost` | .NET Aspire orchestrator (Postgres, Redis, MinIO, migrator, API, React app) |
+| `src/Host/FSH.Starter.AppHost` | .NET Aspire orchestrator (Postgres, Valkey, RustFS, migrator, API, React app) |
 | `src/Host/FSH.Starter.DbMigrator` | One-shot migrate/seed runner (DB is **not** migrated at API startup) |
 | `clients/dashboard` | The React app |
 

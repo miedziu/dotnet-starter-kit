@@ -1,6 +1,8 @@
 using FSH.Framework.Eventing.Inbox;
 using FSH.Framework.Eventing.Outbox;
 using FSH.Framework.Persistence.Context;
+using FSH.Framework.Persistence;
+using FSH.Framework.Shared.Persistence;
 using FSH.Modules.Identity.Domain;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -10,7 +12,6 @@ namespace FSH.Modules.Identity.Data;
 public sealed class IdentityDbContext(DbContextOptions<IdentityDbContext> options)
     : BaseDbContext(options)
 {
-
     public DbSet<FshUser> Users => Set<FshUser>();
     public DbSet<FshRole> Roles => Set<FshRole>();
     public DbSet<IdentityUserClaim<string>> UserClaims => Set<IdentityUserClaim<string>>();
@@ -44,7 +45,5 @@ public sealed class IdentityDbContext(DbContextOptions<IdentityDbContext> option
         base.OnModelCreating(modelBuilder);
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(IdentityDbContext).Assembly);
 
-        modelBuilder.ApplyConfiguration(new OutboxMessageConfiguration(IdentityModuleConstants.SchemaName));
-        modelBuilder.ApplyConfiguration(new InboxMessageConfiguration(IdentityModuleConstants.SchemaName));
     }
 }

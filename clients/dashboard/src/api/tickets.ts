@@ -38,7 +38,7 @@ export type TicketDto = {
   resolvedAtUtc?: string | null;
   closedAtUtc?: string | null;
   commentCount: number;
-  deletedOnUtc?: string | null;
+  deletedAtUtc?: string | null;
   deletedBy?: string | null;
 };
 

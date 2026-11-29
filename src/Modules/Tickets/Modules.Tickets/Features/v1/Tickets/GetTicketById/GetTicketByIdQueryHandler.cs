@@ -1,6 +1,7 @@
 using FSH.Framework.Core.Exceptions;
 using FSH.Modules.Identity.Contracts.Services;
 using FSH.Modules.Tickets.Contracts.Dtos;
+using FSH.Modules.Tickets.Localization;
 using FSH.Modules.Tickets.Contracts.v1.Tickets;
 using FSH.Modules.Tickets.Data;
 using FSH.Modules.Tickets.Domain;
@@ -25,7 +26,8 @@ public sealed class GetTicketByIdQueryHandler(
 
         if (ticket is null)
         {
-            throw new NotFoundException($"Ticket {query.TicketId} not found.");
+            throw new NotFoundException($"Ticket {query.TicketId} not found.")
+                .Localized<TicketsResources>("Tickets.TicketNotFound", query.TicketId);
         }
 
         int commentCount = await dbContext.TicketComments

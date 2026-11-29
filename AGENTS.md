@@ -24,7 +24,7 @@ front-end. Auth, auditing, billing, files, chat and more are first-class.
 | `src/BuildingBlocks/` | Shared framework libraries (Core, Persistence, Web, Caching, Eventing, Jobs, Mailing, Storage, Shared…). |
 | `src/Modules/{Name}/` | Bounded contexts. Each has a runtime project + a `.Contracts` project (its only public API). |
 | `src/Host/FSH.Starter.Api` | Composition-root Web API host. |
-| `src/Host/FSH.Starter.AppHost` | .NET Aspire orchestrator (Redis, MinIO, migrator, API). |
+| `src/Host/FSH.Starter.AppHost` | .NET Aspire orchestrator (Postgres, Redis, RustFS, migrator, API, **both React apps**). |
 | `src/Host/FSH.Starter.DbMigrator` | One-shot migrate/seed runner. DB is **not** migrated at API startup. |
 | `src/Host/FSH.Starter.Migrations.PostgreSQL` | All EF migrations, organized per-module by folder. |
 | `clients/dashboard` | The React app. |
@@ -33,7 +33,7 @@ front-end. Auth, auditing, billing, files, chat and more are first-class.
 
 | Backend | | Frontend | |
 |---|---|---|---|
-| Framework | .NET 10 / C# latest | Framework | React 19 + Vite 7 + TS 5.x |
+| Framework | .NET 10 / C# latest | Framework | React 19 + Vite 8 + TS 6.x |
 | CQRS | Mediator 3.x (source-gen) | Data | TanStack Query v5 |
 | Validation | FluentValidation 12.x | Routing | React Router 7 |
 | ORM / DB | EF Core 10 / PostgreSQL (Npgsql) | UI | Radix + Tailwind v4 + CVA (shadcn) |
@@ -46,7 +46,7 @@ front-end. Auth, auditing, billing, files, chat and more are first-class.
 ## Build & run
 
 ```bash
-# Stack (Redis + MinIO + migrator + API + dashboard React app)
+# Whole stack (Postgres + pgAdmin + Redis + RustFS + migrator + API + both React apps)
 dotnet run --project src/Host/FSH.Starter.AppHost   # one-time: npm install in clients/dashboard
 
 dotnet build src/FSH.Starter.slnx                   # build backend
@@ -61,9 +61,10 @@ dotnet run --project src/Host/FSH.Starter.DbMigrator -- apply [--seed]
 dotnet run --project src/Host/FSH.Starter.DbMigrator -- list-pending
 ```
 
-**Ports:** API 7030 (https)/5030 (http) · dashboard 5174 · Postgres 5432 · Redis 6379 · MinIO 9000/9001.
 
 ## Branching
+=======
+**Ports:** API 7030 (https)/5030 (http) · dashboard 5174 · Postgres 5432 · pgAdmin 5050 · Valkey 6379 · RustFS 9000/9001 (S3 API/console).
 
 Single long-lived branch: **`main`** (the default) — there is **no `develop`**. Branch from and target `main`; stable releases are cut from `v*` tags.
 
@@ -71,13 +72,15 @@ Single long-lived branch: **`main`** (the default) — there is **no `develop`**
 
 1. **Module boundaries** — a module references another module only through its `.Contracts` project, never its runtime project.
 2. **Registering a module touches FOUR places** — `Program.cs` Mediator `o.Assemblies` (two markers each) + `moduleAssemblies` array, **and the identical pair in `DbMigrator/Program.cs`**. A missing Mediator marker = handlers silently undiscovered. See `architecture.md`.
-3. **`src/BuildingBlocks`**— shared by every module, wide blast radius.
+3. **Do NOT modify `src/BuildingBlocks`** without explicit approval — shared by every module, wide blast radius.
 4. **Mediator handlers must be `public sealed`**, return `ValueTask<T>`, and `.ConfigureAwait(false)` every await.
 5. **Structured logging only** — no string interpolation in log messages; use message templates / `[LoggerMessage]`.
 6. **Propagate `CancellationToken`** into every EF/IO call; add as `= default` on public service methods.
 7. **Every command handler + paginated query handler needs a validator** (`{Name}Validator`).
 8. **Frontend: pass per-call data through `mutate(arg)`**, never via state the mutation callbacks close over (execute-time race). See `frontend/shared.md`.
+<!--#if (includeTools) -->
 9. **Docs + changelog travel with the change** — a user-facing change (feature, endpoint, config, infra, breaking change) isn't done until the **separate docs repo** (`github.com/fullstackhero/docs`, the Astro site) is updated to match **and** a changelog entry is added (`src/content/docs/changelog/`). Don't let the docs drift from the code.
+<!--#endif -->
 
 ## Rules index — read the relevant file before you work
 
@@ -93,10 +96,12 @@ Single long-lived branch: **`main`** (the default) — there is **no `develop`**
 | Background jobs (Hangfire), recurring jobs | `jobs.md` |
 | Outbound HTTP resilience (Polly) | `resilience.md` |
 | Files/blobs, presigned uploads, providers | `storage.md` |
-| CORS, security headers, rate limiting, idempotency | `security.md` |
+
+| CORS, security headers, rate limiting, idempotency, front-end link origins | `security.md` |
 | SignalR / SSE backend | `realtime.md` |
 | Logging, correlation, OpenTelemetry | `logging.md` |
-| **Modifying `src/BuildingBlocks`** (read first) | `buildingblocks-protection.md` |
+| Localization (i18n), request culture, resource catalogs, localized exceptions | `localization.md` |
+| **Modifying `src/BuildingBlocks`** (read first — it's protected) | `buildingblocks-protection.md` |
 | A specific module's quirks | `modules/{module}.md` (identity, chat, files, webhooks, auditing, billing, catalog, tickets, notifications) |
 
 **Frontend** (`.agents/rules/frontend/`)
@@ -117,7 +122,7 @@ records for DTOs/events/value objects · `default!` for required non-nullable st
 
 - **Feature** — Contracts command/query → handler → validator → endpoint → wire in module `MapEndpoints()`. Details: `api-conventions.md`.
 - **Module** — new `Modules.{Name}` + `.Contracts`, implement `IModule` w/ assembly-level `[assembly: FshModule(typeof(XModule), order)]`, register in **all four places**, add migration folder. Details: `architecture.md`.
-- **React page** — API module (`src/api/`) → page → register lazy route → (admin) mirror permission + RouteGuard. Details: `frontend/shared.md`.
+- **React page** — API module (`src/api/`) → English keys in `src/locales/en-US/{ns}.json` → page → register lazy route → (admin) mirror permission + RouteGuard. Details: `frontend/shared.md`.
 
 ## AI tooling resources
 

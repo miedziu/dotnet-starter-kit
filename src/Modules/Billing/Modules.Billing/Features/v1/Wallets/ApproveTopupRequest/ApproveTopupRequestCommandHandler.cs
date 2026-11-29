@@ -12,7 +12,7 @@ public sealed class ApproveTopupRequestCommandHandler(
     {
         ArgumentNullException.ThrowIfNull(command);
 
-        // For root, operate on the request's own tenant; for non-root, callerTenantId equals request.TenantId.
+        // For root, operate on the request's own tenant; for non-root.
         var invoice = await billing.CreateTopupInvoiceAsync(command.Id, cancellationToken)
             .ConfigureAwait(false);
 

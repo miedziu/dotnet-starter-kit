@@ -52,12 +52,10 @@ internal sealed class IdentityDbInitializer(
             if (await roleManager.Roles.SingleOrDefaultAsync(r => r.Name == roleName, ct)
                 is not FshRole role)
             {
-                // create role - roles are global (shared across tenants)
                 role = new FshRole(roleName, $"{roleName} Role");
                 await roleManager.CreateAsync(role);
             }
 
-            // Assign permissions
             if (roleName == RoleConstants.Basic)
             {
                 await AssignPermissionsToRoleAsync(context, PermissionConstants.Basic, role, ct);
@@ -94,17 +92,26 @@ internal sealed class IdentityDbInitializer(
             await dbContext.RoleClaims.AddAsync(claim, ct);
         }
 
-        // Save changes to the database context
-        if (newClaims.Count != 0)
+        if (newClaims.Count == 0)
         {
-            await dbContext.SaveChangesAsync(ct);
+            return;
         }
 
+        try
+        {
+            await dbContext.SaveChangesAsync(ct);
+            return;
+        }
+        catch (DbUpdateException ex) when (RoleClaimUniqueness.IsDuplicateRoleClaim(ex))
+        {
+            dbContext.ChangeTracker.Clear();
+        }
+
+        logger.LogRoleClaimsAlreadyInserted(role.Name);
     }
 
     private async Task SeedSystemGroupsAsync(CancellationToken ct = default)
     {
-        // Seed "All Users" default group - all new users are automatically added to this group
         const string allUsersGroupName = "All Users";
         var allUsersGroup = await context.Groups
             .AsNoTracking()
@@ -126,7 +133,6 @@ internal sealed class IdentityDbInitializer(
             }
         }
 
-        // Seed "Administrators" group with Admin role
         const string administratorsGroupName = "Administrators";
         var administratorsGroup = await context.Groups
             .AsNoTracking()
@@ -150,7 +156,6 @@ internal sealed class IdentityDbInitializer(
 
         await context.SaveChangesAsync(ct);
 
-        // Assign Admin role to Administrators group
         var adminRole = await roleManager.FindByNameAsync(RoleConstants.Admin);
         if (adminRole is not null)
         {
@@ -161,7 +166,6 @@ internal sealed class IdentityDbInitializer(
             if (existingGroupRole is null)
             {
                 context.GroupRoles.Add(GroupRole.Create(administratorsGroup.Id, adminRole.Id));
-
                 await context.SaveChangesAsync(ct);
                 if (logger.IsEnabled(LogLevel.Information))
                 {
@@ -182,7 +186,7 @@ internal sealed class IdentityDbInitializer(
         if (await userManager.Users.FirstOrDefaultAsync(u => u.Email == adminEmail, ct)
             is not FshUser adminUser)
         {
-            string adminUserName = $"{RoleConstants.Admin}".ToUpperInvariant();
+            string adminUserName = "{RoleConstants.Admin}".ToUpperInvariant();
             adminUser = new FshUser
             {
                 FirstName = RoleConstants.Admin,
@@ -204,10 +208,6 @@ internal sealed class IdentityDbInitializer(
             var initialPassword = ResolveInitialAdminPassword();
             var password = new PasswordHasher<FshUser>();
             adminUser.PasswordHash = password.HashPassword(adminUser, initialPassword);
-            // The IdentityResult MUST be checked: a silent failure here (e.g. a password-policy
-            // rejection or a transient DB error) would otherwise mark provisioning "Completed" with no
-            // admin user — an unrecoverable tenant with no login. Throwing surfaces it as a Failed
-            // provisioning step that the operator can retry.
             var createResult = await userManager.CreateAsync(adminUser);
             if (!createResult.Succeeded)
             {
@@ -217,7 +217,6 @@ internal sealed class IdentityDbInitializer(
             }
         }
 
-        // Assign role to user
         if (!await userManager.IsInRoleAsync(adminUser, RoleConstants.Admin))
         {
             if (logger.IsEnabled(LogLevel.Information))
@@ -228,15 +227,6 @@ internal sealed class IdentityDbInitializer(
         }
     }
 
-    /// <summary>
-    /// Resolve the initial password for the admin user being seeded into a tenant.
-    /// Lookup order:
-    ///   1. <c>Seed:DefaultAdminPassword</c> from configuration — covers the framework's
-    ///      root-tenant seed at startup and any test-host bootstrap. Operators set this
-    ///      via env var / user-secrets / production secrets manager.
-    /// Throws if neither source supplies a password — refusing to seed is safer than
-    /// minting an admin user with a predictable secret.
-    /// </summary>
     private string ResolveInitialAdminPassword()
     {
         var fromConfig = configuration["Seed:DefaultAdminPassword"];

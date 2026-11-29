@@ -18,7 +18,22 @@ public interface IStorageService
         string path,
         CancellationToken ct = default);
 
+    /// <summary>
+    /// Returns the stored size in bytes, or <c>0</c> when the object is unknown.
+    /// </summary>
+    Task<long> GetSizeAsync(string path, CancellationToken ct = default);
+
     Task RemoveAsync(string path, CancellationToken ct = default);
+
+    /// <summary>
+    /// Server-side copy of the object at <paramref name="sourceKey"/> to <paramref name="destinationKey"/>,
+    /// overwriting any object already there. The source is left in place. Unlike
+    /// <see cref="RemoveAsync"/>, a failure throws (including a missing source), because callers move
+    /// objects with copy → update the reference → delete, and must not delete what they failed to copy.
+    /// Used by the Files module to move an object between the <c>public/</c> and <c>private/</c>
+    /// visibility roots (see <c>StorageVisibilityRoot</c>).
+    /// </summary>
+    Task CopyAsync(string sourceKey, string destinationKey, CancellationToken ct = default);
 
     /// <summary>
     /// Mint a short-lived presigned PUT URL the browser uses to upload bytes directly to S3-compatible storage.

@@ -1,5 +1,6 @@
 using FSH.Modules.Auditing.Contracts;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 
 namespace FSH.Modules.Auditing.Persistence;
@@ -13,18 +14,18 @@ namespace FSH.Modules.Auditing.Persistence;
 /// </summary>
 public sealed class AuditRetentionJob
 {
-    private readonly AuditDbContext _db;
+    private readonly IServiceScopeFactory _scopeFactory;
     private readonly AuditRetentionOptions _opts;
     private readonly TimeProvider _timeProvider;
     private readonly ILogger<AuditRetentionJob> _logger;
 
     public AuditRetentionJob(
-        AuditDbContext db,
+        IServiceScopeFactory scopeFactory,
         AuditRetentionOptions opts,
         TimeProvider timeProvider,
         ILogger<AuditRetentionJob> logger)
     {
-        _db = db;
+        _scopeFactory = scopeFactory;
         _opts = opts;
         _timeProvider = timeProvider;
         _logger = logger;
@@ -40,10 +41,8 @@ public sealed class AuditRetentionJob
 
         var now = _timeProvider.GetUtcNow().UtcDateTime;
         long total = 0;
-        total += await SweepAsync(AuditEventType.Activity, now.AddDays(-_opts.ActivityRetentionDays), ct).ConfigureAwait(false);
-        total += await SweepAsync(AuditEventType.EntityChange, now.AddDays(-_opts.EntityChangeRetentionDays), ct).ConfigureAwait(false);
-        total += await SweepAsync(AuditEventType.Security, now.AddDays(-_opts.SecurityRetentionDays), ct).ConfigureAwait(false);
-        total += await SweepAsync(AuditEventType.Exception, now.AddDays(-_opts.ExceptionRetentionDays), ct).ConfigureAwait(false);
+        ct.ThrowIfCancellationRequested();
+        total += await PurgeTenantAsync(now, ct).ConfigureAwait(false);
 
         if (_logger.IsEnabled(LogLevel.Information))
         {
@@ -51,7 +50,29 @@ public sealed class AuditRetentionJob
         }
     }
 
-    private async Task<long> SweepAsync(AuditEventType eventType, DateTime cutoffUtc, CancellationToken ct)
+    private async Task<long> PurgeTenantAsync(DateTime now, CancellationToken ct)
+    {
+        try
+        {
+            using var scope = _scopeFactory.CreateScope();
+            var db = scope.ServiceProvider.GetRequiredService<AuditDbContext>();
+            long total = 0;
+            total += await SweepAsync(db, AuditEventType.Activity, now.AddDays(-_opts.ActivityRetentionDays), ct).ConfigureAwait(false);
+            total += await SweepAsync(db, AuditEventType.EntityChange, now.AddDays(-_opts.EntityChangeRetentionDays), ct).ConfigureAwait(false);
+            total += await SweepAsync(db, AuditEventType.Security, now.AddDays(-_opts.SecurityRetentionDays), ct).ConfigureAwait(false);
+            total += await SweepAsync(db, AuditEventType.Exception, now.AddDays(-_opts.ExceptionRetentionDays), ct).ConfigureAwait(false);
+            return total;
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            // One tenant's database being unreachable must not keep the other tenants' audit rows around.
+            _logger.LogError(ex, "[Auditing] retention purge failed.");
+            return 0;
+        }
+    }
+
+    private async Task<long> SweepAsync(
+        AuditDbContext db, AuditEventType eventType, DateTime cutoffUtc, CancellationToken ct)
     {
         long swept = 0;
         var typeId = (int)eventType;
@@ -61,10 +82,10 @@ public sealed class AuditRetentionJob
         {
             // Sub-query trick: ExecuteDeleteAsync doesn't support TOP/LIMIT
             // directly, so we filter to a bounded id-set first.
-            var deleted = await _db.AuditRecords
+            var deleted = await db.AuditRecords
                 .Where(a => a.EventType == typeId
                     && a.OccurredAtUtc < cutoffUtc
-                    && _db.AuditRecords
+                    && db.AuditRecords
                         .Where(b => b.EventType == typeId && b.OccurredAtUtc < cutoffUtc)
                         .OrderBy(b => b.OccurredAtUtc)
                         .Select(b => b.Id)

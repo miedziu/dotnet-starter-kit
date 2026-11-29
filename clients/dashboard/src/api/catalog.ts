@@ -18,7 +18,7 @@ export type BrandDto = {
   logoUrl?: string | null;
   createdAtUtc: string;
   updatedAtUtc?: string | null;
-  deletedOnUtc?: string | null;
+  deletedAtUtc?: string | null;
   deletedBy?: string | null;
 };
 
@@ -96,7 +96,7 @@ export type CategoryDto = {
   parentCategoryId?: string | null;
   createdAtUtc: string;
   updatedAtUtc?: string | null;
-  deletedOnUtc?: string | null;
+  deletedAtUtc?: string | null;
   deletedBy?: string | null;
 };
 
@@ -217,7 +217,7 @@ export type ProductDto = {
   images: ProductImageDto[];
   createdAtUtc: string;
   updatedAtUtc?: string | null;
-  deletedOnUtc?: string | null;
+  deletedAtUtc?: string | null;
   deletedBy?: string | null;
 };
 

@@ -1,10 +1,13 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { useTranslation } from "react-i18next";
+import type { TFunction } from "i18next";
 import { Receipt } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
   getMyInvoices,
   type InvoiceDto,
+  invoiceStatusKey,
   type InvoiceStatus,
 } from "@/api/billing";
 import { useAuth } from "@/auth/use-auth";
@@ -22,26 +25,17 @@ import {
   ToneIconTile,
   type EntityStatusTone,
 } from "@/components/list";
+
 import { Button } from "@/components/ui/button";
 import { ApiRequestError } from "@/lib/api-client";
-import { formatDate } from "@/lib/list-helpers";
+import { formatDate, formatMoney } from "@/lib/list-helpers";
+
 
 const PAGE_SIZE = 20;
 
 // ────────────────────────────────────────────────────────────────────
 // Pure helpers — module scope so they're not re-allocated each render.
 // ────────────────────────────────────────────────────────────────────
-
-function formatMoney(amount: number, currency: string) {
-  try {
-    return new Intl.NumberFormat(undefined, {
-      style: "currency",
-      currency,
-    }).format(amount);
-  } catch {
-    return `${amount.toFixed(2)} ${currency}`;
-  }
-}
 
 function formatPeriod(year: number, month: number) {
   return `${year}-${String(month).padStart(2, "0")}`;
@@ -69,6 +63,7 @@ const DESKTOP_GRID =
 // ────────────────────────────────────────────────────────────────────
 
 export function InvoicesPage() {
+  const { t } = useTranslation("subscription");
   const { user } = useAuth();
   const [pageNumber, setPageNumber] = useState(1);
   const query = useQuery({
@@ -115,7 +110,7 @@ export function InvoicesPage() {
     query.error instanceof ApiRequestError
       ? query.error.problem?.detail ?? query.error.message
       : query.error
-        ? "Failed to load invoices."
+        ? t("invoices.loadError")
         : null;
 
   const searchActive = search.trim().length > 0;
@@ -126,16 +121,16 @@ export function InvoicesPage() {
     <div className="space-y-4 sm:space-y-6">
       <EntityPageHeader
         icon={Receipt}
-        title="Invoices"
+        title={t("invoices.title")}
         total={query.data?.totalCount ?? null}
         unit="invoice"
-        description="Your tenant's billing history, newest first."
+        description={t("invoices.description")}
       />
 
       <EntitySearch
         value={search}
         onChange={setSearch}
-        placeholder="Search by invoice number, status, or period…"
+        placeholder={t("invoices.searchPlaceholder")}
       />
 
       {errorMessage && <ErrorBand message={errorMessage} />}
@@ -145,11 +140,11 @@ export function InvoicesPage() {
       ) : filtered.length === 0 ? (
         <EntityEmpty
           icon={Receipt}
-          title={searchActive ? "No invoices found" : "No invoices yet"}
+          title={searchActive ? t("invoices.empty.foundTitle") : t("invoices.empty.emptyTitle")}
           body={
             searchActive
-              ? `Nothing matches "${search.trim()}". Try a different term or clear the search.`
-              : "Once your tenant has been billed for a period, invoices will appear here."
+              ? t("invoices.empty.foundBody", { term: search.trim() })
+              : t("invoices.empty.emptyBody")
           }
           action={
             searchActive ? (
@@ -158,7 +153,7 @@ export function InvoicesPage() {
                 onClick={() => setSearch("")}
                 className="h-9 rounded-lg px-4 text-[13px]"
               >
-                Clear search
+                {t("invoices.clearSearch")}
               </Button>
             ) : undefined
           }
@@ -167,18 +162,13 @@ export function InvoicesPage() {
         <div>
           <div className="mb-3 flex items-center justify-between">
             <p className="text-[12px] font-medium text-[var(--color-muted-foreground)]">
-              {searchActive ? (
-                <>
-                  {filtered.length} invoice{filtered.length === 1 ? "" : "s"} matched
-                  on this page
-                </>
-              ) : (
-                <>
-                  Showing {sorted.length} of {totalCount} invoice
-                  {totalCount === 1 ? "" : "s"}
-                  {totalPages > 1 ? ` · page ${pageNumber} of ${totalPages}` : ""}
-                </>
-              )}
+              {searchActive
+                ? t("invoices.matched", { count: filtered.length })
+                : `${t("invoices.showing", { shown: sorted.length, count: totalCount })}${
+                    totalPages > 1
+                      ? t("invoices.pageSuffix", { page: pageNumber, totalPages })
+                      : ""
+                  }`}
             </p>
           </div>
 
@@ -192,11 +182,11 @@ export function InvoicesPage() {
           {/* Desktop: table */}
           <EntityListCard className="hidden md:block">
             <EntityListHeader className={DESKTOP_GRID}>
-              <span>Invoice #</span>
-              <span>Customer</span>
-              <span className="text-right">Amount</span>
-              <span>Status</span>
-              <span>Due date</span>
+              <span>{t("invoices.col.number")}</span>
+              <span>{t("invoices.col.customer")}</span>
+              <span className="text-right">{t("invoices.col.amount")}</span>
+              <span>{t("invoices.col.status")}</span>
+              <span>{t("invoices.col.dueDate")}</span>
             </EntityListHeader>
             {filtered.map((invoice, i) => (
               <DesktopRow
@@ -228,7 +218,13 @@ export function InvoicesPage() {
 // Subcomponents
 // ────────────────────────────────────────────────────────────────────
 
+function statusLabel(status: InvoiceStatus, t: TFunction<"subscription">): string {
+  const key = invoiceStatusKey(status);
+  return key ? t(key) : status;
+}
+
 function MobileCard({ invoice }: { invoice: InvoiceDto }) {
+  const { t } = useTranslation("subscription");
   return (
     <Link
       to={`/invoices/${invoice.id}`}
@@ -242,11 +238,11 @@ function MobileCard({ invoice }: { invoice: InvoiceDto }) {
                 {invoice.invoiceNumber}
               </code>
               <EntityStatusBadge tone={statusTone(invoice.status)}>
-                {invoice.status}
+                {statusLabel(invoice.status, t)}
               </EntityStatusBadge>
             </div>
             <p className="mt-0.5 font-mono text-[11px] text-[var(--color-muted-foreground)]">
-              period {formatPeriod(invoice.periodYear, invoice.periodMonth)}
+              {t("invoices.period", { period: formatPeriod(invoice.periodYear, invoice.periodMonth) })}
             </p>
           </div>
         </div>
@@ -256,7 +252,7 @@ function MobileCard({ invoice }: { invoice: InvoiceDto }) {
           </div>
           {invoice.dueAtUtc && invoice.status === "Issued" && (
             <div className="mt-0.5 font-mono text-[10.5px] text-[var(--color-warning)]">
-              due {formatDate(invoice.dueAtUtc)}
+              {t("invoices.due", { date: formatDate(invoice.dueAtUtc) })}
             </div>
           )}
         </div>
@@ -272,6 +268,7 @@ function DesktopRow({
   invoice: InvoiceDto;
   isLast: boolean;
 }) {
+  const { t } = useTranslation("subscription");
   const navigate = useNavigate();
   return (
     <EntityListRow
@@ -287,17 +284,17 @@ function DesktopRow({
             {invoice.invoiceNumber}
           </code>
           <span className="mt-0.5 block truncate font-mono text-[11px] text-[var(--color-muted-foreground)]">
-            period {formatPeriod(invoice.periodYear, invoice.periodMonth)}
+            {t("invoices.period", { period: formatPeriod(invoice.periodYear, invoice.periodMonth) })}
           </span>
         </div>
       </div>
 
       {/* Customer — we surface the tenant id since these are tenant-scoped invoices. */}
       <span
-        title={invoice.tenantId}
+        title={invoice.invoiceNumber}
         className="truncate font-mono text-[12px] text-[var(--color-muted-foreground)]"
       >
-        {invoice.tenantId}
+        {invoice.invoiceNumber}
       </span>
 
       {/* Amount */}
@@ -308,7 +305,7 @@ function DesktopRow({
       {/* Status */}
       <span>
         <EntityStatusBadge tone={statusTone(invoice.status)}>
-          {invoice.status}
+          {statusLabel(invoice.status, t)}
         </EntityStatusBadge>
       </span>
 
@@ -321,7 +318,7 @@ function DesktopRow({
             formatDate(invoice.dueAtUtc)
           )
         ) : invoice.paidAtUtc && invoice.status === "Paid" ? (
-          <span className="text-[var(--color-success)]">paid {formatDate(invoice.paidAtUtc)}</span>
+          <span className="text-[var(--color-success)]">{t("invoices.paidOn", { date: formatDate(invoice.paidAtUtc) })}</span>
         ) : (
           "—"
         )}

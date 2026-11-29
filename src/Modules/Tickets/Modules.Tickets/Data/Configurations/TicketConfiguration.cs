@@ -13,7 +13,7 @@ public sealed class TicketConfiguration : IEntityTypeConfiguration<Ticket>
         builder.HasKey(x => x.Id);
 
         builder.Property(x => x.Number).IsRequired().HasMaxLength(32);
-        // Effectively unique per (TenantId, Number) since Finbuckle adds TenantId; filtered on
+        // Effectively unique per (Number); filtered on
         // DeletedAt so soft-deleted ticket numbers don't conflict with new ones.
         builder.HasIndex(x => x.Number).IsUnique().HasFilter("\"DeletedAt\" IS NULL");
 

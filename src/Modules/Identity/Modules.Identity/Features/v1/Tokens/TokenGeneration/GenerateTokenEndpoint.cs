@@ -1,3 +1,5 @@
+using FSH.Framework.Core.Localization;
+
 using FSH.Modules.Identity.Contracts.DTOs;
 using FSH.Modules.Identity.Contracts.v1.Tokens.TokenGeneration;
 using Mediator;
@@ -7,6 +9,9 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
+
+using Microsoft.Extensions.Localization;
+using System.ComponentModel;
 
 namespace FSH.Modules.Identity.Features.v1.Tokens.TokenGeneration;
 
@@ -32,6 +37,7 @@ public static class GenerateTokenEndpoint
             ([FromBody] GenerateTokenCommand command,
             [FromHeader(Name = AppHeader)] string? app,
             [FromServices] IMediator mediator,
+            [FromServices] IStringLocalizer<SharedResources> localizer,
             CancellationToken ct) =>
             {
                 var token = await mediator.Send(command, ct);

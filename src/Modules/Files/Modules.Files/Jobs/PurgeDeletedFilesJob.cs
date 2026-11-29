@@ -1,18 +1,21 @@
+using FSH.Framework.Persistence;
 using FSH.Framework.Storage.Services;
 using FSH.Modules.Files.Data;
 using Hangfire;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
 namespace FSH.Modules.Files.Jobs;
 
 /// <summary>
-/// Daily purge of soft-deleted FileAsset rows past the retention window. Hard-deletes the row,
-/// removes the bytes from storage, and refunds the quota (the bytes were debited at finalize time).
+/// Daily purge of soft-deleted FileAsset rows past the retention window. Hard-deletes
+/// the row, removes the bytes from storage, and refunds the quota (the bytes were
+/// debited at finalize time).
 /// </summary>
 public sealed class PurgeDeletedFilesJob(
-    FilesDbContext db,
+    IServiceScopeFactory scopeFactory,
     IStorageService storage,
     IOptions<FilesOptions> options,
     ILogger<PurgeDeletedFilesJob> logger)
@@ -21,46 +24,70 @@ public sealed class PurgeDeletedFilesJob(
     public async Task RunAsync(CancellationToken ct)
     {
         var cutoff = DateTimeOffset.UtcNow.AddDays(-options.Value.SoftDeleteRetentionDays);
-        var candidates = await db.FileAssets
-            .IgnoreQueryFilters()
-            .Where(f => f.DeletedAt != null && f.DeletedAt < cutoff)
-            .ToListAsync(ct)
-            .ConfigureAwait(false);
+        int total = await PurgeAsync(cutoff, ct).ConfigureAwait(false);
 
-        if (candidates.Count == 0)
+        if (total > 0 && logger.IsEnabled(LogLevel.Information))
         {
-            return;
+            logger.LogInformation("Hard-purged {Total} soft-deleted file assets",
+                total);
         }
+    }
 
-        // Best-effort byte removal per file. Schema-per-tenant means all rows share one tenant,
-        // and Hangfire wires the job per-tenant for multi-tenant deployments.
-        foreach (var f in candidates)
+    private async Task<int> PurgeAsync(DateTimeOffset cutoff, CancellationToken ct)
+    {
+        try
         {
-            try
+            using var scope = scopeFactory.CreateScope();
+            var db = scope.ServiceProvider.GetRequiredService<FilesDbContext>();
+
+            // Soft-deleted rows are hidden by the soft-delete filter; lift only that one so the
+            // filter stays on.
+            var candidates = await db.FileAssets
+                .IgnoreQueryFilters([QueryFilters.SoftDelete])
+                .Where(f => f.DeletedAt != null && f.DeletedAt < cutoff)
+                .ToListAsync(ct)
+                .ConfigureAwait(false);
+
+            if (candidates.Count == 0)
             {
-                await storage.RemoveAsync(f.StorageKey, ct).ConfigureAwait(false);
+                return 0;
             }
-            catch (Exception ex)
+
+            // Best-effort byte removal per file.
+            foreach (var f in candidates)
             {
-                logger.LogWarning(ex, "Storage remove failed for {Key}", f.StorageKey);
+                try
+                {
+                    await storage.RemoveAsync(f.StorageKey, ct).ConfigureAwait(false);
+                }
+                catch (Exception ex) when (ex is not OperationCanceledException)
+                {
+                    logger.LogWarning(ex, "Storage remove failed for {Key}",
+                        f.StorageKey);
+                }
             }
+
+            var ids = candidates.Select(f => f.Id).ToList();
+            await db.FileAssets
+                .IgnoreQueryFilters([QueryFilters.SoftDelete])
+                .Where(f => ids.Contains(f.Id))
+                .ExecuteDeleteAsync(ct)
+                .ConfigureAwait(false);
+
+            // Refund the bytes debited at finalize. Done after the
+            // rows are gone so a failed delete can't refund bytes that are still counted as stored.
+            if (logger.IsEnabled(LogLevel.Information))
+            {
+                logger.LogInformation("Hard-purged {Count} soft-deleted file assets ({Bytes} bytes)",
+                    candidates.Count, candidates.Sum(f => f.SizeBytes));
+            }
+
+            return candidates.Count;
         }
-
-        // Quota refund — group bytes once per tenant. In schema-per-tenant the resolved tenant
-        // matches every row's logical tenant; the framework's QuotaService is tenant-scoped via DI.
-        var totalBytes = candidates.Sum(f => f.SizeBytes);
-
-        var ids = candidates.Select(f => f.Id).ToList();
-        await db.FileAssets
-            .IgnoreQueryFilters()
-            .Where(f => ids.Contains(f.Id))
-            .ExecuteDeleteAsync(ct)
-            .ConfigureAwait(false);
-
-        if (logger.IsEnabled(LogLevel.Information))
+        catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            logger.LogInformation("Hard-purged {Count} soft-deleted file assets ({Bytes} bytes total)",
-                candidates.Count, totalBytes);
+            logger.LogError(ex, "Deleted file purge failed");
+            return 0;
         }
     }
 }

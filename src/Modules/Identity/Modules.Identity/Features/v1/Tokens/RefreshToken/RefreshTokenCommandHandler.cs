@@ -3,6 +3,7 @@ using FSH.Framework.Core.Exceptions;
 using FSH.Modules.Auditing.Contracts;
 using FSH.Modules.Identity.Contracts.Services;
 using FSH.Modules.Identity.Contracts.v1.Tokens.RefreshToken;
+using FSH.Modules.Identity.Localization;
 using Mediator;
 using Microsoft.Extensions.Logging;
 using System.IdentityModel.Tokens.Jwt;
@@ -50,8 +51,9 @@ public sealed class RefreshTokenCommandHandler
 
         if (validated is null)
         {
-            await _securityAudit.TokenRevokedAsync("unknown", clientId!, "InvalidRefreshToken", cancellationToken);
-            throw new UnauthorizedException("Invalid refresh token.");
+            await _securityAudit.TokenRevokedAsync("unknown", clientId, "InvalidRefreshToken", cancellationToken);
+            throw new UnauthorizedException("Invalid refresh token.")
+                .Localized<IdentityResources>("Identity.InvalidRefreshToken");
         }
 
         var (subject, claims) = validated.Value;
@@ -61,8 +63,9 @@ public sealed class RefreshTokenCommandHandler
         var isSessionValid = await _sessionService.ValidateSessionAsync(refreshTokenHash, cancellationToken);
         if (!isSessionValid)
         {
-            await _securityAudit.TokenRevokedAsync(subject, clientId!, "SessionRevoked", cancellationToken);
-            throw new UnauthorizedException("Session has been revoked.");
+            await _securityAudit.TokenRevokedAsync(subject, clientId, "SessionRevoked", cancellationToken);
+            throw new UnauthorizedException("Session has been revoked.")
+                .Localized<IdentityResources>("Identity.SessionRevoked");
         }
 
         // Optionally, cross-check the provided access token subject
@@ -86,13 +89,14 @@ public sealed class RefreshTokenCommandHandler
             if (!string.IsNullOrEmpty(accessTokenSubject) &&
                 !string.Equals(accessTokenSubject, subject, StringComparison.Ordinal))
             {
-                await _securityAudit.TokenRevokedAsync(subject, clientId!, "RefreshTokenSubjectMismatch", cancellationToken);
-                throw new UnauthorizedException("Access token subject mismatch.");
+                await _securityAudit.TokenRevokedAsync(subject, clientId, "RefreshTokenSubjectMismatch", cancellationToken);
+                throw new UnauthorizedException("Access token subject mismatch.")
+                    .Localized<IdentityResources>("Identity.AccessTokenSubjectMismatch");
             }
         }
 
         // Audit previous token revocation by rotation (no raw tokens)
-        await _securityAudit.TokenRevokedAsync(subject, clientId!, "RefreshTokenRotated", cancellationToken);
+        await _securityAudit.TokenRevokedAsync(subject, clientId, "RefreshTokenRotated", cancellationToken);
 
         // Issue new tokens
         var newToken = await _tokenService.IssueAsync(subject, claims, cancellationToken);
@@ -113,7 +117,7 @@ public sealed class RefreshTokenCommandHandler
         await _securityAudit.TokenIssuedAsync(
             userId: subject,
             userName: claims.FirstOrDefault(c => c.Type == ClaimTypes.Name)?.Value ?? string.Empty,
-            clientId: clientId!,
+            clientId: clientId,
             tokenFingerprint: fingerprint,
             expiresUtc: newToken.AccessTokenExpiresAt,
             ct: cancellationToken);

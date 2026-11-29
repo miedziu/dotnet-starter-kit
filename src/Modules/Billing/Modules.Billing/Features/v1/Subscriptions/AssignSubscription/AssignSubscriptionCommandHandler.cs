@@ -3,6 +3,7 @@ using FSH.Framework.Core.Exceptions;
 using FSH.Modules.Billing.Contracts.v1.Subscriptions;
 using FSH.Modules.Billing.Data;
 using FSH.Modules.Billing.Domain;
+using FSH.Modules.Billing.Localization;
 using Mediator;
 using Microsoft.EntityFrameworkCore;
 
@@ -19,7 +20,8 @@ public sealed class AssignSubscriptionCommandHandler(
         var key = command.PlanKey.ToLowerInvariant();
 #pragma warning restore CA1308
         var plan = await dbContext.Plans.FirstOrDefaultAsync(p => p.Key == key && p.IsActive, cancellationToken).ConfigureAwait(false)
-            ?? throw new NotFoundException($"Active plan with key '{command.PlanKey}' not found.");
+            ?? throw new NotFoundException($"Active plan with key '{command.PlanKey}' not found.")
+                .Localized<BillingResources>("Billing.ActivePlanNotFound", command.PlanKey);
 
         var now = DateTime.UtcNow;
         var current = await dbContext.Subscriptions

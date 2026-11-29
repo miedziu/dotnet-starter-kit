@@ -2,6 +2,7 @@ using FSH.Framework.Core.Exceptions;
 using FSH.Modules.Billing.Contracts;
 using FSH.Modules.Billing.Contracts.v1.Wallets;
 using FSH.Modules.Billing.Data;
+using FSH.Modules.Billing.Localization;
 using Mediator;
 using Microsoft.EntityFrameworkCore;
 using System.Net;
@@ -19,14 +20,16 @@ public sealed class RejectTopupRequestCommandHandler(
         var request = await db.TopupRequests
             .FirstOrDefaultAsync(r => r.Id == command.Id, cancellationToken)
             .ConfigureAwait(false)
-            ?? throw new NotFoundException($"Top-up request {command.Id} not found.");
+            ?? throw new NotFoundException($"Top-up request {command.Id} not found.")
+                .Localized<BillingResources>("Billing.TopupRequestNotFound", command.Id);
 
         if (request.Status != TopupRequestStatus.Pending)
         {
             throw new CustomException(
                 $"Top-up request {command.Id} cannot be rejected because it is {request.Status} (only Pending requests can be rejected).",
                 (IEnumerable<string>?)null,
-                HttpStatusCode.Conflict);
+                HttpStatusCode.Conflict)
+                .Localized<BillingResources>("Billing.TopupRequestCannotBeRejected", command.Id, request.Status);
         }
 
         request.Reject(command.Reason);

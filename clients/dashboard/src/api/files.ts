@@ -34,7 +34,7 @@ export type FileAssetDto = {
    *  Older server versions before the field was added send "" — guard against it
    *  when deciding whether to render an "uploaded by" attribution row. */
   createdByUserId: string;
-  deletedOnUtc?: string | null;
+  deletedAtUtc?: string | null;
   deletedBy?: string | null;
 };
 

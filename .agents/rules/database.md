@@ -7,7 +7,7 @@ Read before touching entities, DbContexts, migrations, or query filters.
 - `BaseEntity` — `Id`, `CreatedAt`, `UpdatedAt`.
 - `AggregateRoot` — `BaseEntity` + domain events (`IHasDomainEvents`, `_domainEvents` list).
 - Marker interfaces: `IAuditableEntity`, `ISoftDeletable`.
-- Domain events inherit `DomainEvent` (record: `EventId`, `OccurredOnUtc`, `CorrelationId`). Integration events implement `IIntegrationEvent`; handlers `IIntegrationEventHandler<T>`.
+- Domain events inherit `DomainEvent` (record: `EventId`, `OccurredAt`, `CorrelationId`). Integration events implement `IIntegrationEvent`; handlers `IIntegrationEventHandler<T>`.
 
 ## AsNoTracking — and when NOT to
 

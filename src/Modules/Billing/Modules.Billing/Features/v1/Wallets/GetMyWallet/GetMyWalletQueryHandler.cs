@@ -13,7 +13,7 @@ public sealed class GetMyWalletQueryHandler(
     public async ValueTask<WalletDto> Handle(GetMyWalletQuery query, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(query);
-        var wallet = await billingService.GetOrCreateWalletAsync("USD", cancellationToken).ConfigureAwait(false);
+        var wallet = await billingService.GetOrCreateWalletAsync("USD", cancellationToken);
         return wallet.ToDto();
     }
 }

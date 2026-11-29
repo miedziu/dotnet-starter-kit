@@ -14,10 +14,9 @@ public static class GetTopupRequestsEndpoint
     internal static RouteHandlerBuilder MapGetTopupRequestsEndpoint(this IEndpointRouteBuilder endpoints)
     {
         return endpoints.MapGet("/wallet/topup-requests",
-                (string? tenantId, TopupRequestStatus? status, int pageNumber, int pageSize,
+                (TopupRequestStatus? status, int pageNumber, int pageSize,
                  IMediator mediator, CancellationToken ct) =>
                     mediator.Send(new GetTopupRequestsQuery(
-                        tenantId,
                         status,
                         pageNumber <= 0 ? 1 : pageNumber,
                         pageSize <= 0 ? 20 : Math.Min(pageSize, 100)), ct))

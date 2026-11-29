@@ -10,7 +10,6 @@ export type AuthUser = {
   id: string;
   email?: string;
   name?: string;
-  tenant?: string;
   permissions: string[];
 };
 
@@ -41,7 +40,7 @@ export type AuthContextValue = {
   permissionsHydrated: boolean;
   /** Truthy iff the current access token carries act_sub (impersonation mode). */
   impersonation: ImpersonationInfo | null;
-  login: (input: { email: string; password: string; tenant: string }) => Promise<void>;
+  login: (input: { email: string; password: string; twoFactorCode?: string }) => Promise<void>;
   logout: () => void;
   /** Re-fetch the permission set for the signed-in user (e.g. after a role change). */
   refreshPermissions: () => Promise<void>;
@@ -77,7 +76,6 @@ function claimsToUser(claims: JwtClaims | null, permissions: string[]): AuthUser
     id: claims.sub,
     email,
     name,
-    tenant: claims.tenant,
     permissions,
   };
 }
@@ -156,10 +154,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // Hydrate (or re-hydrate) the permission list from the server whenever the
   // signed-in subject changes — covers cold-start, login, and impersonation
   // swaps. Permissions live server-side per role, not in the JWT.
+  // Signed out → nothing to hydrate. Adjusted during render (not in the
+  // effect below) so there's no extra commit with a stale `false`.
+  if (!user && !permissionsHydrated) {
+    setPermissionsHydrated(true);
+  }
+
   useEffect(() => {
     if (!user) {
       lastHydratedSubject.current = null;
-      setPermissionsHydrated(true);
       return;
     }
     if (lastHydratedSubject.current === user.id && permissionsHydrated) {
@@ -218,7 +221,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const login = useCallback(
-    async (input: { email: string; password: string; tenant: string }) => {
+    async (input: { email: string; password: string; twoFactorCode?: string }) => {
       // Stale permissions from a previous user must not leak into the new
       // session — clear before issuing the token so the hydration effect
       // re-fetches from scratch.
@@ -239,7 +242,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // Set tokens AFTER checking referral highlight but BEFORE setting tenant.
       // This ensures the subscription's refresh() has a valid token when it runs.
       tokenStore.setTokens(tokens.accessToken, tokens.refreshToken);
-      tokenStore.setTenant(input.tenant);
       // Drop any cached query state from before login. Without this, a
       // failed pre-login probe (e.g. OverviewPage's billing fetch
       // firing during the brief window before ProtectedRoute redirects

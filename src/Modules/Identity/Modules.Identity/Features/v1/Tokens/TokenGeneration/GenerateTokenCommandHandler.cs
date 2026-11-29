@@ -1,10 +1,12 @@
 using FSH.Framework.Core.Context;
+using FSH.Framework.Core.Exceptions;
 using FSH.Framework.Eventing.Outbox;
 using FSH.Modules.Auditing.Contracts;
 using FSH.Modules.Identity.Contracts.DTOs;
 using FSH.Modules.Identity.Contracts.Events;
 using FSH.Modules.Identity.Contracts.Services;
 using FSH.Modules.Identity.Contracts.v1.Tokens.TokenGeneration;
+using FSH.Modules.Identity.Localization;
 using Mediator;
 using Microsoft.Extensions.Logging;
 using System.Security.Claims;
@@ -60,12 +62,16 @@ public sealed class GenerateTokenCommandHandler
             // 1) Audit failed login BEFORE throwing
             await _securityAudit.LoginFailedAsync(
                 subjectIdOrName: request.Email,
-                clientId: clientId!,
+                clientId: clientId,
                 reason: "InvalidCredentials",
                 ip: ip,
                 ct: cancellationToken);
 
-            throw new UnauthorizedAccessException("Invalid credentials.");
+            throw new LocalizedUnauthorizedAccessException("Invalid credentials.")
+            {
+                MessageKey = "Identity.InvalidCredentials",
+                ResourceSource = typeof(IdentityResources),
+            };
         }
 
         // Unpack subject + claims
@@ -75,7 +81,7 @@ public sealed class GenerateTokenCommandHandler
         await _securityAudit.LoginSucceededAsync(
             userId: subject,
             userName: claims.FirstOrDefault(c => c.Type == ClaimTypes.Name)?.Value ?? request.Email,
-            clientId: clientId!,
+            clientId: clientId,
             ip: ip,
             userAgent: ua,
             ct: cancellationToken);
@@ -110,7 +116,7 @@ public sealed class GenerateTokenCommandHandler
         await _securityAudit.TokenIssuedAsync(
             userId: subject,
             userName: claims.FirstOrDefault(c => c.Type == ClaimTypes.Name)?.Value ?? request.Email,
-            clientId: clientId!,
+            clientId: clientId,
             tokenFingerprint: fingerprint,
             expiresUtc: token.AccessTokenExpiresAt,
             ct: cancellationToken);
@@ -125,7 +131,7 @@ public sealed class GenerateTokenCommandHandler
             Source: "Identity",
             UserId: subject,
             Email: request.Email,
-            ClientId: clientId!,
+            ClientId: clientId,
             IpAddress: ip,
             UserAgent: ua,
             TokenFingerprint: fingerprint,

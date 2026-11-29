@@ -1,6 +1,7 @@
-import { decodeJwt } from "@/auth/jwt";
-import { tokenStore } from "@/auth/token-store";
 import { env } from "@/env";
+import i18n from "@/i18n";
+import { tokenStore } from "@/auth/token-store";
+import { decodeJwt } from "@/auth/jwt";
 
 // Constant tenant for the tenantless UI
 export const CONSTANT_TENANT = "acme";
@@ -12,6 +13,10 @@ export type ApiError = {
   // FluentValidation errors arrive keyed by field (Record); CustomException
   // (e.g. Identity registration failures) sends a flat string[]. Handle both.
   errors?: Record<string, string[]> | string[];
+  // Stable, culture-independent error key (the server's MessageKey) — present
+  // whenever the thrown exception carried one. `detail` is localized prose, so
+  // branch on this, never on the text.
+  code?: string;
   // Dev-only extension surfaced on 401 by ConfigureJwtBearerOptions.
   reason?: string;
   // Allow any other ProblemDetails extensions through.
@@ -61,6 +66,13 @@ type RequestInitEx = RequestInit & {
    * uploads) should override this explicitly.
    */
   timeoutMs?: number;
+  /**
+   * Called with the final response before its body is read, so a caller can pick up a
+   * response header `apiFetch` does not model — the `ETag` on `GET /identity/profile`,
+   * which a later `PUT` echoes back in `If-Match`. Runs for error responses too, and
+   * must not throw.
+   */
+  onResponse?: (response: Response) => void;
 };
 
 const DEFAULT_TIMEOUT_MS = 300_000;
@@ -91,7 +103,17 @@ function withTimeout(
 
 let refreshPromise: Promise<void> | null = null;
 
-export async function refreshAccessToken() {
+/// Single-flight: the token rotates on the server, so two refreshes racing means the
+/// loser presents a refresh token the server has already spent. Every caller — the
+/// 401 retry, the boot probe, the language switch — awaits the same in-flight call.
+export function refreshAccessToken(): Promise<void> {
+  refreshPromise ??= runRefresh().finally(() => {
+    refreshPromise = null;
+  });
+  return refreshPromise;
+}
+
+async function runRefresh() {
   const refreshToken = tokenStore.getRefreshToken();
   const accessToken = tokenStore.getAccessToken();
   if (!refreshToken || !accessToken) {
@@ -114,7 +136,11 @@ export async function refreshAccessToken() {
   });
 
   if (!response.ok) {
-    tokenStore.clear();
+    // Deliberately no tokenStore.clear() here: a refresh can be fired speculatively
+    // (the language switch re-mints the JWT for the new `locale` claim), and a
+    // background failure must not end a session the user is actively using. Ending
+    // the session belongs to the callers that know the request needed auth — the 401
+    // retry below and the boot probe in AuthProvider.
     throw new ApiRequestError(response.status, "Refresh failed");
   }
 
@@ -143,7 +169,7 @@ export async function apiFetch<T = unknown>(
   path: string,
   init: RequestInitEx = {},
 ): Promise<T> {
-  const { skipAuth, headers, timeoutMs = DEFAULT_TIMEOUT_MS, signal, ...rest } = init;
+  const { skipAuth, headers, timeoutMs = DEFAULT_TIMEOUT_MS, signal, onResponse, ...rest } = init;
 
   const mergedHeaders = new Headers(headers);
   if (!mergedHeaders.has("Content-Type") && rest.body && typeof rest.body === "string") {
@@ -171,6 +197,13 @@ export async function apiFetch<T = unknown>(
   // Always use the constant tenant for the tenantless UI
   mergedHeaders.set("tenant", CONSTANT_TENANT);
 
+  // Tell the backend which culture to localize responses in. The active UI
+  // locale drives it; the backend resolution chain still falls through to its
+  // own default for anything unsupported.
+  if (!mergedHeaders.has("Accept-Language")) {
+    mergedHeaders.set("Accept-Language", i18n.resolvedLanguage || "en-US");
+  }
+
   const url = path.startsWith("http") ? path : `${env.apiBase}${path}`;
   const initialTimer = withTimeout({ ...rest, headers: mergedHeaders }, timeoutMs, signal);
   let response: Response;
@@ -181,13 +214,12 @@ export async function apiFetch<T = unknown>(
   }
 
   if (response.status === 401 && !skipAuth && tokenStore.getRefreshToken()) {
-    refreshPromise ??= refreshAccessToken().finally(() => {
-      refreshPromise = null;
-    });
-
     try {
-      await refreshPromise;
+      await refreshAccessToken();
     } catch (e) {
+      // This request needed auth and the refresh could not provide it: the session is
+      // over, so drop it and let routing fall through to /login.
+      tokenStore.clear();
       throw e instanceof ApiRequestError
         ? e
         : new ApiRequestError(401, "Session expired");
@@ -202,6 +234,8 @@ export async function apiFetch<T = unknown>(
       retryTimer.cleanup();
     }
   }
+
+  onResponse?.(response);
 
   if (!response.ok) {
     const problem = await parseError(response);

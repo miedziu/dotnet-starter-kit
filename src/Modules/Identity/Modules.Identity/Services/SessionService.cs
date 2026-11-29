@@ -4,6 +4,7 @@ using FSH.Modules.Identity.Contracts.DTOs;
 using FSH.Modules.Identity.Contracts.Services;
 using FSH.Modules.Identity.Data;
 using FSH.Modules.Identity.Domain;
+using FSH.Modules.Identity.Localization;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using System.Globalization;
@@ -83,7 +84,11 @@ public sealed class SessionService : ISessionService
         var currentUserId = _currentUser.GetUserId().ToString();
         if (!string.Equals(userId, currentUserId, StringComparison.OrdinalIgnoreCase))
         {
-            throw new UnauthorizedAccessException("Cannot view sessions for another user");
+            throw new LocalizedUnauthorizedAccessException("Cannot view sessions for another user")
+            {
+                MessageKey = "Identity.CannotViewOthersSessions",
+                ResourceSource = typeof(IdentityResources),
+            };
         }
 
         // Fetch IntId from the user
@@ -196,7 +201,11 @@ public sealed class SessionService : ISessionService
         var currentUserId = _currentUser.GetUserId().ToString();
         if (!string.Equals(session.UserId.ToString(CultureInfo.InvariantCulture), currentUserId, StringComparison.OrdinalIgnoreCase))
         {
-            throw new UnauthorizedAccessException("Cannot revoke session for another user");
+            throw new LocalizedUnauthorizedAccessException("Cannot revoke session for another user")
+            {
+                MessageKey = "Identity.CannotRevokeOthersSession",
+                ResourceSource = typeof(IdentityResources),
+            };
         }
 
         session.Revoke(revokedBy, reason ?? "User requested");
@@ -221,7 +230,11 @@ public sealed class SessionService : ISessionService
         var currentUserId = _currentUser.GetUserId().ToString();
         if (!string.Equals(userId, currentUserId, StringComparison.OrdinalIgnoreCase))
         {
-            throw new UnauthorizedAccessException("Cannot revoke sessions for another user");
+            throw new LocalizedUnauthorizedAccessException("Cannot revoke sessions for another user")
+            {
+                MessageKey = "Identity.CannotRevokeOthersSessions",
+                ResourceSource = typeof(IdentityResources),
+            };
         }
 
         // Fetch IntId from the user

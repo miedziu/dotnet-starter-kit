@@ -1,5 +1,6 @@
 using FSH.Framework.Core.Context;
 using FSH.Framework.Core.Exceptions;
+using FSH.Framework.Persistence;
 using FSH.Modules.Chat.Contracts.v1.DTOs;
 using FSH.Modules.Chat.Contracts.v1.Queries;
 using FSH.Modules.Chat.Data;
@@ -22,7 +23,7 @@ public sealed class SearchMessagesQueryHandler(
     {
         ArgumentNullException.ThrowIfNull(query);
         var userId = currentUser.GetUserId();
-        if (userId == Guid.Empty) throw new UnauthorizedException("no current user");
+        if (userId == Guid.Empty) throw new UnauthorizedException("no current user").Localized("Error.NoCurrentUser");
         var currentUserId = userId.ToString();
 
         int page = Math.Max(1, query.Page);
@@ -47,7 +48,7 @@ public sealed class SearchMessagesQueryHandler(
 
         // Interpolation is parameterized (sanitized literal, not raw SQL); websearch_to_tsquery lets
         // callers use natural syntax (quoted phrases, OR, -exclude) with no pre-processing.
-        int offset = (page - 1) * pageSize;
+        int offset = PaginationExtensions.GetOffset(page, pageSize);
         FormattableString sql = $@"
 SELECT m.*
 FROM chat.""Messages"" m

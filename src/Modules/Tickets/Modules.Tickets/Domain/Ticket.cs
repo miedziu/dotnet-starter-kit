@@ -2,7 +2,11 @@ using FSH.Framework.Core.Domain;
 using FSH.Framework.Core.Exceptions;
 using FSH.Modules.Tickets.Contracts.Dtos;
 using FSH.Modules.Tickets.Domain.Events;
+
 using System.Net;
+
+using FSH.Modules.Tickets.Localization;
+
 
 namespace FSH.Modules.Tickets.Domain;
 
@@ -85,7 +89,7 @@ public sealed class Ticket : AggregateRoot<Guid>, ISoftDeletableInt
 
     public void Assign(int? assigneeUserId)
     {
-        ThrowIfClosedOrResolved("assign");
+        ThrowIfNotAssignable();
 
         if (assigneeUserId == AssignedToUserId)
         {
@@ -118,7 +122,8 @@ public sealed class Ticket : AggregateRoot<Guid>, ISoftDeletableInt
             throw new CustomException(
                 "A closed ticket cannot be resolved — reopen it first.",
                 (IEnumerable<string>?)null,
-                HttpStatusCode.Conflict);
+                HttpStatusCode.Conflict)
+                .Localized<TicketsResources>("Tickets.ClosedCannotResolve");
         }
         if (Status == TicketStatus.Resolved)
         {
@@ -146,7 +151,8 @@ public sealed class Ticket : AggregateRoot<Guid>, ISoftDeletableInt
             throw new CustomException(
                 $"Only a resolved ticket can be closed — current status is {Status}. Resolve it first.",
                 (IEnumerable<string>?)null,
-                HttpStatusCode.Conflict);
+                HttpStatusCode.Conflict)
+                .Localized<TicketsResources>("Tickets.OnlyResolvedCanClose", Status);
         }
 
         ClosedAtUtc = DateTime.UtcNow;
@@ -166,7 +172,8 @@ public sealed class Ticket : AggregateRoot<Guid>, ISoftDeletableInt
             throw new CustomException(
                 "A closed ticket cannot be edited — reopen it first.",
                 (IEnumerable<string>?)null,
-                HttpStatusCode.Conflict);
+                HttpStatusCode.Conflict)
+                .Localized<TicketsResources>("Tickets.ClosedCannotEdit");
         }
 
         Title = title.Trim();
@@ -199,7 +206,8 @@ public sealed class Ticket : AggregateRoot<Guid>, ISoftDeletableInt
             throw new CustomException(
                 "A closed ticket cannot accept new comments — reopen it first.",
                 (IEnumerable<string>?)null,
-                HttpStatusCode.Conflict);
+                HttpStatusCode.Conflict)
+                .Localized<TicketsResources>("Tickets.ClosedCannotComment");
         }
 
         var comment = TicketComment.Create(Id, authorUserId, body);
@@ -225,14 +233,15 @@ public sealed class Ticket : AggregateRoot<Guid>, ISoftDeletableInt
             (id, ts) => new TicketStatusChangedDomainEvent(Id, previous, next, id, ts)));
     }
 
-    private void ThrowIfClosedOrResolved(string action)
+    private void ThrowIfNotAssignable()
     {
         if (Status is TicketStatus.Closed or TicketStatus.Resolved)
         {
             throw new CustomException(
-                $"Cannot {action} a ticket in status {Status} — reopen it first.",
+                $"Cannot assign a ticket in status {Status} — reopen it first.",
                 (IEnumerable<string>?)null,
-                HttpStatusCode.Conflict);
+                HttpStatusCode.Conflict)
+                .Localized<TicketsResources>("Tickets.CannotAssignInStatus", Status);
         }
     }
 }

@@ -10,9 +10,11 @@ using FSH.Modules.Identity.Contracts.Events;
 using FSH.Modules.Identity.Contracts.Services;
 using FSH.Modules.Identity.Data;
 using FSH.Modules.Identity.Domain;
+using FSH.Modules.Identity.Localization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Localization;
 using System.Collections.ObjectModel;
 using System.Globalization;
 using System.Net;
@@ -26,7 +28,8 @@ internal sealed class UserRegistrationService(
     IdentityDbContext db,
     IJobService jobService,
     IMailService mailService,
-    IOutboxStore outboxStore) : IUserRegistrationService
+    IOutboxStore outboxStore,
+    IStringLocalizer<IdentityResources> localizer) : IUserRegistrationService
 {
     public async Task<string> RegisterStep1Async(
         string email,
@@ -313,14 +316,18 @@ internal sealed class UserRegistrationService(
             .Where(u => u.Id == userId && !u.EmailConfirmed)
             .FirstOrDefaultAsync(ct);
 
-        _ = user ?? throw new CustomException("An error occurred while confirming E-Mail.");
+        _ = user ?? throw new CustomException("An error occurred while confirming E-Mail.")
+            .Localized<IdentityResources>("Identity.EmailConfirmationError");
 
         code = Encoding.UTF8.GetString(WebEncoders.Base64UrlDecode(code));
         var result = await userManager.ConfirmEmailAsync(user, code);
 
         return result.Succeeded
-            ? string.Format(CultureInfo.InvariantCulture, "Account Confirmed for E-Mail {0}. You can now use the /api/tokens endpoint to generate JWT.", user.Email)
-            : throw new CustomException(string.Format(CultureInfo.InvariantCulture, "An error occurred while confirming {0}", user.Email));
+            // The success text is what the confirm-email page shows the user, so it localizes like the
+            // failure below; the old developer hint about /api/tokens is gone from the user's screen.
+            ? localizer["Identity.EmailConfirmed", user.Email!].Value
+            : throw new CustomException(string.Format(CultureInfo.InvariantCulture, "An error occurred while confirming {0}", user.Email))
+                .Localized<IdentityResources>("Identity.EmailConfirmationFailedFor", user.Email!);
     }
 
     public async Task AdminConfirmEmailAsync(string userId, CancellationToken ct = default)
@@ -328,7 +335,8 @@ internal sealed class UserRegistrationService(
         var user = await userManager.Users
             .Where(u => u.Id == userId)
             .FirstOrDefaultAsync(ct)
-            ?? throw new NotFoundException($"User {userId} was not found.");
+            ?? throw new NotFoundException($"User {userId} was not found.")
+                .Localized<IdentityResources>("Identity.UserNotFoundById", userId);
 
         // Idempotent: a second confirm is a no-op rather than an error.
         if (user.EmailConfirmed)
@@ -344,7 +352,8 @@ internal sealed class UserRegistrationService(
                 CultureInfo.InvariantCulture,
                 "An error occurred while confirming the email for {0}: {1}",
                 user.Email,
-                string.Join("; ", result.Errors.Select(e => e.Description))));
+                string.Join("; ", result.Errors.Select(e => e.Description))))
+                .Localized<IdentityResources>("Identity.EmailConfirmationFailedWithErrors", user.Email!, string.Join("; ", result.Errors.Select(e => e.Description)));
         }
     }
 
@@ -353,14 +362,16 @@ internal sealed class UserRegistrationService(
         var user = await userManager.Users
             .Where(u => u.Id == userId)
             .FirstOrDefaultAsync(ct)
-            ?? throw new NotFoundException($"User {userId} was not found.");
+            ?? throw new NotFoundException($"User {userId} was not found.")
+                .Localized<IdentityResources>("Identity.UserNotFoundById", userId);
 
         if (user.EmailConfirmed)
         {
             throw new CustomException(string.Format(
                 CultureInfo.InvariantCulture,
                 "The email for {0} is already confirmed.",
-                user.Email));
+                user.Email))
+                .Localized<IdentityResources>("Identity.EmailAlreadyConfirmed", user.Email!);
         }
 
         await SendConfirmationEmailAsync(user, origin, ct);
@@ -372,21 +383,24 @@ internal sealed class UserRegistrationService(
             .Where(u => u.Id == userId && !u.PhoneNumberConfirmed)
             .FirstOrDefaultAsync(ct);
 
-        _ = user ?? throw new CustomException("An error occurred while confirming phone number.");
+        _ = user ?? throw new CustomException("An error occurred while confirming phone number.")
+            .Localized<IdentityResources>("Identity.PhoneConfirmationError");
 
         code = Encoding.UTF8.GetString(WebEncoders.Base64UrlDecode(code));
         var result = await userManager.ChangePhoneNumberAsync(user, user.PhoneNumber!, code);
 
         return result.Succeeded
             ? string.Format(CultureInfo.InvariantCulture, "Phone number {0} confirmed successfully.", user.PhoneNumber)
-            : throw new CustomException(string.Format(CultureInfo.InvariantCulture, "An error occurred while confirming phone number {0}", user.PhoneNumber));
+            : throw new CustomException(string.Format(CultureInfo.InvariantCulture, "An error occurred while confirming phone number {0}", user.PhoneNumber))
+                .Localized<IdentityResources>("Identity.PhoneConfirmationFailedFor", user.PhoneNumber!);
     }
 
     private static string ExtractEmailFromPrincipal(ClaimsPrincipal principal)
     {
         return principal.FindFirstValue(ClaimTypes.Email)
             ?? principal.FindFirstValue("email")
-            ?? throw new CustomException("Email claim is required for external authentication.");
+            ?? throw new CustomException("Email claim is required for external authentication.")
+                .Localized<IdentityResources>("Identity.EmailClaimRequired");
     }
 
     private async Task<FshUser> CreateUserFromPrincipalAsync(ClaimsPrincipal principal, string email)
@@ -414,7 +428,8 @@ internal sealed class UserRegistrationService(
             throw new CustomException(
                 "Failed to create user from external principal.",
                 errors,
-                HttpStatusCode.BadRequest);
+                HttpStatusCode.BadRequest)
+                .Localized<IdentityResources>("Identity.FailedToCreateUserFromPrincipal");
         }
 
         return user;
@@ -454,7 +469,8 @@ internal sealed class UserRegistrationService(
             throw new CustomException(
                 "Passwords do not match.",
                 errors: null,
-                HttpStatusCode.BadRequest);
+                HttpStatusCode.BadRequest)
+                .Localized<IdentityResources>("Identity.PasswordsDoNotMatch");
         }
     }
 
@@ -489,7 +505,8 @@ internal sealed class UserRegistrationService(
             throw new CustomException(
                 "Unable to register the user.",
                 errors,
-                HttpStatusCode.BadRequest);
+                HttpStatusCode.BadRequest)
+                .Localized<IdentityResources>("Identity.UnableToRegisterUser");
         }
 
         return user;
@@ -560,7 +577,8 @@ internal sealed class UserRegistrationService(
         var mailRequest = new MailRequest(
             new Collection<string> { user.Email },
             "Confirm Your Email Address",
-            emailBody);
+            emailBody,
+            textBody: $"Please confirm your email address using the following link: {emailVerificationUri}");
 
         jobService.Enqueue("email", () => mailService.SendAsync(mailRequest, ct));
     }
@@ -588,8 +606,10 @@ internal sealed class UserRegistrationService(
         string code = await userManager.GenerateEmailConfirmationTokenAsync(user);
         code = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(code));
 
-        const string route = "api/v1/identity/confirm-email";
-        var endpointUri = new Uri(string.Concat($"{origin}/", route));
+        // Point at the SPA confirm-email page on the front-end the user registered from, which in turn
+        // calls the API. The origin argument is the already-resolved front-end origin.
+        const string route = "confirm-email";
+        var endpointUri = new Uri(string.Concat($"{origin.TrimEnd('/')}/", route));
 
         string verificationUri = QueryHelpers.AddQueryString(endpointUri.ToString(), QueryStringKeys.UserId, user.Id);
         verificationUri = QueryHelpers.AddQueryString(verificationUri, QueryStringKeys.Code, code);

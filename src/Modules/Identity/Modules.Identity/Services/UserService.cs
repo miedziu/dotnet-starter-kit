@@ -56,8 +56,8 @@ internal sealed class UserService(
     public Task<int> GetCountAsync(CancellationToken ct)
         => profileService.GetCountAsync(ct);
 
-    public Task UpdateAsync(string userId, string firstName, string lastName, string phoneNumber, FileUploadRequest image, bool deleteCurrentImage, CancellationToken ct = default)
-        => profileService.UpdateAsync(userId, firstName, lastName, phoneNumber, image, deleteCurrentImage, ct);
+    public Task UpdateAsync(string userId, string firstName, string lastName, string phoneNumber, FileUploadRequest image, bool deleteCurrentImage, string? locale, IReadOnlyList<string>? expectedConcurrencyStamps, CancellationToken ct = default)
+        => profileService.UpdateAsync(userId, firstName, lastName, phoneNumber, image, deleteCurrentImage, locale, expectedConcurrencyStamps, ct);
 
     public Task<bool> ExistsWithEmailAsync(string email, string? exceptId = null, CancellationToken ct = default)
         => profileService.ExistsWithEmailAsync(email, exceptId, ct);

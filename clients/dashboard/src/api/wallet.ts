@@ -1,5 +1,7 @@
 import type { PagedResult } from "@/api/billing";
 import { apiFetch } from "@/lib/api-client";
+import type { ParseKeys } from "i18next";
+import { statusKey, TOPUP_STATUS_KEYS } from "@/lib/status-keys";
 
 // Wallet transaction kinds. The backend serializes enums as STRINGS
 // (see project_api_string_enums); mirror them as a string union with an
@@ -23,7 +25,6 @@ export type WalletTransactionDto = {
 
 export type WalletDto = {
   id: string;
-  tenantId: string;
   currency: string;
   balance: number;
   status: WalletStatus;
@@ -39,9 +40,13 @@ export type TopupRequestStatus =
   | "Cancelled"
   | (string & {});
 
+/** The `subscription` catalog key for a status, or undefined for one the server added after this build. */
+export function topupStatusKey(status: TopupRequestStatus): ParseKeys<"subscription"> | undefined {
+  return statusKey(TOPUP_STATUS_KEYS, status);
+}
+
 export type TopupRequestDto = {
   id: string;
-  tenantId: string;
   amount: number;
   currency: string;
   note?: string | null;

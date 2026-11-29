@@ -4,31 +4,34 @@ using FSH.Framework.Shared.Storage;
 using FSH.Framework.Storage.DTOs;
 using FSH.Framework.Storage.Services;
 using Microsoft.AspNetCore.StaticFiles;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
-using System.Text.RegularExpressions;
 
 namespace FSH.Framework.Storage.S3;
 
-internal sealed partial class S3StorageService : IStorageService
+internal sealed class S3StorageService : IStorageService
 {
+    internal const string PresignClientKey = "FSH.Storage.S3.Presign";
+
     private readonly IAmazonS3 _s3;
+    private readonly IAmazonS3 _presignS3;
     private readonly S3StorageOptions _options;
     private readonly ILogger<S3StorageService> _logger;
     private readonly FileExtensionContentTypeProvider _contentTypeProvider;
 
-    private const string UploadBasePath = "uploads";
+    // UploadAsync always hands back a durable public URL, so these objects live under the public root
+    // that bucket policies open to anonymous reads. Keys written before the root existed stay "uploads/…".
+    private const string UploadRoot = StorageVisibilityRoot.Public;
 
-    // Source-generated, compiled once — the inline Regex.Replace calls re-parsed the pattern on every upload.
-    [GeneratedRegex("[^a-z0-9]")]
-    private static partial Regex FolderSanitizer();
-
-    [GeneratedRegex(@"[^a-zA-Z0-9_\.-]")]
-    private static partial Regex FileNameSanitizer();
-
-    public S3StorageService(IAmazonS3 s3, IOptions<S3StorageOptions> options, ILogger<S3StorageService> logger)
+    public S3StorageService(
+        IAmazonS3 s3,
+        [FromKeyedServices(PresignClientKey)] IAmazonS3 presignS3,
+        IOptions<S3StorageOptions> options,
+        ILogger<S3StorageService> logger)
     {
         _s3 = s3;
+        _presignS3 = presignS3;
         _options = options.Value ?? throw new ArgumentNullException(nameof(options));
         _logger = logger;
         _contentTypeProvider = new FileExtensionContentTypeProvider();
@@ -56,7 +59,19 @@ internal sealed partial class S3StorageService : IStorageService
             throw new InvalidOperationException($"File exceeds max size of {rules.MaxSizeInMB} MB.");
         }
 
-        var key = BuildKey<T>(SanitizeFileName(request.FileName));
+        if (!FileSignatures.Matches(extension, request.Data))
+        {
+            throw new InvalidOperationException($"File content does not match its '{extension}' extension.");
+        }
+
+        var key = BuildKey<T>(request.FileName);
+
+        // The bucket serves the object with the Content-Type stored here, so it comes from the validated
+        // extension, never from the client: a client-declared text/html on "avatar.png" is stored XSS.
+        if (!_contentTypeProvider.TryGetContentType(key, out var contentType))
+        {
+            contentType = "application/octet-stream";
+        }
 
         using var stream = new MemoryStream([.. request.Data]);
 
@@ -65,7 +80,7 @@ internal sealed partial class S3StorageService : IStorageService
             BucketName = _options.Bucket,
             Key = key,
             InputStream = stream,
-            ContentType = request.ContentType
+            ContentType = contentType
         };
 
         // Rely on bucket policy for public access; do not set ACLs to avoid conflicts with ACL-disabled buckets.
@@ -97,6 +112,30 @@ internal sealed partial class S3StorageService : IStorageService
         catch (Exception ex)
         {
             _logger.LogWarning(ex, "Unexpected error deleting S3 object {Path}", path);
+        }
+    }
+
+    public async Task CopyAsync(string sourceKey, string destinationKey, CancellationToken ct = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(sourceKey);
+        ArgumentException.ThrowIfNullOrWhiteSpace(destinationKey);
+
+        var source = NormalizeKey(sourceKey);
+        var destination = NormalizeKey(destinationKey);
+
+        // CopyObject keeps Content-Type and user metadata (MetadataDirective COPY is the default).
+        await _s3.CopyObjectAsync(new CopyObjectRequest
+        {
+            SourceBucket = _options.Bucket,
+            SourceKey = source,
+            DestinationBucket = _options.Bucket,
+            DestinationKey = destination
+        }, ct).ConfigureAwait(false);
+
+        if (_logger.IsEnabled(LogLevel.Debug))
+        {
+            _logger.LogDebug("Copied S3 object in bucket {Bucket} from {SourceKey} to {DestinationKey}",
+                _options.Bucket, source, destination);
         }
     }
 
@@ -152,6 +191,41 @@ internal sealed partial class S3StorageService : IStorageService
         {
             _logger.LogWarning(ex, "Unexpected error downloading S3 object {Path}", path);
             return null;
+        }
+    }
+
+    public async Task<long> GetSizeAsync(string path, CancellationToken ct = default)
+    {
+        if (string.IsNullOrWhiteSpace(path))
+        {
+            return 0;
+        }
+
+        try
+        {
+            var key = NormalizeKey(path);
+            var request = new GetObjectMetadataRequest
+            {
+                BucketName = _options.Bucket,
+                Key = key
+            };
+
+            var metadata = await _s3.GetObjectMetadataAsync(request, ct).ConfigureAwait(false);
+            return metadata.ContentLength;
+        }
+        catch (AmazonS3Exception ex) when (ex.StatusCode == System.Net.HttpStatusCode.NotFound)
+        {
+            return 0;
+        }
+        catch (AmazonS3Exception ex)
+        {
+            _logger.LogWarning(ex, "S3 error getting object size {Path}: {StatusCode}", path, ex.StatusCode);
+            return 0;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Unexpected error getting S3 object size {Path}", path);
+            return 0;
         }
     }
 
@@ -214,7 +288,7 @@ internal sealed partial class S3StorageService : IStorageService
             Protocol = ResolvePresignProtocol()
         };
 
-        var url = await _s3.GetPreSignedURLAsync(request).ConfigureAwait(false);
+        var url = await _presignS3.GetPreSignedURLAsync(request).ConfigureAwait(false);
 
         var requiredHeaders = new Dictionary<string, string>(StringComparer.Ordinal)
         {
@@ -254,7 +328,7 @@ internal sealed partial class S3StorageService : IStorageService
             request.ResponseHeaderOverrides.ContentDisposition = responseContentDisposition;
         }
 
-        var url = await _s3.GetPreSignedURLAsync(request).ConfigureAwait(false);
+        var url = await _presignS3.GetPreSignedURLAsync(request).ConfigureAwait(false);
         return new Uri(url);
     }
 
@@ -307,11 +381,12 @@ internal sealed partial class S3StorageService : IStorageService
     }
 
     // MinIO and other S3-compatibles often serve plain HTTP, but the SDK defaults presigned URLs to
-    // HTTPS regardless of ServiceURL scheme (un-PUTable there). Infer protocol from ServiceURL.
+    // HTTPS regardless of ServiceURL scheme (un-PUTable there). Infer protocol from the presign endpoint.
     private Protocol ResolvePresignProtocol()
     {
-        if (!string.IsNullOrWhiteSpace(_options.ServiceUrl)
-            && Uri.TryCreate(_options.ServiceUrl, UriKind.Absolute, out var uri)
+        var endpoint = _options.PresignEndpoint;
+        if (!string.IsNullOrWhiteSpace(endpoint)
+            && Uri.TryCreate(endpoint, UriKind.Absolute, out var uri)
             && string.Equals(uri.Scheme, Uri.UriSchemeHttp, StringComparison.OrdinalIgnoreCase))
         {
             return Protocol.HTTP;
@@ -321,8 +396,7 @@ internal sealed partial class S3StorageService : IStorageService
 
     private string BuildKey<T>(string fileName) where T : class
     {
-        var folder = FolderSanitizer().Replace(typeof(T).Name.ToLowerInvariant(), "_");
-        var relativePath = Path.Combine(UploadBasePath, folder, $"{Guid.NewGuid():N}_{fileName}").Replace("\\", "/", StringComparison.Ordinal);
+        var relativePath = UploadRoot + StorageUploadKeys.NewKey<T>(fileName);
         if (!string.IsNullOrWhiteSpace(_options.Prefix))
         {
             return $"{_options.Prefix.TrimEnd('/')}/{relativePath}";
@@ -370,6 +444,13 @@ internal sealed partial class S3StorageService : IStorageService
         }
 
         var trimmed = path.TrimStart('/');
+
+        // S3 itself treats "." and ".." as literal key characters, but S3-compatible servers, proxies
+        // and CDNs in front of a bucket may normalise them. A key is never built with them, so refuse.
+        if (trimmed.Split('/').Any(segment => segment is "." or ".."))
+        {
+            throw new ArgumentException($"'{path}' is not a valid storage key.", nameof(path));
+        }
         if (!string.IsNullOrWhiteSpace(_options.Prefix) && trimmed.StartsWith(_options.Prefix, StringComparison.OrdinalIgnoreCase))
         {
             return trimmed;
@@ -381,10 +462,5 @@ internal sealed partial class S3StorageService : IStorageService
         }
 
         return trimmed;
-    }
-
-    private static string SanitizeFileName(string fileName)
-    {
-        return FileNameSanitizer().Replace(fileName, "_");
     }
 }

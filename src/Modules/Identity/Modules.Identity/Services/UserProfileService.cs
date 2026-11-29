@@ -1,15 +1,18 @@
+using FSH.Framework.Core.Context;
 using FSH.Framework.Core.Exceptions;
 using FSH.Framework.Shared.Storage;
 using FSH.Framework.Storage;
 using FSH.Framework.Storage.Services;
-using FSH.Framework.Web.Origin;
 using FSH.Modules.Identity.Contracts.DTOs;
 using FSH.Modules.Identity.Contracts.Services;
 using FSH.Modules.Identity.Domain;
-using Microsoft.AspNetCore.Http;
+using FSH.Modules.Identity.Localization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Options;
+using System.Net;
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json;
 
 namespace FSH.Modules.Identity.Services;
 
@@ -17,21 +20,18 @@ internal sealed class UserProfileService(
     UserManager<FshUser> userManager,
     SignInManager<FshUser> signInManager,
     IStorageService storageService,
-    IOptions<OriginOptions> originOptions,
-    IHttpContextAccessor httpContextAccessor) : IUserProfileService
+    IRequestContext requestContext) : IUserProfileService
 {
-    private readonly Uri? _originUrl = originOptions.Value.OriginUrl;
+    private readonly IRequestContext _requestContext = requestContext;
 
     public async Task<UserDto> GetAsync(string userId, CancellationToken ct)
     {
-        // Relies on Finbuckle's tenant filter — callers can only ever read
-        // their own user record, which is in the request's resolved tenant.
         var user = await userManager.Users
             .AsNoTracking()
             .Where(u => u.Id == userId)
             .FirstOrDefaultAsync(ct);
 
-        _ = user ?? throw new NotFoundException("user not found");
+        _ = user ?? throw new NotFoundException("user not found").Localized<IdentityResources>("Identity.UserNotFound");
 
         return new UserDto
         {
@@ -47,6 +47,8 @@ internal sealed class UserProfileService(
             TwoFactorEnabled = user.TwoFactorEnabled,
             DistrictId = user.DistrictId,
             CommuneId = user.CommuneId,
+            Locale = user.Locale,
+            ProfileVersion = ComputeProfileVersion(user),
         };
     }
 
@@ -76,12 +78,23 @@ internal sealed class UserProfileService(
         return result;
     }
 
-    public async Task UpdateAsync(string userId, string firstName, string lastName, string phoneNumber, FileUploadRequest image, bool deleteCurrentImage, CancellationToken ct = default)
+    public async Task UpdateAsync(string userId, string firstName, string lastName, string phoneNumber, FileUploadRequest image, bool deleteCurrentImage, string? locale, IReadOnlyList<string>? expectedConcurrencyStamps, CancellationToken ct = default)
     {
         var user = await userManager.FindByIdAsync(userId);
 
-        _ = user ?? throw new NotFoundException("user not found");
+        _ = user ?? throw new NotFoundException("user not found").Localized<IdentityResources>("Identity.UserNotFound");
 
+        // This is a full-representation update, so a caller working from a stale read would
+        // silently blank whatever changed since. The precondition is checked here, before the
+        // storage calls below: a rejected update must not leave an orphan upload behind, and on
+        // the deleteCurrentImage path it must not remove the avatar with no database change.
+        EnsureProfileUnchanged(user, expectedConcurrencyStamps);
+
+        // The old blob is only deleted once the database write has gone through. UpdateAsync can
+        // still lose a race here — the If-Match check above is not the last word, because another
+        // writer can land between it and the save — and deleting first would leave AspNetUsers
+        // pointing at a blob that no longer exists, which no retry can repair.
+        string? replacedBlob = null;
         Uri imageUri = user.ImageUrl ?? null!;
         // image is optional: text-only edits forward a null FileUploadRequest, so guard before
         // dereferencing Data or the common no-image update path NREs.
@@ -91,17 +104,28 @@ internal sealed class UserProfileService(
             user.ImageUrl = new Uri(imageString, UriKind.RelativeOrAbsolute);
             if (deleteCurrentImage && imageUri != null)
             {
-                await storageService.RemoveAsync(imageUri.ToString(), ct);
+                replacedBlob = imageUri.ToString();
             }
         }
         else if (deleteCurrentImage && imageUri != null)
         {
-            await storageService.RemoveAsync(imageUri.ToString(), ct);
+            replacedBlob = imageUri.ToString();
             user.ImageUrl = null;
         }
 
         user.FirstName = firstName;
         user.LastName = lastName;
+        // An absent locale means "not provided by this update" — preserve the existing value so a
+        // text-only profile edit never clears a language the user already chose. Blank counts as
+        // absent, matching the validator: its allow-list rule is guarded by
+        // .When(!IsNullOrWhiteSpace), so "" never reaches the allow-list and must not reach the
+        // user either. A form that serialises its untouched locale field as "" would otherwise
+        // wipe the preference on every unrelated save.
+        if (!string.IsNullOrWhiteSpace(locale))
+        {
+            user.Locale = locale;
+        }
+
         string? currentPhoneNumber = await userManager.GetPhoneNumberAsync(user);
         if (phoneNumber != currentPhoneNumber)
         {
@@ -109,18 +133,85 @@ internal sealed class UserProfileService(
         }
 
         var result = await userManager.UpdateAsync(user);
-        await signInManager.RefreshSignInAsync(user);
 
         if (!result.Succeeded)
         {
-            throw new CustomException("Update profile failed");
+            // Identity's store answers a lost race with ConcurrencyFailure instead of throwing,
+            // so it would otherwise surface as a generic 500. The store compares its own
+            // ConcurrencyStamp, which every write to the row rotates, so a failed sign-in landing
+            // between our read and our save also ends here, as a 412 with the profile untouched.
+            // Accepted: the window is this request's own, and re-reading and saving again recovers
+            // exactly as it does from a real conflict.
+            if (result.Errors.Any(error => string.Equals(error.Code, userManager.ErrorDescriber.ConcurrencyFailure().Code, StringComparison.Ordinal)))
+            {
+                throw StaleProfileException();
+            }
+
+            throw new CustomException("Update profile failed")
+                .Localized<IdentityResources>("Identity.UpdateProfileFailed");
+        }
+
+        // ImageUrl is also settable through SetImageUrlAsync, so the previous value may be a URL the
+        // client chose. Only an avatar this service uploaded itself is ours to delete; anything else
+        // (a Files-module object, an external URL, a crafted path) is left alone.
+        if (replacedBlob is not null && StorageUploadKeys.IsUploadOf<FshUser>(replacedBlob))
+        {
+            await storageService.RemoveAsync(replacedBlob, ct);
+        }
+
+        await signInManager.RefreshSignInAsync(user);
+    }
+
+    private static void EnsureProfileUnchanged(FshUser user, IReadOnlyList<string>? expectedConcurrencyStamps)
+    {
+        // A null list means the caller sent no If-Match and accepts the stored version as-is.
+        // ponytail: keep the precondition optional for backward compatibility; a future major can
+        // require it and answer 428 Precondition Required when the header is missing.
+        if (expectedConcurrencyStamps is null)
+        {
+            return;
+        }
+
+        if (!expectedConcurrencyStamps.Contains(ComputeProfileVersion(user), StringComparer.Ordinal))
+        {
+            throw StaleProfileException();
         }
     }
+
+    // Covers only the fields PUT /profile writes. Identity's ConcurrencyStamp also rotates on
+    // writes that leave the profile alone, such as the failed-sign-in counter, and would turn a
+    // wrong password typed anywhere into a 412 on an untouched form. Keyed with the SecurityStamp,
+    // which never leaves the server, because the tag travels in a header proxies and APM log and a
+    // plain hash of name plus phone is brute-forceable over the small phone-number space.
+    // ponytail: the stamp also rotates on a password or 2FA change, so those move the tag too;
+    // swap for a server-wide HMAC key if that ever needs to stop.
+    private static string ComputeProfileVersion(FshUser user) =>
+        Convert.ToHexStringLower(HMACSHA256.HashData(
+            Encoding.UTF8.GetBytes(user.SecurityStamp ?? string.Empty),
+            JsonSerializer.SerializeToUtf8Bytes(
+                new[] { user.FirstName, user.LastName, user.PhoneNumber, user.ImageUrl?.OriginalString, user.Locale })));
+
+    private static CustomException StaleProfileException() =>
+        new CustomException(
+            "The profile changed since you loaded it. Reload it and apply your changes again.",
+            errors: null,
+            HttpStatusCode.PreconditionFailed)
+            .Localized<IdentityResources>("Identity.ProfileChangedSinceLoaded");
 
     public async Task SetImageUrlAsync(string userId, string? imageUrl, CancellationToken ct)
     {
         var user = await userManager.FindByIdAsync(userId)
-            ?? throw new NotFoundException("user not found");
+            ?? throw new NotFoundException("user not found").Localized<IdentityResources>("Identity.UserNotFound");
+
+        // A client may point its avatar at any image URL, but not adopt an object UploadAsync created:
+        // the next "delete current image" would then remove it, which is how a user could delete another
+        // user's avatar. Re-sending the avatar it already has is fine.
+        if (StorageUploadKeys.IsUploadOf<FshUser>(imageUrl)
+            && !string.Equals(imageUrl, user.ImageUrl?.OriginalString, StringComparison.Ordinal))
+        {
+            throw new CustomException("Profile image URL not allowed", (IEnumerable<string>?)null, HttpStatusCode.BadRequest)
+                .Localized<IdentityResources>("Identity.ProfileImageUrlNotAllowed");
+        }
 
         user.ImageUrl = string.IsNullOrWhiteSpace(imageUrl)
             ? null
@@ -129,7 +220,8 @@ internal sealed class UserProfileService(
         var result = await userManager.UpdateAsync(user);
         if (!result.Succeeded)
         {
-            throw new CustomException("Update profile image failed");
+            throw new CustomException("Update profile image failed")
+                .Localized<IdentityResources>("Identity.UpdateProfileImageFailed");
         }
 
         await signInManager.RefreshSignInAsync(user);
@@ -159,7 +251,7 @@ internal sealed class UserProfileService(
 
         if (!intId.HasValue)
         {
-            throw new NotFoundException($"User with Id '{userId}' not found.");
+            throw new UnauthorizedException("invalid user").Localized("Error.InvalidUser");
         }
 
         return intId.Value;
@@ -194,21 +286,14 @@ internal sealed class UserProfileService(
             return imageUrl.ToString();
         }
 
-        // For relative paths from local storage, prefix with the API origin and wwwroot.
-        if (_originUrl is null)
+        // For relative paths from local storage, prefix with the API origin (configured, else the request host).
+        var baseUri = _requestContext.Origin;
+        if (string.IsNullOrEmpty(baseUri))
         {
-            var request = httpContextAccessor.HttpContext?.Request;
-            if (request is not null && !string.IsNullOrWhiteSpace(request.Scheme) && request.Host.HasValue)
-            {
-                var baseUri = $"{request.Scheme}://{request.Host.Value}{request.PathBase}";
-                var relativePath = imageUrl.ToString().TrimStart('/');
-                return $"{baseUri.TrimEnd('/')}/{relativePath}";
-            }
-
             return imageUrl.ToString();
         }
 
-        var originRelativePath = imageUrl.ToString().TrimStart('/');
-        return $"{_originUrl.AbsoluteUri.TrimEnd('/')}/{originRelativePath}";
+        var relativePath = imageUrl.ToString().TrimStart('/');
+        return $"{baseUri}/{relativePath}";
     }
 }

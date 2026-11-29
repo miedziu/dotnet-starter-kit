@@ -30,7 +30,7 @@ public sealed class FileAssetConfiguration : IEntityTypeConfiguration<FileAsset>
         builder.Property(x => x.DeletedBy).HasMaxLength(64);
 
         // Schema-per-tenant (BaseDbContext) makes narrowing implicit, so only an
-        // Owner index is needed (not the row-level (TenantId, OwnerType, OwnerId)).
+        // Owner index is needed (not the row-level (OwnerType, OwnerId)).
         builder.HasIndex(x => new { x.OwnerType, x.OwnerId })
             .HasDatabaseName("IX_FileAsset_Owner");
         builder.HasIndex(x => x.Status)
@@ -43,6 +43,15 @@ public sealed class FileAssetConfiguration : IEntityTypeConfiguration<FileAsset>
             .IsUnique()
             .HasFilter("\"DeletedAt\" IS NULL")
             .HasDatabaseName("UX_FileAsset_StorageKey");
+
+        // Available public files whose key predates the public/ and private/ roots (#1410) — exactly the rows
+        // MigrateLegacyPublicFileKeysJob moves. Legacy private, pending and quarantined rows are left out on
+        // purpose: the job never moves them, so they would keep the index from emptying. New keys always carry
+        // a root, so once the job has run the index is empty and its per-start scan (whose predicate matches
+        // this filter) is a probe of an empty index. Visibility.Public = 0, FileAssetStatus.Available = 1.
+        builder.HasIndex(x => x.Id)
+            .HasFilter("\"StorageKey\" NOT LIKE 'public/%' AND \"StorageKey\" NOT LIKE 'private/%' AND \"Visibility\" = 0 AND \"Status\" = 1")
+            .HasDatabaseName("IX_FileAsset_LegacyKey");
 
         builder.Ignore(x => x.DomainEvents);
     }

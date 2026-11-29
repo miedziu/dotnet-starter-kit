@@ -9,6 +9,7 @@ Presigned-URL file lifecycle (upload → finalize → serve → delete) shared b
 
 - **Presigned flow** — never stream uploads through the API. RequestUploadUrl validates category/extension/size **pre-check** and persists a `PendingUpload`; client uploads directly to storage; **FinalizeUpload debits** (not at request time) and flips to Available/Quarantined.
 - **`FileAccessPolicyRegistry`** resolves `IFileAccessPolicy` by **OwnerType** — case-insensitive, **closed by default** (unknown OwnerType → forbidden), **last-write-wins** on duplicates (intentional, for test substitution). Each owning module registers its own policy in its `ConfigureServices` (Catalog/Tickets load after Files). Files ships `DefaultUploaderOnlyPolicy` for built-in OwnerTypes `"MyFiles"`/`"User"`.
+- **Visibility is in the storage key** (`public/…` vs `private/…`, built only by `StorageKeyBuilder`). Changing visibility moves the object via `FileStorageRelocator` and publishes `FileStorageKeyChangedIntegrationEvent`; a module that stores a FileAsset's public URL must handle it. `MigrateLegacyPublicFileKeysJob` (enqueued on each start) moves pre-#1410 public files. See `storage.md`.
 - `CanChangeVisibilityAsync` defaults to the delete rule (uploader-only); domain-bound files (e.g. product images) may override to forbid visibility flips.
 
 To support uploads for a new owner type: implement `IFileAccessPolicy`, register it in the owning module, and use that OwnerType in RequestUploadUrl.

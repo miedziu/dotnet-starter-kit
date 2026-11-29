@@ -97,7 +97,6 @@ export type AuditSummaryDto = {
   occurredAtUtc: string;
   eventType: AuditEventType;
   severity: AuditSeverity;
-  tenantId?: string | null;
   userId?: string | null;
   userName?: string | null;
   traceId?: string | null;
@@ -119,7 +118,6 @@ export type AuditSummaryAggregateDto = {
   eventsByType: Record<string, number>;
   eventsBySeverity: Record<string, number>;
   eventsBySource: Record<string, number>;
-  eventsByTenant: Record<string, number>;
 };
 
 export type PagedResponse<T> = {
@@ -139,7 +137,6 @@ export type ListAuditsQuery = {
   pageSize?: number;
   fromUtc?: string;
   toUtc?: string;
-  tenantId?: string;
   userId?: string;
   eventType?: AuditEventType;
   /** Hide a single event type (e.g. "Activity" to drop system-level HTTP noise). */
@@ -277,7 +274,7 @@ export async function getAuditById(
 }
 
 export async function getAuditSummary(
-  query: { fromUtc?: string; toUtc?: string; tenantId?: string },
+  query: { fromUtc?: string; toUtc?: string },
   signal?: AbortSignal,
 ): Promise<AuditSummaryAggregateDto> {
   const qs = toQueryString(query);

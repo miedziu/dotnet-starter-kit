@@ -1,20 +1,23 @@
 import { Outlet } from "react-router-dom";
 import { InactivityGuard } from "@/components/auth/inactivity-guard";
 import { CommandPaletteRoot } from "@/components/command-palette/command-palette";
-import { ExpiryBanner } from "@/components/layout/expiry-banner";
+
+import { useTranslation } from "react-i18next";
+import { Sidebar } from "@/components/layout/sidebar";
+import { Topbar } from "@/components/layout/topbar";
 import { ImpersonationBanner } from "@/components/layout/impersonation-banner";
+import { ExpiryBanner } from "@/components/layout/expiry-banner";
 import {
   MobileNavProvider,
   MobileNavRoot,
 } from "@/components/layout/mobile-nav";
-import { Sidebar } from "@/components/layout/sidebar";
-import { Topbar } from "@/components/layout/topbar";
 import { ChatGlobalNotifier } from "@/components/notifications/chat-global-notifier";
 import { cn } from "@/lib/cn";
 import { RealtimeProvider } from "@/realtime/realtime-context";
 import { SseProvider } from "@/sse/sse-context";
 
 export function AppShell() {
+  const { t } = useTranslation("common");
   return (
     <SseProvider>
       <RealtimeProvider>
@@ -32,7 +35,7 @@ export function AppShell() {
             "focus:ring-[var(--color-ring)] focus:ring-offset-2 focus:ring-offset-[var(--color-background)]",
           )}
         >
-          Skip to main content
+          {t("skipToContent")}
         </a>
 
         <div className="flex h-screen flex-col overflow-hidden bg-[var(--color-background)] text-[var(--color-foreground)]">

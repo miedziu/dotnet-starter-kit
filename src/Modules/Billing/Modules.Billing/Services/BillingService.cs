@@ -1,9 +1,12 @@
+using System.Net;
+
 using FSH.Framework.Core.Exceptions;
 using FSH.Framework.Eventing.Abstractions;
 using FSH.Modules.Billing.Contracts;
 using FSH.Modules.Billing.Contracts.Events;
 using FSH.Modules.Billing.Data;
 using FSH.Modules.Billing.Domain;
+using FSH.Modules.Billing.Localization;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 
@@ -12,18 +15,18 @@ namespace FSH.Modules.Billing.Services;
 public sealed class BillingService : IBillingService
 {
     private readonly BillingDbContext _db;
-    private readonly IEventBus _eventBus;
+    private readonly IOutboxWriter _outbox;
     private readonly TimeProvider _timeProvider;
     private readonly ILogger<BillingService> _logger;
 
     public BillingService(
         BillingDbContext db,
-        IEventBus eventBus,
+        IOutboxWriter outbox,
         TimeProvider timeProvider,
         ILogger<BillingService> logger)
     {
         _db = db;
-        _eventBus = eventBus;
+        _outbox = outbox;
         _timeProvider = timeProvider;
         _logger = logger;
     }
@@ -57,7 +60,8 @@ public sealed class BillingService : IBillingService
         }
 
         var plan = await _db.Plans.FirstOrDefaultAsync(p => p.Id == subscription.PlanId, ct).ConfigureAwait(false)
-            ?? throw new NotFoundException($"Plan {subscription.PlanId} not found.");
+            ?? throw new NotFoundException($"Plan {subscription.PlanId} not found.")
+                .Localized<BillingResources>("Billing.PlanNotFound", subscription.PlanId);
 
 
         var invoiceNumber = BuildUsageInvoiceNumber(periodYear, periodMonth);
@@ -117,7 +121,8 @@ public sealed class BillingService : IBillingService
         var request = await _db.TopupRequests
             .FirstOrDefaultAsync(r => r.Id == topupRequestId && r.Status == TopupRequestStatus.Pending, ct)
             .ConfigureAwait(false)
-            ?? throw new NotFoundException($"Top-up request {topupRequestId} not found or not pending.");
+            ?? throw new NotFoundException($"Top-up request {topupRequestId} not found or not pending.")
+                .Localized<BillingResources>("Billing.TopupRequestNotFoundOrNotPending", topupRequestId);
 
         var now = _timeProvider.GetUtcNow().UtcDateTime;
         var invoiceNumber = BuildTopupInvoiceNumber(now, topupRequestId);
@@ -142,7 +147,7 @@ public sealed class BillingService : IBillingService
                 invoice.InvoiceNumber, invoice.SubtotalAmount.Amount, invoice.Currency);
         }
 
-        await _eventBus.PublishAsync(new InvoiceIssuedIntegrationEvent(
+        await _outbox.AddAsync(new InvoiceIssuedIntegrationEvent(
             Id: Guid.NewGuid(),
             OccurredAt: now,
             CorrelationId: Guid.NewGuid().ToString(),
@@ -180,8 +185,21 @@ public sealed class BillingService : IBillingService
                     wallet = Wallet.Create(invoice.Currency);
                     _db.Wallets.Add(wallet);
                 }
+                else if (!string.Equals(wallet.Currency, invoice.Currency, StringComparison.Ordinal))
+                {
+                    throw new CustomException(
+                        $"Cannot credit a {invoice.Currency} top-up to a {wallet.Currency} wallet.",
+                        errors: null,
+                        HttpStatusCode.Conflict)
+                        .Localized<BillingResources>("Billing.WalletCurrencyMismatch", invoice.Currency, wallet.Currency);
+                }
 
-                wallet.Credit(invoice.SubtotalAmount.Amount, WalletTransactionKind.Topup, "WhatsApp wallet top-up", topupRequest.Id.ToString());
+                wallet.Credit(
+                    invoice.SubtotalAmount,
+                    WalletTransactionKind.Topup,
+                    "WhatsApp wallet top-up",
+                    topupRequest.Id.ToString());
+
                 topupRequest.MarkCompleted();
             }
         }
@@ -201,7 +219,8 @@ public sealed class BillingService : IBillingService
         return await _db.Invoices
             .FirstOrDefaultAsync(i => i.Id == invoiceId, ct)
             .ConfigureAwait(false)
-            ?? throw new NotFoundException($"Invoice {invoiceId} not found.");
+            ?? throw new NotFoundException($"Invoice {invoiceId} not found.")
+                .Localized<BillingResources>("Billing.InvoiceNotFound", invoiceId);
     }
 
     public async Task<Invoice?> CreateSubscriptionInvoiceAsync(
@@ -211,7 +230,8 @@ public sealed class BillingService : IBillingService
         CancellationToken ct = default)
     {
         var plan = await _db.Plans.FirstOrDefaultAsync(p => p.Id == planId, ct).ConfigureAwait(false)
-            ?? throw new NotFoundException($"Plan {planId} not found.");
+            ?? throw new NotFoundException($"Plan {planId} not found.")
+                .Localized<BillingResources>("Billing.PlanNotFound", planId);
 
         var termPrice = plan.TermPrice;
         if (termPrice.Amount <= 0m)
@@ -249,7 +269,9 @@ public sealed class BillingService : IBillingService
                 invoice.InvoiceNumber, invoice.SubtotalAmount.Amount, invoice.Currency);
         }
 
-        await _eventBus.PublishAsync(new InvoiceIssuedIntegrationEvent(
+        // Notify (e.g. email) that a real bill was issued. Only fires for newly-created
+        // invoices — the idempotent early-return above skips this on event redelivery.
+        await _outbox.AddAsync(new InvoiceIssuedIntegrationEvent(
             Id: Guid.NewGuid(),
             OccurredAt: _timeProvider.GetUtcNow().UtcDateTime,
             CorrelationId: Guid.NewGuid().ToString(),

@@ -3,6 +3,7 @@ using FSH.Framework.Shared.Constants;
 using FSH.Modules.Identity.Contracts.Services;
 using FSH.Modules.Identity.Data;
 using FSH.Modules.Identity.Domain;
+using FSH.Modules.Identity.Localization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
@@ -52,7 +53,8 @@ public sealed class IdentityService(
             throw new CustomException(
                 "two_factor_required: An authenticator code is required to complete sign-in.",
                 errors: null,
-                HttpStatusCode.Unauthorized);
+                HttpStatusCode.Unauthorized)
+                .Localized<IdentityResources>("Identity.TwoFactorRequired");
         }
 
         var valid = await _userManager.VerifyTwoFactorTokenAsync(
@@ -63,7 +65,8 @@ public sealed class IdentityService(
         if (!valid)
         {
             _logger.LogWarning("Invalid two-factor code for user {UserId}", user.Id);
-            throw new UnauthorizedAccessException("two_factor_invalid: The authenticator code is invalid or expired.");
+            throw new UnauthorizedException("two_factor_invalid: The authenticator code is invalid or expired.")
+                .Localized<IdentityResources>("Identity.TwoFactorInvalid");
         }
     }
 
@@ -93,7 +96,7 @@ public sealed class IdentityService(
 
         if (updated == 0)
         {
-            throw new UnauthorizedAccessException("user not found");
+            throw new UnauthorizedException("user not found").Localized<IdentityResources>("Identity.UserNotFound");
         }
 
         if (_logger.IsEnabled(LogLevel.Debug))
@@ -205,7 +208,8 @@ public sealed class IdentityService(
             throw new CustomException(
                 "Account is temporarily locked due to too many failed login attempts. Try again later.",
                 errors: null,
-                HttpStatusCode.Locked);
+                HttpStatusCode.Locked)
+                .Localized<IdentityResources>("Identity.AccountLocked");
         }
 
         if (!await _userManager.CheckPasswordAsync(user, password))
@@ -249,7 +253,8 @@ public sealed class IdentityService(
         if (user is null)
         {
             _logger.LogWarning("No user found with matching refresh token hash");
-            throw new UnauthorizedAccessException("refresh token is invalid or expired");
+            throw new UnauthorizedException("refresh token is invalid or expired")
+                .Localized<IdentityResources>("Identity.RefreshTokenInvalidOrExpired");
         }
 
         return user;
@@ -263,7 +268,8 @@ public sealed class IdentityService(
             _logger.LogWarning(
                 "Refresh token expired for user {UserId}. Expired at: {ExpiryTime}, Current time: {CurrentTime}",
                 user.Id, user.RefreshTokenExpiryTime, now);
-            throw new UnauthorizedAccessException("refresh token is invalid or expired");
+            throw new UnauthorizedException("refresh token is invalid or expired")
+                .Localized<IdentityResources>("Identity.RefreshTokenInvalidOrExpired");
         }
     }
 
@@ -277,8 +283,8 @@ public sealed class IdentityService(
     private static List<Claim> CreateBasicClaims(FshUser user)
     {
         var fullName = $"{user.FirstName} {user.LastName}".Trim();
-        return
-        [
+        var claims = new List<Claim>
+        {
             new(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
             // RFC 7519 short-form sub/name/email emitted alongside legacy ClaimTypes.* so JWT consumers read them per spec.
             // `name` is published explicitly because the default outbound map turns ClaimTypes.Name into `unique_name`, not `name`.
@@ -293,7 +299,17 @@ public sealed class IdentityService(
             new(ClaimTypes.Surname, user.LastName ?? string.Empty),
             new(ClaimConstants.ImageUrl, user.ImageUrl?.ToString() ?? string.Empty),
             new Claim(CustomClaims.IntId, user.IntId.ToString(System.Globalization.CultureInfo.InvariantCulture))
-        ];
+        };
+
+        // OIDC-standard `locale` claim, emitted ONLY when the user explicitly chose a language.
+        // A null/blank Locale emits no claim so the culture-resolution chain falls to Accept-Language
+        // rather than forcing the deployment default onto users who never picked one.
+        if (!string.IsNullOrWhiteSpace(user.Locale))
+        {
+            claims.Add(new Claim("locale", user.Locale));
+        }
+
+        return claims;
     }
 
     private async Task AddRoleClaimsAsync(List<Claim> claims, FshUser user, CancellationToken ct)

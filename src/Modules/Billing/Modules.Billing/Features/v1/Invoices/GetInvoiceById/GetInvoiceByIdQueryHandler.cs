@@ -2,6 +2,7 @@ using FSH.Framework.Core.Exceptions;
 using FSH.Modules.Billing.Contracts.Dtos;
 using FSH.Modules.Billing.Contracts.v1.Invoices;
 using FSH.Modules.Billing.Data;
+using FSH.Modules.Billing.Localization;
 using Mediator;
 using Microsoft.EntityFrameworkCore;
 
@@ -18,7 +19,8 @@ public sealed class GetInvoiceByIdQueryHandler(
             .Include(i => i.LineItems)
             .FirstOrDefaultAsync(i => i.Id == query.InvoiceId, cancellationToken)
             .ConfigureAwait(false)
-            ?? throw new NotFoundException($"Invoice {query.InvoiceId} not found.");
+            ?? throw new NotFoundException($"Invoice {query.InvoiceId} not found.")
+                .Localized<BillingResources>("Billing.InvoiceNotFound", query.InvoiceId);
 
         return invoice.ToDto();
     }

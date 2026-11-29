@@ -1,5 +1,6 @@
 using FSH.Framework.Shared.Storage;
 using FSH.Modules.Identity.Contracts.DTOs;
+using System.Collections.Generic;
 using System.Security.Claims;
 
 namespace FSH.Modules.Identity.Contracts.Services;
@@ -15,7 +16,7 @@ public interface IUserService
     Task ToggleStatusAsync(bool activateUser, string userId, CancellationToken ct);
     Task<string> GetOrCreateFromPrincipalAsync(ClaimsPrincipal principal, CancellationToken ct = default);
     Task<string> RegisterAsync(string firstName, string lastName, string email, string userName, string password, string confirmPassword, string phoneNumber, string origin, string[]? referralUsernames = null, CancellationToken ct = default);
-    Task UpdateAsync(string userId, string firstName, string lastName, string phoneNumber, FileUploadRequest image, bool deleteCurrentImage, CancellationToken ct = default);
+    Task UpdateAsync(string userId, string firstName, string lastName, string phoneNumber, FileUploadRequest image, bool deleteCurrentImage, string? locale, IReadOnlyList<string>? expectedConcurrencyStamps, CancellationToken ct = default);
     Task DeleteAsync(string userId, CancellationToken ct = default);
     Task<string> ConfirmEmailAsync(string userId, string code, CancellationToken ct);
     Task AdminConfirmEmailAsync(string userId, CancellationToken ct = default);
