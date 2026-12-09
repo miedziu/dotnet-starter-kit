@@ -12,7 +12,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace FSH.Starter.Migrations.PostgreSQL.Chat
 {
     [DbContext(typeof(ChatDbContext))]
-    [Migration("20260713161116_InitialChat")]
+    [Migration("20260512193158_InitialChat")]
     partial class InitialChat
     {
         /// <inheritdoc />

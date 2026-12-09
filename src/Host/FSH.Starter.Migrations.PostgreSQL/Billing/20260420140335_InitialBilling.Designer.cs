@@ -12,7 +12,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace FSH.Starter.Migrations.PostgreSQL.Billing
 {
     [DbContext(typeof(BillingDbContext))]
-    [Migration("20260711180654_InitialBilling")]
+    [Migration("20260420140335_InitialBilling")]
     partial class InitialBilling
     {
         /// <inheritdoc />

@@ -12,7 +12,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace FSH.Starter.Migrations.PostgreSQL.Notifications
 {
     [DbContext(typeof(NotificationsDbContext))]
-    [Migration("20260713162515_InitialNotifications")]
+    [Migration("20260512204534_InitialNotifications")]
     partial class InitialNotifications
     {
         /// <inheritdoc />

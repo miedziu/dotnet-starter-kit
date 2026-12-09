@@ -7,7 +7,7 @@ using System;
 namespace FSH.Starter.Migrations.PostgreSQL.Identity
 {
     /// <inheritdoc />
-    public partial class InitialIdentity : Migration
+    public partial class Initial : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)

@@ -12,7 +12,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace FSH.Starter.Migrations.PostgreSQL.Webhooks
 {
     [DbContext(typeof(WebhookDbContext))]
-    [Migration("20260713161148_InitialWebhooks")]
+    [Migration("20260403090248_InitialWebhooks")]
     partial class InitialWebhooks
     {
         /// <inheritdoc />

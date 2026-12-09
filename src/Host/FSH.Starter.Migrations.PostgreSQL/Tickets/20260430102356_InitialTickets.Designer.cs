@@ -12,7 +12,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace FSH.Starter.Migrations.PostgreSQL.Tickets
 {
     [DbContext(typeof(TicketsDbContext))]
-    [Migration("20260713173444_InitialTickets")]
+    [Migration("20260430102356_InitialTickets")]
     partial class InitialTickets
     {
         /// <inheritdoc />
