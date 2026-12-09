@@ -10,13 +10,27 @@ relevant rule file before working in that area** (see the index below). Keep thi
 
 ## What this is
 
-A **modular monolith** (Vertical Slice Architecture) backend that ships with two **React + Vite**
-front-ends and a CLI. Multitenancy, auth, auditing, billing, files, chat and more are first-class.
+This repository is the **1Polska civic platform**, built on the FullStackHero starter kit. The product
+surface is `clients/portal` + `src/Modules/Civic`: candidate/representative profiles, the 41 electoral
+districts, and (in progress) demands and voting. Browsing is public; voting requires sign-in.
 
 - **Backend** — .NET 10, EF Core 10, PostgreSQL, Redis, JWT + ASP.NET Identity, Finbuckle multitenancy,
   Hangfire, OpenAPI/Scalar, Serilog + OpenTelemetry, .NET Aspire.
-- **Frontends** — `clients/admin` (operator-facing) and `clients/dashboard` (tenant-facing): React 19,
-  Vite 8, TypeScript 6, TanStack Query v5, React Router 7, Radix + Tailwind v4 (shadcn-style), SignalR/SSE.
+- **Frontend** — `clients/portal` (the product): React 19, Vite 8, TypeScript 6,  TanStack Query v5, React Router 7, Radix + Tailwind v4 (shadcn-style), SignalR/SSE. Public routes render without auth.
+
+### Repository zones
+
+This repo is a **fork of the FSH template** and must stay mergeable with `upstream/main`. Treat every path as one of four zones before you touch it:
+
+| Zone | Paths | Rule |
+|------|-------|------|
+| **Vendor** | `src/BuildingBlocks/`, upstream modules (`Billing`, `Catalog`, `Chat`, `Files`, `Identity`, `Tickets`, `Webhooks`, `Notifications`, `Auditing`), `clients/admin`, `clients/dashboard`, `deploy/terraform` | Do **not** edit. Keep pristine for upstream merges. `clients/admin` and `clients/dashboard` are additionally hidden from search by the repo-root `.ignore`. |
+| **Graft** | `src/Host/{Api,DbMigrator}/Program.cs`, `src/Host/FSH.Starter.AppHost/AppHost.cs`, `src/Host/FSH.Starter.Migrations.PostgreSQL/`, `src/FSH.Starter.slnx`, `.github/workflows/`, `src/Modules/Multitenancy/Modules.Multitenancy/MultitenancyModule.cs` | Small, intentional edits only (registration points, migrations, CI matrix, the root-tenant fallback). Keep them minimal and obvious so upstream conflicts are trivial to resolve. |
+| **Own** | `src/Modules/Civic/`, `clients/portal/`, `AGENTS.md`, `.agents/rules/` additions, `deploy/docker/docker-compose.yml` | Yours. Full conventions apply. |
+| **Ignore** | Demo/sample features in upstream modules, `seed-demo` tenants, admin-only flows | Do not build on them. The product is single-tenant; sample data is not part of the domain. |
+
+**Non-goals:** no tenant-facing multitenancy UI, no per-tenant domain data, no new upstream module
+edits. The deployment uses one platform tenant (`root`); districts are a **domain** concept, not tenants.
 
 ## Repo map
 
@@ -24,12 +38,14 @@ front-ends and a CLI. Multitenancy, auth, auditing, billing, files, chat and mor
 |------|------|
 | `src/BuildingBlocks/` | Shared framework libraries (Core, Persistence, Web, Caching, Eventing, Storage, Quota…). **Protected — see below.** |
 | `src/Modules/{Name}/` | Bounded contexts. Each has a runtime project + a `.Contracts` project (its only public API). |
+| `src/Modules/Civic/` | **Own.** Districts, representatives, demands/voting. `IGlobalEntity` throughout (no tenant columns). |
 | `src/Host/FSH.Starter.Api` | Composition-root Web API host. |
-| `src/Host/FSH.Starter.AppHost` | .NET Aspire orchestrator (Postgres, Redis, RustFS, migrator, API, **both React apps**). |
+| `src/Host/FSH.Starter.AppHost` | .NET Aspire orchestrator (Postgres, Redis, RustFS, migrator, API, portal, vendored dashboard). |
 | `src/Host/FSH.Starter.DbMigrator` | One-shot migrate/seed runner. DB is **not** migrated at API startup. |
-| `src/Host/FSH.Starter.Migrations.PostgreSQL` | All EF migrations, organized per-module by folder. |
+| `src/Host/FSH.Starter.Migrations.PostgreSQL` | All EF migrations, organized per-module by folder (`Civic/`, `Catalog/`, …). |
 | `src/Tests/` | Per-module tests, `Architecture.Tests` (NetArchTest), `Integration.Tests` (Testcontainers). |
-| `clients/admin`, `clients/dashboard` | The two React apps. |
+| `clients/portal` | **Own.** The civic SPA. Public browse pages + signed-in account/settings. |
+| `clients/admin`, `clients/dashboard` | **Vendored reference only** — never edit, never grep (see `.ignore`). |
 | `deploy/` | Infra (docker, terraform, dokploy). |
 
 <!--#if (includeTools) -->
@@ -54,15 +70,14 @@ The `fsh` CLI (Spectre.Console) lives in `src/Tools/CLI`.
 ## Build & run
 
 ```bash
-# Whole stack (Postgres + pgAdmin + Redis + RustFS + migrator + API + both React apps)
-dotnet run --project src/Host/FSH.Starter.AppHost   # one-time: npm install in clients/admin & clients/dashboard
+# Whole stack (Postgres + pgAdmin + Redis + RustFS + migrator + API + portal)
+dotnet run --project src/Host/FSH.Starter.AppHost   # one-time: npm install in clients/portal
 
 dotnet build src/FSH.Starter.slnx                   # build backend
 dotnet run --project src/Host/FSH.Starter.Api       # API only → https://localhost:7030 (/scalar)
 dotnet test src/FSH.Starter.slnx                    # tests — integration tests REQUIRE Docker
 
-cd clients/admin && npm install && npm run dev       # → http://localhost:5173
-cd clients/dashboard && npm install && npm run dev   # → http://localhost:5174
+cd clients/portal && npm install && npm run dev      # → http://localhost:5175
 ```
 
 Migrations / seed (DbMigrator, separate step):
@@ -71,7 +86,7 @@ dotnet run --project src/Host/FSH.Starter.DbMigrator -- apply [--seed]
 dotnet run --project src/Host/FSH.Starter.DbMigrator -- list-pending
 ```
 
-**Ports:** API 7030 (https)/5030 (http) · admin 5173 · dashboard 5174 · Postgres 5432 · pgAdmin 5050 · Valkey 6379 · RustFS 9000/9001 (S3 API/console).
+**Ports:** API 7030 (https)/5030 (http) · portal 5175 · vendored dashboard 5174 · Postgres 5432 · pgAdmin 5050 · Valkey 6379 · RustFS 9000/9001 (S3 API/console).
 
 <!--#if (includeTools) -->
 ## Branching & PRs
@@ -83,7 +98,7 @@ Single long-lived branch: **`main`** (the default) — there is **no `develop`**
 
 1. **Module boundaries** — a module references another module only through its `.Contracts` project, never its runtime project. Enforced by `Architecture.Tests`.
 2. **Registering a module touches FOUR places** — `Program.cs` Mediator `o.Assemblies` (two markers each) + `moduleAssemblies` array, **and the identical pair in `DbMigrator/Program.cs`**. A missing Mediator marker = handlers silently undiscovered. See `architecture.md`.
-3. **Tenant isolation is default-ON** via `BaseDbContext`. Opt out only via `IGlobalEntity`. Subclass DbContexts call `base.OnModelCreating` **last**. See `database.md`.
+3. **Tenant isolation is default-ON** via `BaseDbContext`. Opt out only via `IGlobalEntity`. Subclass DbContexts call `base.OnModelCreating` **last**. Every entity in an **owned** module (`Civic`) must implement `IGlobalEntity` — this product is single-tenant, and `GlobalEntityConventionTests` enforces it. See `database.md`.
 4. **Do NOT modify `src/BuildingBlocks`** without explicit approval — shared by every module, wide blast radius.
 5. **Mediator handlers must be `public sealed`**, return `ValueTask<T>`, and `.ConfigureAwait(false)` every await.
 6. **Structured logging only** — no string interpolation in log messages; use message templates / `[LoggerMessage]`.
@@ -115,7 +130,7 @@ Single long-lived branch: **`main`** (the default) — there is **no `develop`**
 | Unit test conventions, NetArchTest | `testing.md` |
 | Integration tests (Testcontainers harness + gotchas) | `integration-testing.md` |
 | **Modifying `src/BuildingBlocks`** (read first — it's protected) | `buildingblocks-protection.md` |
-| A specific module's quirks | `modules/{module}.md` (identity, multitenancy, chat, files, webhooks, auditing, billing, catalog, tickets, notifications) |
+| A specific module's quirks | `modules/{module}.md` (identity, multitenancy, chat, files, webhooks, auditing, billing, catalog, tickets, notifications, **civic**) |
 
 **Frontend** (`.agents/rules/frontend/`)
 

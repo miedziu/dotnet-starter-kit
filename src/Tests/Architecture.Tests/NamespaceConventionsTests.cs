@@ -29,7 +29,9 @@ public class NamespaceConventionsTests
             string content = File.ReadAllText(file);
 
             var namespaceLine = content
-                .Split(Environment.NewLine, StringSplitOptions.RemoveEmptyEntries)
+                // Normalize line endings: the repo may be checked out with LF on Windows,
+                // where Environment.NewLine is CRLF.
+                .Split('\n', StringSplitOptions.RemoveEmptyEntries)
                 .FirstOrDefault(line => line.TrimStart().StartsWith("namespace ", StringComparison.Ordinal));
 
             namespaceLine.ShouldNotBeNull($"File '{file}' must declare a namespace matching the folder structure.");

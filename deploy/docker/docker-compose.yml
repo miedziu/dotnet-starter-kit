@@ -66,7 +66,7 @@ services:
       RUSTFS_SECRET_KEY: ${RUSTFS_SECRET_KEY:?RUSTFS_SECRET_KEY is required}
       RUSTFS_CONSOLE_ENABLE: "true"
       # The admin and dashboard PUT uploads cross-origin to presigned URLs on this store.
-      RUSTFS_CORS_ALLOWED_ORIGINS: ${FSH_ADMIN_URL},${FSH_DASHBOARD_URL}
+      RUSTFS_CORS_ALLOWED_ORIGINS: ${FSH_PORTAL_URL}
     volumes:
       - rustfs_data:/data
     healthcheck:
@@ -184,51 +184,31 @@ services:
       AllowedHosts: "*"
       HangfireOptions__UserName: ${HANGFIRE_USERNAME:?HANGFIRE_USERNAME is required}
       HangfireOptions__Password: ${HANGFIRE_PASSWORD:?HANGFIRE_PASSWORD is required}
-      CorsOptions__AllowedOrigins__0: ${FSH_ADMIN_URL:?FSH_ADMIN_URL is required}
-      CorsOptions__AllowedOrigins__1: ${FSH_DASHBOARD_URL:?FSH_DASHBOARD_URL is required}
+      CorsOptions__AllowedOrigins__0: ${FSH_PORTAL_URL:?FSH_PORTAL_URL is required}
       # E-mail-link origins. Separate list from CORS: the API origin must stay off it.
-      FrontendOptions__AllowedOrigins__0: ${FSH_ADMIN_URL}
-      FrontendOptions__AllowedOrigins__1: ${FSH_DASHBOARD_URL}
-      FrontendOptions__DefaultOrigin: ${FSH_DASHBOARD_URL}
+      FrontendOptions__AllowedOrigins__0: ${FSH_PORTAL_URL}
+      FrontendOptions__DefaultOrigin: ${FSH_PORTAL_URL}
       OpenTelemetryOptions__Exporter__Otlp__Endpoint: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
     ports:
       - "${FSH_API_PORT:-8080}:8080"
 
 #if (frontend)
-  admin:
+  portal:
     build:
-      context: ../../clients/admin
-    image: fsh/admin:local
-    container_name: fsh-admin
+      context: ../../clients/portal
+    image: fsh/portal:local
+    container_name: fsh-portal
     restart: unless-stopped
     depends_on:
       migrator: { condition: service_completed_successfully }
     environment:
       FSH_API_URL: ${FSH_API_URL:?FSH_API_URL is required}
-      FSH_DASHBOARD_URL: ${FSH_DASHBOARD_URL}
       FSH_DEFAULT_TENANT: ${FSH_DEFAULT_TENANT:-root}
-      FSH_INACTIVITY_IDLE_MS: ${FSH_ADMIN_INACTIVITY_IDLE_MS:-}
+      FSH_INACTIVITY_IDLE_MS: ${FSH_PORTAL_INACTIVITY_IDLE_MS:-}
       FSH_INACTIVITY_WARNING_MS: ${FSH_INACTIVITY_WARNING_MS:-}
       FSH_DEFAULT_LANGUAGE: ${FSH_DEFAULT_LANGUAGE:-}
     ports:
-      - "${FSH_ADMIN_PORT:-8081}:80"
-
-  dashboard:
-    build:
-      context: ../../clients/dashboard
-    image: fsh/dashboard:local
-    container_name: fsh-dashboard
-    restart: unless-stopped
-    depends_on:
-      migrator: { condition: service_completed_successfully }
-    environment:
-      FSH_API_URL: ${FSH_API_URL}
-      FSH_DEFAULT_TENANT: ${FSH_DEFAULT_TENANT:-root}
-      FSH_INACTIVITY_IDLE_MS: ${FSH_DASHBOARD_INACTIVITY_IDLE_MS:-}
-      FSH_INACTIVITY_WARNING_MS: ${FSH_INACTIVITY_WARNING_MS:-}
-      FSH_DEFAULT_LANGUAGE: ${FSH_DEFAULT_LANGUAGE:-}
-    ports:
-      - "${FSH_DASHBOARD_PORT:-8082}:80"
+      - "${FSH_PORTAL_PORT:-8081}:80"
 #endif
 
 volumes:

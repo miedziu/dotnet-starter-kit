@@ -5,8 +5,7 @@ This brings up the full stack on a single host:
 | Service | Image | Host port | What it is |
 |---|---|---|---|
 | `api` | `fsh/api:local` (built locally) | `FSH_API_PORT` (default 8080) | ASP.NET Core API |
-| `admin` | `fsh/admin:local` | `FSH_ADMIN_PORT` (default 8081) | Operator console (nginx + React) |
-| `dashboard` | `fsh/dashboard:local` | `FSH_DASHBOARD_PORT` (default 8082) | Tenant dashboard (nginx + React) |
+| `portal` | `fsh/portal:local` | `FSH_PORTAL_PORT` (default 8081) | Civic portal (nginx + React) |
 | `migrator` | `fsh/dbmigrator:local` | — | One-shot: applies EF migrations + seeds the root tenant + creates the default admin user |
 | `postgres` | `postgres:18-alpine` | (internal) | Identity, tenant catalog, module schemas |
 | `redis` | `valkey/valkey:9.1.3-alpine` | (internal) | HybridCache L2, Data Protection keys, idempotency store |
@@ -38,15 +37,14 @@ First run downloads bases + builds four images (~5 min). Subsequent runs are cac
 docker compose logs -f migrator
 ```
 
-Wait until you see something like `[migrator] DbMigrator completed` and the `migrator` container exits 0. `api`, `admin`, `dashboard` start automatically after.
+Wait until you see something like `[migrator] DbMigrator completed` and the `migrator` container exits 0. `api` and `portal` start automatically after.
 
 ## Verify it's healthy
 
 ```bash
 curl -fsS http://localhost:8080/health/live   # API liveness
-curl -fsSI http://localhost:8081/ | head -1   # admin SPA — HTTP/1.1 200 OK
-curl -fsS  http://localhost:8081/config.json  # admin runtime config — shows FSH_API_URL
-curl -fsSI http://localhost:8082/ | head -1   # dashboard SPA
+curl -fsSI http://localhost:8081/ | head -1   # portal SPA — HTTP/1.1 200 OK
+curl -fsS  http://localhost:8081/config.json  # portal runtime config — shows FSH_API_URL
 curl -fsS  http://localhost:9000/health       # RustFS S3 API
 ```
 
@@ -60,33 +58,31 @@ To deliver real mail, edit `.env` only: set `FSH_SMTP_HOST`, `FSH_SMTP_PORT`, `F
 
 ## Tune the inactivity timeout
 
-Both frontends sign an idle session out: the admin after 10 minutes and the dashboard after 20, each preceded by a 60-second warning countdown. Set `FSH_ADMIN_INACTIVITY_IDLE_MS`, `FSH_DASHBOARD_INACTIVITY_IDLE_MS` and `FSH_INACTIVITY_WARNING_MS` (positive integers, milliseconds) in `.env` to change them. Unset or empty keeps the default; anything else that is not a positive integer stops the container at start with an error. The frontend containers read them as `FSH_INACTIVITY_IDLE_MS` and `FSH_INACTIVITY_WARNING_MS`.
+The portal signs an idle session out after 30 minutes, preceded by a 60-second warning countdown. Set `FSH_PORTAL_INACTIVITY_IDLE_MS` and `FSH_INACTIVITY_WARNING_MS` (positive integers, milliseconds) in `.env` to change them. Unset or empty keeps the default; anything else that is not a positive integer stops the container at start with an error. The frontend container reads them as `FSH_INACTIVITY_IDLE_MS` and `FSH_INACTIVITY_WARNING_MS`.
 
 ## Wire up your external proxy
 
-Point four TLS subdomains at the published ports:
+Point three TLS subdomains at the published ports:
 
 | Public URL (your domain) | Host port |
 |---|---|
 | `api.example.com` | `8080` |
-| `admin.example.com` | `8081` |
-| `app.example.com` | `8082` |
+| `1polska.example.com` | `8081` |
 | `s3.example.com` | `9000` |
 
-Make sure the URLs you serve match the `FSH_API_URL` / `FSH_ADMIN_URL` / `FSH_DASHBOARD_URL` you set in `.env` — those values are baked into the frontends' runtime `/config.json` (CORS will fail loudly otherwise). They also drive the origins the API is allowed to put inside password-reset and e-mail-confirmation links, with `FSH_DASHBOARD_URL` as the default target for links the API sends on an operator's behalf.
+Make sure the URLs you serve match the `FSH_API_URL` / `FSH_PORTAL_URL` you set in `.env` — those values are baked into the portal's runtime `/config.json` (CORS will fail loudly otherwise). They also drive the origins the API is allowed to put inside password-reset and e-mail-confirmation links, with `FSH_PORTAL_URL` as the default target.
 
-Presigned uploads and downloads skip the API: the browser talks to RustFS through presigned URLs, which the API signs for `FSH_S3_PUBLIC_URL` (it reaches RustFS itself on the internal `http://rustfs:9000`). Set `FSH_S3_PUBLIC_URL` to the URL your proxy serves the S3 port on, and make the proxy forward the original `Host` header: the signature covers it, so a rewritten host fails with `SignatureDoesNotMatch`. RustFS only grants CORS to `FSH_ADMIN_URL` and `FSH_DASHBOARD_URL`, so a browser on any other origin blocks the PUT.
+Presigned uploads and downloads skip the API: the browser talks to RustFS through presigned URLs, which the API signs for `FSH_S3_PUBLIC_URL` (it reaches RustFS itself on the internal `http://rustfs:9000`). Set `FSH_S3_PUBLIC_URL` to the URL your proxy serves the S3 port on, and make the proxy forward the original `Host` header: the signature covers it, so a rewritten host fails with `SignatureDoesNotMatch`. RustFS only grants CORS to `FSH_PORTAL_URL`, so a browser on any other origin blocks the PUT.
 
-Public files (avatars, product images) are served without a signature: the API keeps them under the `public/` prefix, hands out `FSH_S3_PUBLIC_URL/fsh/public/...` URLs, and `rustfs-init` grants anonymous read on `public/*` of the `fsh` bucket only. Private files live under `private/` and are only reachable through presigned URLs.
+Public files (avatars, product images) are served without a signature: the API keeps them under the `public/` prefix, hands out `FSH_S3_PUBLIC_URL/fsh/public/...` URLs, and `rustfs-init` grants anonymous read on `public/*` of the `fsh` bucket only. Private files live under `private/` and are only reachable through presigned URLs. RustFS CORS is limited to `FSH_PORTAL_URL`.
 
 **Lock down the S3 port.** Compose publishes `FSH_S3_PORT` on all interfaces. Firewall it so only your proxy can reach it, or, when the proxy runs on the same host, bind it to loopback by changing the `rustfs` port mapping to `"127.0.0.1:${FSH_S3_PORT:-9000}:9000"`.
 
 ## Sign in for the first time
 
-Open `https://admin.example.com`, sign in as:
+Open `https://1polska.example.com`, sign in as:
 
 - **email:** `admin@root.com`
-- **tenant:** `root`
 - **password:** whatever you set as `SEED_ADMIN_PASSWORD`
 
 Rotate the password from **Settings → Security** immediately.
@@ -148,10 +144,10 @@ Turning the prefix on for a deployment that already has data:
 | `xxx_PASSWORD is required` at `docker compose up` | A required env var is empty in `.env`. The error names the var. |
 | Migrator exits non-zero with `Failed to fetch dynamically imported module` | A frontend bundle baked the wrong API URL. Check `FSH_API_URL` in `.env` and re-run with `--build`. |
 | `OptionsValidationException: SigningKey looks like a sample placeholder` | `JWT_SIGNING_KEY` contains `replace-with` (the framework's placeholder detector). Generate a real key: `openssl rand -base64 48`. |
-| API up but admin shows a CORS error | `FSH_ADMIN_URL` / `FSH_DASHBOARD_URL` in `.env` doesn't match what your external proxy serves. Both go on the CORS allow-list. |
-| A reset or confirmation e-mail links to the API instead of the app | Same cause: `FSH_ADMIN_URL` / `FSH_DASHBOARD_URL` don't match the origins the browser actually uses. Both also feed `FrontendOptions__AllowedOrigins`, and `FSH_DASHBOARD_URL` feeds `FrontendOptions__DefaultOrigin`. |
+| API up but the portal shows a CORS error | `FSH_PORTAL_URL` in `.env` doesn't match what your external proxy serves. It goes on the CORS allow-list. |
+| A reset or confirmation e-mail links to the API instead of the app | Same cause: `FSH_PORTAL_URL` doesn't match the origin the browser actually uses. It also feeds `FrontendOptions__AllowedOrigins` and `FrontendOptions__DefaultOrigin`. |
 | An avatar or product image doesn't render (`403 AccessDenied` on the image URL) | The URL's key doesn't start with `public/`, or the bucket policy is missing. Check `docker compose logs rustfs-init` (it must exit 0) and the API log for the legacy-file migration. |
-| File upload fails in the browser (network error, CORS error, or `403 SignatureDoesNotMatch`) | `FSH_S3_PUBLIC_URL` doesn't match what your proxy serves on the S3 port, the proxy rewrites the `Host` header, or the page's origin isn't `FSH_ADMIN_URL` / `FSH_DASHBOARD_URL` (the RustFS CORS allow-list). |
+| File upload fails in the browser (network error, CORS error, or `403 SignatureDoesNotMatch`) | `FSH_S3_PUBLIC_URL` doesn't match what your proxy serves on the S3 port, the proxy rewrites the `Host` header, or the page's origin isn't `FSH_PORTAL_URL` (the RustFS CORS allow-list). |
 | No e-mail arrives, or the API logs `The SMTP server does not support the STARTTLS extension` | `FSH_SMTP_SECURITY` does not match the server. The bundled Mailpit needs `None`; a provider on port 587 needs `StartTls`, on 465 `SslOnConnect`. |
 | `Cannot load library libgssapi_krb5.so.2` in the API or migrator log | A connection string without `GSS Encryption Mode=Disable`. Npgsql tries GSS encryption by default and the chiseled images do not ship the Kerberos library. Harmless, but append the setting to silence it. |
 | `migrator` retries Postgres for 2 minutes then fails | Postgres didn't come up — check `docker compose logs postgres`. Most often a `POSTGRES_PASSWORD` change against an existing `pg_data` volume; delete the volume with `docker compose down -v` (destructive) and start over. |

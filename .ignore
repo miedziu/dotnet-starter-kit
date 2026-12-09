@@ -1,0 +1,6 @@
+# Vendored upstream code — invisible to search (ripgrep honors .ignore).
+# These two apps are kept only as reference implementations and for clean
+# upstream merges. Never read, search or edit them while working on the portal.
+# See AGENTS.md → "Repository zones".
+clients/admin/
+clients/dashboard/

@@ -1,0 +1,45 @@
+using Finbuckle.MultiTenant.Abstractions;
+using FSH.Framework.Persistence.Context;
+using FSH.Framework.Shared.Multitenancy;
+using FSH.Framework.Shared.Persistence;
+using FSH.Modules.Civic.Domain;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Options;
+
+namespace FSH.Modules.Civic.Data;
+
+/// <summary>
+/// Civic module persistence. Every entity here is platform-wide (candidates,
+/// districts, demands) and opts out of tenant isolation with
+/// <c>IGlobalEntity</c>, so the contexts carry no TenantId column and no tenant
+/// query filter.
+/// </summary>
+public sealed class CivicDbContext : BaseDbContext
+{
+    public const string Schema = "civic";
+
+    public CivicDbContext(
+        IMultiTenantContextAccessor<AppTenantInfo> multiTenantContextAccessor,
+        DbContextOptions<CivicDbContext> options,
+        IOptions<DatabaseOptions> settings,
+        IHostEnvironment environment) : base(multiTenantContextAccessor, options, settings, environment) { }
+
+    public DbSet<District> Districts => Set<District>();
+
+    public DbSet<Representative> Representatives => Set<Representative>();
+
+    public DbSet<Demand> Demands => Set<Demand>();
+
+    public DbSet<DemandVote> DemandVotes => Set<DemandVote>();
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        ArgumentNullException.ThrowIfNull(modelBuilder);
+
+        modelBuilder.HasDefaultSchema(Schema);
+        modelBuilder.ApplyConfigurationsFromAssembly(typeof(CivicDbContext).Assembly);
+        // base runs LAST so the auto-apply sees fully-configured entities.
+        base.OnModelCreating(modelBuilder);
+    }
+}

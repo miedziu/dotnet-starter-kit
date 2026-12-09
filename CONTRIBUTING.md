@@ -18,7 +18,8 @@ dotnet run --project src/Host/FSH.Starter.AppHost   # full Aspire stack
 dotnet test src/FSH.Starter.slnx                    # tests (integration suite needs Docker)
 ```
 
-Client apps live under `clients/admin` and `clients/dashboard` — `npm install && npm run dev` in each.
+The product app lives under `clients/portal` — `npm install && npm run dev` there (port 5175).
+`clients/dashboard` and `clients/admin` are vendored upstream reference apps: do not edit them.
 
 ## Pull requests
 

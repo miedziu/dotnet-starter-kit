@@ -45,7 +45,7 @@ The dev server proxies `/api`, `/openapi`, and `/scalar` to `VITE_API_BASE_URL` 
 | `npm run preview` | Preview the production build         |
 | `npm run lint`    | ESLint (flat config)                 |
 
-## Configuration
+## Layout
 
 | Variable              | Default                  | Purpose                                       |
 |-----------------------|--------------------------|-----------------------------------------------|

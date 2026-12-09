@@ -112,11 +112,18 @@ public sealed class MultitenancyModule : IModule
             {
                 if (context is not HttpContext httpContext) return null;
 
-                if (!httpContext.Request.Query.TryGetValue("tenant", out var tenantIdentifier) ||
-                    string.IsNullOrEmpty(tenantIdentifier))
-                    return null;
+                if (httpContext.Request.Query.TryGetValue("tenant", out var tenantIdentifier) &&
+                    !string.IsNullOrEmpty(tenantIdentifier))
+                {
+                    return await Task.FromResult(tenantIdentifier.ToString());
+                }
 
-                return await Task.FromResult(tenantIdentifier.ToString());
+                // Single-tenant deployment fallback: this product uses one
+                // platform-wide tenant for its users, so an anonymous request
+                // that carries no claim and no header resolves to root instead
+                // of leaving TenantInfo null (which the Identity context
+                // dereferences). Registered last, so claim/header still win.
+                return await Task.FromResult<string?>(MultitenancyConstants.Root.Id);
             })
             .WithDistributedCacheStore(TimeSpan.FromMinutes(60))
             .WithStore<EFCoreStore<TenantDbContext, AppTenantInfo>>(ServiceLifetime.Scoped);

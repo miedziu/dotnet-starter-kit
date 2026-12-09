@@ -140,21 +140,23 @@ var api = builder.AddProject<Projects.FSH_Starter_Api>($"{appPrefix}-api")
     .WithEnvironment("Storage__S3__PublicBaseUrl", ReferenceExpression.Create($"{s3ApiEndpoint}/{S3Bucket}"));
 
 //#if (frontend)
-// Admin console (React + Vite). Target the API's HTTPS endpoint directly — UseHttpsRedirection's 307 to https is cross-origin and strips the Authorization header.
-builder.AddJavaScriptApp($"{appPrefix}-admin", "../../../clients/admin", "dev")
-    .WithNpm()
-    .WithReference(api)
-    .WaitFor(api)
-    .WithHttpEndpoint(port: 5173, targetPort: 5173, isProxied: false)
-    .WithExternalHttpEndpoints()
-    .WithEnvironment("VITE_API_BASE_URL", api.GetEndpoint("https"));
-
 // Tenant-facing dashboard (React + Vite, with SSE live feed)
 builder.AddJavaScriptApp($"{appPrefix}-dashboard", "../../../clients/dashboard", "dev")
     .WithNpm()
     .WithReference(api)
     .WaitFor(api)
     .WithHttpEndpoint(port: 5174, targetPort: 5174, isProxied: false)
+    .WithExternalHttpEndpoints()
+    .WithEnvironment("VITE_API_BASE_URL", api.GetEndpoint("https"));
+
+// Civic portal — the product UI. A copy of the dashboard shell, owned by us
+// (clients/portal). Public routes (districts, candidates) render without auth;
+// voting and settings sit behind the sign-in boundary.
+builder.AddJavaScriptApp($"{appPrefix}-portal", "../../../clients/portal", "dev")
+    .WithNpm()
+    .WithReference(api)
+    .WaitFor(api)
+    .WithHttpEndpoint(port: 5175, targetPort: 5175, isProxied: false)
     .WithExternalHttpEndpoints()
     .WithEnvironment("VITE_API_BASE_URL", api.GetEndpoint("https"));
 //#else

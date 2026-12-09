@@ -40,6 +40,8 @@
     <ProjectReference Include="..\..\Modules\Chat\Modules.Chat\Modules.Chat.csproj" />
     <ProjectReference Include="..\..\Modules\Chat\Modules.Chat.Contracts\Modules.Chat.Contracts.csproj" />
     <ProjectReference Include="..\..\Host\FSH.Starter.Api\FSH.Starter.Api.csproj" />
+    <ProjectReference Include="..\..\Modules\Civic\Modules.Civic\Modules.Civic.csproj" />
+    <ProjectReference Include="..\..\Modules\Civic\Modules.Civic.Contracts\Modules.Civic.Contracts.csproj" />
     <ProjectReference Include="..\..\Host\FSH.Starter.Migrations.PostgreSQL\FSH.Starter.Migrations.PostgreSQL.csproj" />
   </ItemGroup>
 </Project>

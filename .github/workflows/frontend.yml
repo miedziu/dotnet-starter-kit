@@ -1,10 +1,11 @@
 name: Frontend CI
 
-# Frontend pipeline for the two React apps (clients/admin, clients/dashboard).
-# Only does real work when clients/** changed; a backend-only PR still triggers
-# the workflow but the heavy jobs skip and the always-running "Frontend CI" gate
-# reports green so required status checks resolve. Playwright suites are
-# route-mocked (no backend needed) — the configs boot a Vite dev server.
+# Frontend pipeline for the React apps (clients/portal, plus the vendored
+# clients/dashboard smoke build). Only does real work when clients/** changed; a
+# backend-only PR still triggers the workflow but the heavy jobs skip and the
+# always-running "Frontend CI" gate reports green so required status checks
+# resolve. Playwright suites are route-mocked (no backend needed) — the configs
+# boot a Vite dev server.
 
 on:
   push:
@@ -44,7 +45,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        app: [admin, dashboard]
+        app: [dashboard, portal]
     defaults:
       run:
         working-directory: clients/${{ matrix.app }}
@@ -77,7 +78,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        app: [admin, dashboard]
+        app: [dashboard, portal]
     defaults:
       run:
         working-directory: clients/${{ matrix.app }}
@@ -122,7 +123,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        app: [admin, dashboard]
+        app: [dashboard, portal]
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -133,7 +134,7 @@ jobs:
       - name: Smoke test start and restart
         env:
           IMAGE: fsh-${{ matrix.app }}:ci
-          DEFAULT_IDLE_MS: ${{ matrix.app == 'admin' && 600000 || 1200000 }}
+          DEFAULT_IDLE_MS: ${{ matrix.app == 'dashboard' && 1200000 || 1800000 }}
         run: |
           set -euo pipefail
           docker run -d --name smoke -p 8080:80 \
