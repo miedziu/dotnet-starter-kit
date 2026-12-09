@@ -1,0 +1,38 @@
+using FSH.Modules.Civic.Contracts.Dtos;
+using Mediator;
+
+namespace FSH.Modules.Civic.Contracts.v1.Registration;
+
+/// <summary>
+/// Step 1 of registration, anonymous: creates the Identity account and starts a
+/// Civic profile with an opaque registration token. The account is signed in
+/// immediately so steps 2 and 3 can be authorised by JWT + token.
+/// </summary>
+/// <param name="Email">Account email.</param>
+/// <param name="Password">Password.</param>
+/// <param name="ConfirmPassword">Must match <paramref name="Password"/>.</param>
+/// <param name="PhoneNumber">Optional phone number.</param>
+/// <param name="ReferralUserName">Referrer's display handle, when arriving via <c>/r/{username}</c>.</param>
+/// <param name="Origin">Request origin, used to build the email-confirmation link.</param>
+public sealed record StartRegistrationCommand(
+    string Email,
+    string Password,
+    string ConfirmPassword,
+    string? PhoneNumber,
+    string? ReferralUserName,
+    string Origin) : ICommand<RegistrationStartedDto>;
+
+/// <summary>Step 2: stores the chosen TERC unit and resolves the electoral district.</summary>
+public sealed record SetRegistrationTerritoryCommand(
+    string RegistrationToken,
+    int VoivodeshipCode,
+    int DistrictCode,
+    int CommuneCode) : ICommand<CivicProfileDto>;
+
+/// <summary>Step 3: stores the display username and names, and records the referral.</summary>
+public sealed record CompleteRegistrationCommand(
+    string RegistrationToken,
+    string UserName,
+    string FirstName,
+    string LastName,
+    string? PhoneNumber) : ICommand<CivicProfileDto>;

@@ -13,11 +13,12 @@ export function DemandDetailPage() {
   const { t } = useTranslation("civic");
   const { demandId = "" } = useParams();
   const location = useLocation();
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, user } = useAuth();
   const queryClient = useQueryClient();
 
   const demand = useQuery({
-    queryKey: ["civic", "demand", demandId],
+    // `hasVoted` is computed for the viewer, so identity belongs in the key.
+    queryKey: ["civic", "demand", demandId, user?.id ?? "anonymous"],
     queryFn: () => getDemand(demandId),
     enabled: Boolean(demandId),
   });
@@ -25,7 +26,7 @@ export function DemandDetailPage() {
   const vote = useMutation({
     mutationFn: (voted: boolean) => setDemandVote(demandId, voted),
     onSuccess: (result) => {
-      queryClient.setQueryData<DemandDto>(["civic", "demand", demandId], (current) =>
+      queryClient.setQueryData<DemandDto>(["civic", "demand", demandId, user?.id ?? "anonymous"], (current) =>
         current
           ? { ...current, voteCount: result.voteCount, hasVoted: result.hasVoted }
           : current,

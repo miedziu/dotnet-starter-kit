@@ -9,14 +9,14 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/cn";
 import { loadNamespaces, type LazyNamespace } from "@/i18n";
 import { HomePage } from "@/pages/home";
-import { DistrictsPage } from "@/pages/districts";
+import { ElectoralDistrictsPage } from "@/pages/electoral-districts";
 import { DemandsPage } from "@/pages/demands";
 import { DemandDetailPage } from "@/pages/demand-detail";
 import { RepresentativesPage } from "@/pages/representatives";
 import { RepresentativeDetailPage } from "@/pages/representative-detail";
 
-// Only the account area is lazy: the public browse pages are the first paint
-// and must not wait on an extra chunk.
+// Only the account area and the realtime-heavy unit pages are lazy: the public
+// browse pages are the first paint and must not wait on an extra chunk.
 function lazyNamed<T extends Record<string, unknown>, K extends keyof T>(
   importer: () => Promise<T>,
   name: K,
@@ -29,11 +29,19 @@ function lazyNamed<T extends Record<string, unknown>, K extends keyof T>(
 }
 
 const LoginPage = lazyNamed(() => import("@/pages/login"), "LoginPage");
+const RegisterPage = lazyNamed(() => import("@/pages/register"), "RegisterPage");
+const ReferralPage = lazyNamed(() => import("@/pages/referral"), "ReferralPage");
 const ForgotPasswordPage = lazyNamed(() => import("@/pages/auth/forgot-password"), "ForgotPasswordPage");
 const ResetPasswordPage = lazyNamed(() => import("@/pages/auth/reset-password"), "ResetPasswordPage");
 const ConfirmEmailPage = lazyNamed(() => import("@/pages/auth/confirm-email"), "ConfirmEmailPage");
 const AppHomePage = lazyNamed(() => import("@/pages/app-home"), "AppHomePage");
 const NotFoundPage = lazyNamed(() => import("@/pages/not-found"), "NotFoundPage");
+const UnitsPage = lazyNamed(() => import("@/pages/units"), "UnitsPage");
+const UnitDetailPage = lazyNamed(() => import("@/pages/unit-detail"), "UnitDetailPage");
+const ElectoralDistrictDetailPage = lazyNamed(
+  () => import("@/pages/electoral-district-detail"),
+  "ElectoralDistrictDetailPage",
+);
 const SettingsLayout = lazyNamed(() => import("@/pages/settings/settings-layout"), "SettingsLayout", ["settings"]);
 const ProfileSettings = lazyNamed(() => import("@/pages/settings/profile"), "ProfileSettings", ["settings", "files"]);
 const SecuritySettings = lazyNamed(() => import("@/pages/settings/security"), "SecuritySettings", ["settings"]);
@@ -61,12 +69,28 @@ export const router = createBrowserRouter([
     errorElement: <RouteError />,
     children: [
       { index: true, element: <HomePage /> },
-      { path: "districts", element: <DistrictsPage /> },
+      { path: "units", element: withSuspense(<UnitsPage />) },
+      { path: "units/:kind/:code", element: withSuspense(<UnitDetailPage />) },
+      { path: "electoral-districts", element: <ElectoralDistrictsPage /> },
+      {
+        path: "electoral-districts/:electoralDistrictId",
+        element: withSuspense(<ElectoralDistrictDetailPage />),
+      },
       { path: "demands", element: <DemandsPage /> },
       { path: "demands/:demandId", element: <DemandDetailPage /> },
       { path: "representatives", element: <RepresentativesPage /> },
       { path: "representatives/:representativeId", element: <RepresentativeDetailPage /> },
     ],
+  },
+  {
+    path: "/register",
+    element: withSuspense(<RegisterPage />),
+    errorElement: <RouteError />,
+  },
+  {
+    path: "/r/:username",
+    element: withSuspense(<ReferralPage />),
+    errorElement: <RouteError />,
   },
   {
     path: "/login",

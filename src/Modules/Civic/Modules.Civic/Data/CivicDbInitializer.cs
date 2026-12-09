@@ -18,11 +18,12 @@ public sealed class CivicDbInitializer(
     }
 
     /// <summary>
-    /// Seeds the 41 districts. Districts are platform-wide reference data, not
-    /// tenant data, so the first pass wins and later per-tenant passes no-op.
+    /// Seeds the 41 electoral districts and the TERC reference data. This is
+    /// platform-wide data, not tenant data, so the first pass wins and later
+    /// per-tenant passes no-op.
     /// </summary>
     public async Task SeedAsync(CancellationToken cancellationToken)
     {
-        await CivicSeedData.SeedAsync(dbContext, cancellationToken).ConfigureAwait(false);
+        await CivicSeedData.SeedAsync(dbContext, logger, cancellationToken).ConfigureAwait(false);
     }
 }

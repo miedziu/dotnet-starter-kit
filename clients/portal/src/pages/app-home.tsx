@@ -2,7 +2,7 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, LayoutDashboard, MapPin, UserRound } from "lucide-react";
-import { listDistricts, searchRepresentatives } from "@/api/civic";
+import { listElectoralDistricts, searchRepresentatives } from "@/api/civic";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -18,8 +18,8 @@ export function AppHomePage() {
   const { user } = useAuth();
 
   const districts = useQuery({
-    queryKey: ["civic", "districts"],
-    queryFn: () => listDistricts(),
+    queryKey: ["civic", "electoral-districts"],
+    queryFn: () => listElectoralDistricts(),
     staleTime: 5 * 60_000,
   });
 
@@ -52,7 +52,7 @@ export function AppHomePage() {
               {districts.isLoading ? "—" : districts.data?.length ?? 0}
             </p>
             <Button asChild variant="outline" size="sm" className="mt-4">
-              <Link to="/districts">
+              <Link to="/electoral-districts">
                 {t("account.browseDistricts")}
                 <ArrowRight className="size-4" aria-hidden />
               </Link>
@@ -93,7 +93,7 @@ export function AppHomePage() {
                 <span className="min-w-0">
                   <span className="block truncate text-sm font-medium">{r.fullName}</span>
                   <span className="block truncate text-xs text-[var(--color-muted-foreground)]">
-                    {r.districtName}
+                    {r.electoralDistrictName}
                   </span>
                 </span>
                 <ArrowRight className="size-4 shrink-0 text-[var(--color-muted-foreground)]" aria-hidden />

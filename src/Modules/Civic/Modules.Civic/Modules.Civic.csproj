@@ -7,10 +7,21 @@
 	</PropertyGroup>
 
 	<ItemGroup>
+		<InternalsVisibleTo Include="Civic.Tests" />
+	</ItemGroup>
+
+	<ItemGroup>
 		<ProjectReference Include="..\..\..\BuildingBlocks\Eventing\Eventing.csproj" />
 		<ProjectReference Include="..\..\..\BuildingBlocks\Persistence\Persistence.csproj" />
 		<ProjectReference Include="..\..\..\BuildingBlocks\Web\Web.csproj" />
 		<ProjectReference Include="..\Modules.Civic.Contracts\Modules.Civic.Contracts.csproj" />
+		<ProjectReference Include="..\..\Identity\Modules.Identity.Contracts\Modules.Identity.Contracts.csproj" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<!-- TERC source files are optional: when present they are copied next to
+		     the binary so the seeder can import them. -->
+		<None Include="Data\Seed\*.csv" CopyToOutputDirectory="PreserveNewest" Condition="Exists('Data\Seed')" />
 	</ItemGroup>
 
 </Project>

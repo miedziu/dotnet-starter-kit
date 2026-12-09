@@ -17,20 +17,20 @@ public sealed class CreateRepresentativeCommandHandler(CivicDbContext dbContext)
     {
         ArgumentNullException.ThrowIfNull(command);
 
-        bool districtExists = await dbContext.Districts
-            .AnyAsync(d => d.Id == command.DistrictId, cancellationToken)
+        bool districtExists = await dbContext.ElectoralDistricts
+            .AnyAsync(d => d.Id == command.ElectoralDistrictId, cancellationToken)
             .ConfigureAwait(false);
         if (!districtExists)
         {
             throw new CustomException(
-                $"District {command.DistrictId} does not exist.",
+                $"Electoral district {command.ElectoralDistrictId} does not exist.",
                 (IEnumerable<string>?)null,
                 HttpStatusCode.BadRequest);
         }
 
         var representative = Representative.Register(
             command.FullName,
-            command.DistrictId,
+            command.ElectoralDistrictId,
             command.Party,
             command.Bio,
             command.PhotoUrl,

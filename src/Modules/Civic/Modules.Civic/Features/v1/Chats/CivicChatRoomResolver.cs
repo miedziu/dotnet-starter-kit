@@ -1,0 +1,145 @@
+using FSH.Framework.Core.Context;
+using FSH.Framework.Shared.Constants;
+using FSH.Modules.Civic.Data;
+using Microsoft.EntityFrameworkCore;
+
+namespace FSH.Modules.Civic.Features.v1.Chats;
+
+/// <summary>Resolved room metadata plus the caller's post rights.</summary>
+public sealed record ChatRoomContext(
+    string Key,
+    string Kind,
+    string Id,
+    string Name,
+    bool CanPost,
+    Guid UserId,
+    string AuthorName);
+
+/// <summary>
+/// Turns a <c>(kind, id)</c> route pair into a concrete room. Reading is public;
+/// posting is limited to admins and to the caller's own voivodeship, powiat,
+/// commune and electoral district.
+/// </summary>
+public sealed class CivicChatRoomResolver(CivicDbContext dbContext, ICurrentUser currentUser)
+{
+    public static readonly string[] Kinds = ["voivodeship", "district", "commune", "electoral"];
+
+    public async Task<ChatRoomContext?> ResolveAsync(
+        string kind,
+        string id,
+        CancellationToken cancellationToken)
+    {
+        string candidateKind = (kind ?? string.Empty).Trim();
+        string? normalizedKind = Kinds.FirstOrDefault(
+            k => string.Equals(k, candidateKind, StringComparison.OrdinalIgnoreCase));
+        string normalizedId = (id ?? string.Empty).Trim();
+        if (normalizedKind is null || normalizedId.Length == 0)
+        {
+            return null;
+        }
+
+        Guid userId = currentUser.GetUserId();
+        string? authorName = null;
+        int? voivodeshipCode = null;
+        int? districtCode = null;
+        int? communeCode = null;
+        Guid? electoralDistrictId = null;
+
+        if (userId != Guid.Empty)
+        {
+            var profile = await dbContext.UserProfiles
+                .AsNoTracking()
+                .Where(p => p.Id == userId)
+                .Select(p => new
+                {
+                    p.DisplayName,
+                    p.UserName,
+                    p.VoivodeshipCode,
+                    p.DistrictCode,
+                    p.CommuneCode,
+                    p.ElectoralDistrictId,
+                })
+                .FirstOrDefaultAsync(cancellationToken)
+                .ConfigureAwait(false);
+
+            if (profile is not null)
+            {
+                authorName = profile.DisplayName ?? profile.UserName;
+                voivodeshipCode = profile.VoivodeshipCode;
+                districtCode = profile.DistrictCode;
+                communeCode = profile.CommuneCode;
+                electoralDistrictId = profile.ElectoralDistrictId;
+            }
+        }
+
+        authorName ??= currentUser.Name ?? currentUser.GetUserEmail() ?? "Użytkownik";
+
+        string key = $"{normalizedKind}:{normalizedId}";
+        string name;
+        bool isOwnUnit = false;
+
+        switch (normalizedKind)
+        {
+            case "voivodeship":
+            {
+                if (!int.TryParse(normalizedId, out int code)) return null;
+                name = await dbContext.Voivodeships
+                        .AsNoTracking()
+                        .Where(v => v.Id == code)
+                        .Select(v => v.Name)
+                        .FirstOrDefaultAsync(cancellationToken)
+                        .ConfigureAwait(false)
+                    ?? $"Województwo {code}";
+                isOwnUnit = voivodeshipCode == code;
+                break;
+            }
+
+            case "district":
+            {
+                if (!int.TryParse(normalizedId, out int code)) return null;
+                name = await dbContext.Districts
+                        .AsNoTracking()
+                        .Where(d => d.Id == code)
+                        .Select(d => d.Name)
+                        .FirstOrDefaultAsync(cancellationToken)
+                        .ConfigureAwait(false)
+                    ?? $"Powiat {code}";
+                isOwnUnit = districtCode == code;
+                break;
+            }
+
+            case "commune":
+            {
+                if (!int.TryParse(normalizedId, out int code)) return null;
+                name = await dbContext.Communes
+                        .AsNoTracking()
+                        .Where(c => c.Id == code)
+                        .Select(c => c.Name)
+                        .FirstOrDefaultAsync(cancellationToken)
+                        .ConfigureAwait(false)
+                    ?? $"Gmina {code}";
+                isOwnUnit = communeCode == code;
+                break;
+            }
+
+            default:
+            {
+                if (!Guid.TryParse(normalizedId, out Guid idGuid)) return null;
+                name = await dbContext.ElectoralDistricts
+                        .AsNoTracking()
+                        .Where(d => d.Id == idGuid)
+                        .Select(d => d.Name)
+                        .FirstOrDefaultAsync(cancellationToken)
+                        .ConfigureAwait(false)
+                    ?? "Okręg wyborczy";
+                isOwnUnit = electoralDistrictId == idGuid;
+                break;
+            }
+        }
+
+        bool isAdmin = userId != Guid.Empty && currentUser.IsInRole(RoleConstants.Admin);
+        bool canPost = userId != Guid.Empty && (isAdmin || isOwnUnit);
+
+        return new ChatRoomContext(key, normalizedKind, normalizedId, name, canPost, userId, authorName);
+    }
+}

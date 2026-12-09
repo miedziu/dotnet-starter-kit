@@ -1,16 +1,17 @@
 using FSH.Modules.Civic.Domain;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 
 namespace FSH.Modules.Civic.Data;
 
 /// <summary>
-/// Reference data for the 41 electoral districts. Seeded once; the unique
-/// index on <see cref="District.Number"/> makes the per-tenant migration loop
-/// idempotent (only the first pass inserts).
+/// Reference data for the 41 electoral districts plus the TERC territory
+/// import. Seeded once; every step checks for existing rows so the per-tenant
+/// migration loop stays idempotent (only the first pass inserts).
 /// </summary>
 public static class CivicSeedData
 {
-    /// <summary>The 41 district seat cities, in district order (1-41).</summary>
+    /// <summary>The 41 electoral-district seat cities, in district order (1-41).</summary>
     private static readonly string[] SeatCities =
     [
         "Warszawa", "Warszawa", "Wrocław", "Bydgoszcz", "Toruń",
@@ -24,10 +25,10 @@ public static class CivicSeedData
         "Szczecin",
     ];
 
-    /// <summary>Builds the 41 districts (idempotent: existing rows are left alone).</summary>
-    public static IReadOnlyList<District> BuildDistricts() =>
+    /// <summary>Builds the 41 electoral districts (idempotent: existing rows are left alone).</summary>
+    public static IReadOnlyList<ElectoralDistrict> BuildElectoralDistricts() =>
         [.. Enumerable.Range(1, 41)
-            .Select(n => District.Create(n, $"Okręg wyborczy nr {n}", SeatCities[n - 1]))];
+            .Select(n => ElectoralDistrict.Create(n, $"Okręg wyborczy nr {n}", SeatCities[n - 1]))];
 
     /// <summary>
     /// Three neutral, process-focused starter demands so the vote flow is usable
@@ -46,17 +47,22 @@ public static class CivicSeedData
             "Hold a public question-and-answer session with the district representative every month, with questions collected online."),
     ];
 
-    /// <summary>Inserts the districts and starter demands when their tables are empty.</summary>
-    public static async Task SeedAsync(CivicDbContext dbContext, CancellationToken cancellationToken)
+    /// <summary>Inserts reference data and runs the TERC import when the tables are empty.</summary>
+    public static async Task SeedAsync(
+        CivicDbContext dbContext,
+        ILogger logger,
+        CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(dbContext);
+        ArgumentNullException.ThrowIfNull(logger);
 
-        bool anyDistrict = await dbContext.Districts
+        bool anyDistrict = await dbContext.ElectoralDistricts
             .AnyAsync(cancellationToken)
             .ConfigureAwait(false);
         if (!anyDistrict)
         {
-            dbContext.Districts.AddRange(BuildDistricts());
+            dbContext.ElectoralDistricts.AddRange(BuildElectoralDistricts());
+            await dbContext.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         }
 
         bool anyDemand = await dbContext.Demands
@@ -65,11 +71,9 @@ public static class CivicSeedData
         if (!anyDemand)
         {
             dbContext.Demands.AddRange(BuildDemands());
-        }
-
-        if (!anyDistrict || !anyDemand)
-        {
             await dbContext.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         }
+
+        await TercSeed.SeedAsync(dbContext, logger, cancellationToken).ConfigureAwait(false);
     }
 }

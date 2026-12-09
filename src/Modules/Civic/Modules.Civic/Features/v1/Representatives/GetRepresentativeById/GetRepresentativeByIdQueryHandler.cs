@@ -19,14 +19,25 @@ public sealed class GetRepresentativeByIdQueryHandler(CivicDbContext dbContext)
         var row = await dbContext.Representatives
             .AsNoTracking()
             .Where(r => r.Id == query.RepresentativeId)
-            .Select(r => new { r.Id, r.FullName, r.DistrictId, r.Party, r.Bio, r.PhotoUrl, r.Email, r.IsActive, r.CreatedAtUtc })
+            .Select(r => new
+            {
+                r.Id,
+                r.FullName,
+                r.ElectoralDistrictId,
+                r.Party,
+                r.Bio,
+                r.PhotoUrl,
+                r.Email,
+                r.IsActive,
+                r.CreatedAtUtc,
+            })
             .FirstOrDefaultAsync(cancellationToken)
             .ConfigureAwait(false)
             ?? throw new NotFoundException($"Representative {query.RepresentativeId} not found.");
 
-        var district = await dbContext.Districts
+        var district = await dbContext.ElectoralDistricts
             .AsNoTracking()
-            .Where(d => d.Id == row.DistrictId)
+            .Where(d => d.Id == row.ElectoralDistrictId)
             .Select(d => new { d.Number, d.Name })
             .FirstOrDefaultAsync(cancellationToken)
             .ConfigureAwait(false);
@@ -34,7 +45,7 @@ public sealed class GetRepresentativeByIdQueryHandler(CivicDbContext dbContext)
         return new RepresentativeDto(
             row.Id,
             row.FullName,
-            row.DistrictId,
+            row.ElectoralDistrictId,
             district?.Number ?? 0,
             district?.Name ?? string.Empty,
             row.Party,

@@ -8,7 +8,7 @@ public sealed class CreateRepresentativeCommandValidator : AbstractValidator<Cre
     public CreateRepresentativeCommandValidator()
     {
         RuleFor(x => x.FullName).NotEmpty().MaximumLength(160);
-        RuleFor(x => x.DistrictId).NotEmpty();
+        RuleFor(x => x.ElectoralDistrictId).NotEmpty();
         RuleFor(x => x.Party).MaximumLength(160);
         RuleFor(x => x.Bio).MaximumLength(2000);
         RuleFor(x => x.PhotoUrl).MaximumLength(512);

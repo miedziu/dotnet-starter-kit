@@ -27,7 +27,8 @@ export function PublicShell() {
 
           <nav className="hidden items-center gap-1 md:flex" aria-label={t("nav.primary")}>
             <NavItem to="/">{t("nav.home")}</NavItem>
-            <NavItem to="/districts">{t("nav.districts")}</NavItem>
+            <NavItem to="/units">{t("nav.units")}</NavItem>
+            <NavItem to="/electoral-districts">{t("nav.districts")}</NavItem>
             <NavItem to="/demands">{t("nav.demands")}</NavItem>
             <NavItem to="/representatives">{t("nav.candidates")}</NavItem>
           </nav>
@@ -41,12 +42,17 @@ export function PublicShell() {
                 </Link>
               </Button>
             ) : (
-              <Button asChild size="sm">
-                <Link to="/login">
-                  <LogIn className="size-4" aria-hidden />
-                  {t("nav.signIn")}
-                </Link>
-              </Button>
+              <>
+                <Button asChild size="sm" variant="outline">
+                  <Link to="/register">{t("nav.register")}</Link>
+                </Button>
+                <Button asChild size="sm">
+                  <Link to="/login">
+                    <LogIn className="size-4" aria-hidden />
+                    {t("nav.signIn")}
+                  </Link>
+                </Button>
+              </>
             )}
             <Button
               asChild

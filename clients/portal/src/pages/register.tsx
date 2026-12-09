@@ -1,0 +1,430 @@
+import { useState } from "react";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { useTranslation } from "react-i18next";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { ArrowLeft, ArrowRight, Check, Loader2 } from "lucide-react";
+import {
+  completeRegistration,
+  listCommunes,
+  setRegistrationTerritory,
+  startRegistration,
+} from "@/api/civic";
+import { tokenStore } from "@/auth/token-store";
+import { ApiRequestError } from "@/lib/api-client";
+import {
+  DISTRICTS,
+  VOIVODESHIPS,
+  districtsOf,
+  type District,
+} from "@/data/terc";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+
+const STEPS = [1, 2, 3] as const;
+
+function errorMessage(error: unknown, fallback: string): string {
+  if (error instanceof ApiRequestError) {
+    const problem = error.problem;
+    if (problem?.errors && !Array.isArray(problem.errors)) {
+      const first = Object.values(problem.errors).flat()[0];
+      if (first) return first;
+    }
+    if (Array.isArray(problem?.errors) && problem.errors[0]) return problem.errors[0];
+    return problem?.detail ?? problem?.title ?? error.message;
+  }
+  return fallback;
+}
+
+export function RegisterPage() {
+  const { t } = useTranslation("civic");
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const [params] = useSearchParams();
+
+  const [step, setStep] = useState<(typeof STEPS)[number]>(1);
+  const [registrationToken, setRegistrationToken] = useState("");
+  const [error, setError] = useState<string | null>(null);
+
+  // Step 1
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [phone, setPhone] = useState("");
+  const referralUserName = params.get("ref") ?? "";
+
+  // Step 2
+  const [voivodeshipCode, setVoivodeshipCode] = useState(0);
+  const [districtCode, setDistrictCode] = useState(0);
+  const [communeCode, setCommuneCode] = useState(0);
+
+  // Step 3
+  const [userName, setUserName] = useState("");
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
+
+  const powiaty = voivodeshipCode ? districtsOf(voivodeshipCode) : [];
+  const selectedDistrict: District | undefined = DISTRICTS.find((d) => d.code === districtCode);
+
+  const communes = useQuery({
+    queryKey: ["civic", "communes", districtCode],
+    queryFn: () => listCommunes(districtCode),
+    enabled: districtCode > 0,
+    staleTime: 30 * 60_000,
+  });
+
+  const step1 = useMutation({
+    mutationFn: () =>
+      startRegistration({
+        email: email.trim(),
+        password,
+        confirmPassword,
+        phoneNumber: phone.trim() || null,
+        referralUserName: referralUserName || null,
+      }),
+    onSuccess: (result) => {
+      tokenStore.setTokens(result.accessToken, result.refreshToken);
+      setRegistrationToken(result.registrationToken);
+      setError(null);
+      setStep(2);
+    },
+    onError: (e) => setError(errorMessage(e, t("register.step1Error"))),
+  });
+
+  const step2 = useMutation({
+    mutationFn: () =>
+      setRegistrationTerritory(registrationToken, {
+        voivodeshipCode,
+        districtCode,
+        communeCode,
+      }),
+    onSuccess: () => {
+      setError(null);
+      setStep(3);
+    },
+    onError: (e) => setError(errorMessage(e, t("register.step2Error"))),
+  });
+
+  const step3 = useMutation({
+    mutationFn: () =>
+      completeRegistration(registrationToken, {
+        userName: userName.trim(),
+        firstName: firstName.trim(),
+        lastName: lastName.trim(),
+        phoneNumber: phone.trim() || null,
+      }),
+    onSuccess: () => {
+      setError(null);
+      void queryClient.invalidateQueries({ queryKey: ["civic"] });
+      navigate("/app/settings/profile", { replace: true });
+    },
+    onError: (e) => setError(errorMessage(e, t("register.step3Error"))),
+  });
+
+  const pending = step1.isPending || step2.isPending || step3.isPending;
+
+  return (
+    <div className="mx-auto w-full max-w-xl px-4 py-12 md:px-6">
+      <Link
+        to="/"
+        className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)]"
+      >
+        <ArrowLeft className="size-3.5" aria-hidden />
+        {t("register.back")}
+      </Link>
+
+      <header className="mt-4">
+        <h1 className="font-display text-3xl font-semibold tracking-tight">{t("register.title")}</h1>
+        <p className="mt-2 text-sm text-[var(--color-muted-foreground)]">{t("register.subtitle")}</p>
+      </header>
+
+      <ol className="mt-6 flex items-center gap-2" aria-label={t("register.progress")}>
+        {STEPS.map((value) => {
+          const done = step > value;
+          const active = step === value;
+          return (
+            <li key={value} className="flex flex-1 items-center gap-2">
+              <span
+                className={`grid size-7 place-items-center rounded-full text-xs font-semibold ${
+                  done || active
+                    ? "bg-[var(--color-primary)] text-[var(--color-primary-foreground)]"
+                    : "bg-[var(--color-muted)] text-[var(--color-muted-foreground)]"
+                }`}
+              >
+                {done ? <Check className="size-4" aria-hidden /> : value}
+              </span>
+              <span
+                className={`text-xs ${active ? "font-medium" : "text-[var(--color-muted-foreground)]"}`}
+              >
+                {t(`register.step${value}`)}
+              </span>
+            </li>
+          );
+        })}
+      </ol>
+
+      <Card className="mt-4">
+        <CardContent className="p-6">
+          {step === 1 ? (
+            <form
+              className="space-y-4"
+              onSubmit={(event) => {
+                event.preventDefault();
+                setError(null);
+                step1.mutate();
+              }}
+            >
+              <Field id="reg-email" label={t("register.email")}>
+                <Input
+                  id="reg-email"
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  autoComplete="email"
+                  required
+                  className="h-10"
+                />
+              </Field>
+              <Field id="reg-password" label={t("register.password")}>
+                <Input
+                  id="reg-password"
+                  type="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  autoComplete="new-password"
+                  minLength={8}
+                  required
+                  className="h-10"
+                />
+              </Field>
+              <Field id="reg-confirm" label={t("register.confirmPassword")}>
+                <Input
+                  id="reg-confirm"
+                  type="password"
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  autoComplete="new-password"
+                  minLength={8}
+                  required
+                  className="h-10"
+                />
+              </Field>
+              <Field id="reg-phone" label={t("register.phone")}>
+                <Input
+                  id="reg-phone"
+                  type="tel"
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  autoComplete="tel"
+                  className="h-10"
+                />
+              </Field>
+              {referralUserName ? (
+                <p className="rounded-lg border border-[var(--color-border)] bg-[var(--color-muted)] px-3 py-2 text-xs">
+                  {t("register.referredBy", { name: referralUserName })}
+                </p>
+              ) : null}
+
+              <SubmitRow pending={pending} label={t("register.next")} error={error} />
+
+              <p className="text-center text-xs text-[var(--color-muted-foreground)]">
+                {t("register.haveAccount")}{" "}
+                <Link to="/login" className="font-medium text-[var(--color-primary)] hover:underline">
+                  {t("register.signIn")}
+                </Link>
+              </p>
+            </form>
+          ) : null}
+
+          {step === 2 ? (
+            <form
+              className="space-y-4"
+              onSubmit={(event) => {
+                event.preventDefault();
+                setError(null);
+                step2.mutate();
+              }}
+            >
+              <Field id="reg-woj" label={t("register.voivodeship")}>
+                <select
+                  id="reg-woj"
+                  value={voivodeshipCode || ""}
+                  required
+                  onChange={(e) => {
+                    setVoivodeshipCode(Number(e.target.value));
+                    setDistrictCode(0);
+                    setCommuneCode(0);
+                  }}
+                  className="h-10 w-full rounded-md border border-[var(--color-input)] bg-[var(--color-card)] px-3 text-sm"
+                >
+                  <option value="">{t("register.chooseVoivodeship")}</option>
+                  {VOIVODESHIPS.map((v) => (
+                    <option key={v.code} value={v.code}>
+                      {v.name}
+                    </option>
+                  ))}
+                </select>
+              </Field>
+
+              <Field id="reg-powiat" label={t("register.district")}>
+                <select
+                  id="reg-powiat"
+                  value={districtCode || ""}
+                  required
+                  disabled={!voivodeshipCode}
+                  onChange={(e) => {
+                    setDistrictCode(Number(e.target.value));
+                    setCommuneCode(0);
+                  }}
+                  className="h-10 w-full rounded-md border border-[var(--color-input)] bg-[var(--color-card)] px-3 text-sm disabled:opacity-60"
+                >
+                  <option value="">{t("register.chooseDistrict")}</option>
+                  {powiaty.map((d) => (
+                    <option key={d.code} value={d.code}>
+                      {d.name}
+                    </option>
+                  ))}
+                </select>
+              </Field>
+
+              <Field id="reg-gmina" label={t("register.commune")}>
+                <select
+                  id="reg-gmina"
+                  value={communeCode || ""}
+                  required
+                  disabled={!selectedDistrict || communes.isLoading}
+                  onChange={(e) => setCommuneCode(Number(e.target.value))}
+                  className="h-10 w-full rounded-md border border-[var(--color-input)] bg-[var(--color-card)] px-3 text-sm disabled:opacity-60"
+                >
+                  <option value="">
+                    {communes.isLoading ? t("register.loadingCommunes") : t("register.chooseCommune")}
+                  </option>
+                  {communes.data?.map((c) => (
+                    <option key={c.code} value={c.code}>
+                      {c.name}
+                    </option>
+                  ))}
+                </select>
+              </Field>
+
+              <SubmitRow pending={pending} label={t("register.next")} error={error} />
+            </form>
+          ) : null}
+
+          {step === 3 ? (
+            <form
+              className="space-y-4"
+              onSubmit={(event) => {
+                event.preventDefault();
+                setError(null);
+                step3.mutate();
+              }}
+            >
+              <Field id="reg-username" label={t("register.username")}>
+                <Input
+                  id="reg-username"
+                  value={userName}
+                  onChange={(e) => setUserName(e.target.value)}
+                  autoComplete="username"
+                  minLength={3}
+                  maxLength={30}
+                  pattern="[A-Za-z0-9._-]+"
+                  required
+                  className="h-10"
+                />
+                <p className="mt-1 text-[11px] text-[var(--color-muted-foreground)]">
+                  {t("register.usernameHint")}
+                </p>
+              </Field>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <Field id="reg-first" label={t("register.firstName")}>
+                  <Input
+                    id="reg-first"
+                    value={firstName}
+                    onChange={(e) => setFirstName(e.target.value)}
+                    autoComplete="given-name"
+                    required
+                    className="h-10"
+                  />
+                </Field>
+                <Field id="reg-last" label={t("register.lastName")}>
+                  <Input
+                    id="reg-last"
+                    value={lastName}
+                    onChange={(e) => setLastName(e.target.value)}
+                    autoComplete="family-name"
+                    required
+                    className="h-10"
+                  />
+                </Field>
+              </div>
+              <Field id="reg-phone-2" label={t("register.phone")}>
+                <Input
+                  id="reg-phone-2"
+                  type="tel"
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  autoComplete="tel"
+                  className="h-10"
+                />
+              </Field>
+
+              <SubmitRow pending={pending} label={t("register.finish")} error={error} />
+            </form>
+          ) : null}
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
+
+function Field({
+  id,
+  label,
+  children,
+}: {
+  id: string;
+  label: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div>
+      <Label
+        htmlFor={id}
+        className="mb-1.5 block text-[11.5px] font-semibold uppercase tracking-wider text-[var(--color-muted-foreground)]"
+      >
+        {label}
+      </Label>
+      {children}
+    </div>
+  );
+}
+
+function SubmitRow({
+  pending,
+  label,
+  error,
+}: {
+  pending: boolean;
+  label: string;
+  error: string | null;
+}) {
+  return (
+    <div className="space-y-3 pt-2">
+      {error ? (
+        <p role="alert" className="text-xs text-[var(--color-destructive)]">
+          {error}
+        </p>
+      ) : null}
+      <Button type="submit" className="w-full" disabled={pending}>
+        {pending ? (
+          <Loader2 className="size-4 animate-spin" aria-hidden />
+        ) : (
+          <ArrowRight className="size-4" aria-hidden />
+        )}
+        {label}
+      </Button>
+    </div>
+  );
+}

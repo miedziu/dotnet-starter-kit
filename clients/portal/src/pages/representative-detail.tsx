@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { RepresentativeSupportCard } from "@/components/civic/support-card";
 
 export function RepresentativeDetailPage() {
   const { t } = useTranslation("civic");
@@ -68,7 +69,7 @@ export function RepresentativeDetailPage() {
               <div className="mt-2 flex flex-wrap items-center gap-2">
                 <Badge variant="outline">
                   <MapPin className="mr-1 size-3" aria-hidden />
-                  {r.districtName}
+                  {r.electoralDistrictName}
                 </Badge>
                 {!r.isActive ? <Badge variant="danger">{t("profile.inactive")}</Badge> : null}
               </div>
@@ -110,6 +111,10 @@ export function RepresentativeDetailPage() {
           </div>
         </CardContent>
       </Card>
+
+      <div className="mt-4">
+        <RepresentativeSupportCard representativeId={r.id} />
+      </div>
     </div>
   );
 }

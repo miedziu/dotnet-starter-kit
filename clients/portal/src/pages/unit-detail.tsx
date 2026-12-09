@@ -1,0 +1,103 @@
+import { Link, useParams } from "react-router-dom";
+import { useTranslation } from "react-i18next";
+import { useQuery } from "@tanstack/react-query";
+import { ArrowLeft } from "lucide-react";
+import { getCommune } from "@/api/civic";
+import { DISTRICTS, districtName, voivodeshipName } from "@/data/terc";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+import { UnitChat } from "@/components/civic/unit-chat";
+
+type UnitKind = "voivodeship" | "district" | "commune";
+
+function isUnitKind(value: string): value is UnitKind {
+  return value === "voivodeship" || value === "district" || value === "commune";
+}
+
+export function UnitDetailPage() {
+  const { t } = useTranslation("civic");
+  const { kind = "", code = "" } = useParams();
+
+  const numericCode = Number(code);
+  const valid = isUnitKind(kind) && Number.isFinite(numericCode) && numericCode > 0;
+
+  const commune = useQuery({
+    queryKey: ["civic", "commune", numericCode],
+    queryFn: () => getCommune(numericCode),
+    enabled: valid && kind === "commune",
+    staleTime: 30 * 60_000,
+  });
+
+  if (!valid) {
+    return (
+      <div className="mx-auto w-full max-w-3xl px-4 py-16 md:px-6">
+        <p className="text-sm text-[var(--color-muted-foreground)]">{t("units.notFound")}</p>
+        <Button asChild variant="outline" size="sm" className="mt-4">
+          <Link to="/units">{t("units.back")}</Link>
+        </Button>
+      </div>
+    );
+  }
+
+  if (kind === "commune" && commune.isLoading) {
+    return (
+      <div className="mx-auto w-full max-w-3xl space-y-4 px-4 py-12 md:px-6">
+        <Skeleton className="h-8 w-40" />
+        <Skeleton className="h-24 rounded-xl" />
+        <Skeleton className="h-64 rounded-xl" />
+      </div>
+    );
+  }
+
+  if (kind === "commune" && (commune.isError || !commune.data)) {
+    return (
+      <div className="mx-auto w-full max-w-3xl px-4 py-16 md:px-6">
+        <p className="text-sm text-[var(--color-muted-foreground)]">{t("units.notFound")}</p>
+        <Button asChild variant="outline" size="sm" className="mt-4">
+          <Link to="/units">{t("units.back")}</Link>
+        </Button>
+      </div>
+    );
+  }
+
+  let title: string;
+  let breadcrumb: string;
+  if (kind === "voivodeship") {
+    title = voivodeshipName(numericCode);
+    breadcrumb = t("units.voivodeship");
+  } else if (kind === "district") {
+    const district = DISTRICTS.find((d) => d.code === numericCode);
+    title = districtName(numericCode);
+    breadcrumb = district
+      ? `${voivodeshipName(district.voivodeshipCode)} · ${t("units.district")}`
+      : t("units.district");
+  } else {
+    const c = commune.data!;
+    title = c.name;
+    breadcrumb = `${voivodeshipName(
+      DISTRICTS.find((d) => d.code === c.districtCode)?.voivodeshipCode ?? 0,
+    )} · ${districtName(c.districtCode)} · ${t("units.commune")}`;
+  }
+
+  return (
+    <div className="mx-auto w-full max-w-3xl space-y-6 px-4 py-12 md:px-6">
+      <Link
+        to="/units"
+        className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)]"
+      >
+        <ArrowLeft className="size-3.5" aria-hidden />
+        {t("units.back")}
+      </Link>
+
+      <header>
+        <p className="text-[11.5px] font-semibold uppercase tracking-[0.18em] text-[var(--color-muted-foreground)]">
+          {breadcrumb}
+        </p>
+        <h1 className="mt-1 font-display text-3xl font-semibold tracking-tight">{title}</h1>
+        <p className="mt-2 text-sm text-[var(--color-muted-foreground)]">{t("units.chatHint")}</p>
+      </header>
+
+      <UnitChat kind={kind} id={String(numericCode)} title={title} />
+    </div>
+  );
+}

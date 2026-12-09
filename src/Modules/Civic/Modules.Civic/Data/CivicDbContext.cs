@@ -10,9 +10,9 @@ using Microsoft.Extensions.Options;
 namespace FSH.Modules.Civic.Data;
 
 /// <summary>
-/// Civic module persistence. Every entity here is platform-wide (candidates,
-/// districts, demands) and opts out of tenant isolation with
-/// <c>IGlobalEntity</c>, so the contexts carry no TenantId column and no tenant
+/// Civic module persistence. Every entity here is platform-wide (territories,
+/// candidates, demands, profiles, points) and opts out of tenant isolation with
+/// <c>IGlobalEntity</c>, so the context carries no TenantId column and no tenant
 /// query filter.
 /// </summary>
 public sealed class CivicDbContext : BaseDbContext
@@ -25,13 +25,27 @@ public sealed class CivicDbContext : BaseDbContext
         IOptions<DatabaseOptions> settings,
         IHostEnvironment environment) : base(multiTenantContextAccessor, options, settings, environment) { }
 
+    public DbSet<ElectoralDistrict> ElectoralDistricts => Set<ElectoralDistrict>();
+
+    public DbSet<Voivodeship> Voivodeships => Set<Voivodeship>();
+
     public DbSet<District> Districts => Set<District>();
+
+    public DbSet<Commune> Communes => Set<Commune>();
 
     public DbSet<Representative> Representatives => Set<Representative>();
 
     public DbSet<Demand> Demands => Set<Demand>();
 
     public DbSet<DemandVote> DemandVotes => Set<DemandVote>();
+
+    public DbSet<CivicUserProfile> UserProfiles => Set<CivicUserProfile>();
+
+    public DbSet<CivicReferral> Referrals => Set<CivicReferral>();
+
+    public DbSet<ReferralPointVote> ReferralPointVotes => Set<ReferralPointVote>();
+
+    public DbSet<RepresentativeVote> RepresentativeVotes => Set<RepresentativeVote>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

@@ -19,10 +19,10 @@ public sealed class RepresentativeConfiguration : IEntityTypeConfiguration<Repre
         builder.Property(x => x.Email).HasMaxLength(256);
         builder.Property(x => x.DeletedBy).HasMaxLength(64);
 
-        builder.HasIndex(x => x.DistrictId);
+        builder.HasIndex(x => x.ElectoralDistrictId);
         builder.HasIndex(x => x.IsActive);
         // Public search always filters live, active profiles in one district.
-        builder.HasIndex(x => new { x.DistrictId, x.IsActive });
+        builder.HasIndex(x => new { x.ElectoralDistrictId, x.IsActive });
         builder.Ignore(x => x.DomainEvents);
     }
 }

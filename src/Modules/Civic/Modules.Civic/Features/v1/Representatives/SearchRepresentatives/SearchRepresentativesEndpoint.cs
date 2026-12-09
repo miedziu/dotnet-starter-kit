@@ -12,12 +12,12 @@ public static class SearchRepresentativesEndpoint
     internal static RouteHandlerBuilder MapSearchRepresentativesEndpoint(this IEndpointRouteBuilder endpoints)
     {
         return endpoints.MapGet("/representatives",
-                (string? search, Guid? districtId, int pageNumber, int pageSize,
+                (string? search, Guid? electoralDistrictId, int pageNumber, int pageSize,
                  string? sortBy, string? sortDir, IMediator mediator, CancellationToken ct) =>
                     mediator.Send(
                         new SearchRepresentativesQuery(
                             search,
-                            districtId,
+                            electoralDistrictId,
                             pageNumber == 0 ? 1 : pageNumber,
                             pageSize == 0 ? 20 : pageSize,
                             sortBy,

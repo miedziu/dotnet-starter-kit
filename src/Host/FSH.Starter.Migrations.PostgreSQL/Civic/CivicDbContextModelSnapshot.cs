@@ -23,6 +23,119 @@ namespace FSH.Starter.Migrations.PostgreSQL.Civic
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("FSH.Modules.Civic.Domain.CivicReferral", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("ReferredUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ReferrerUserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ReferredUserId")
+                        .IsUnique();
+
+                    b.HasIndex("ReferrerUserId");
+
+                    b.ToTable("Referrals", "civic");
+                });
+
+            modelBuilder.Entity("FSH.Modules.Civic.Domain.CivicUserProfile", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<int?>("CommuneCode")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("DisplayName")
+                        .HasMaxLength(220)
+                        .HasColumnType("character varying(220)");
+
+                    b.Property<int?>("DistrictCode")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid?>("ElectoralDistrictId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("FirstName")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<bool>("IsRegistrationComplete")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("LastName")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<Guid?>("ReferredByUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("RegistrationToken")
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<DateTime?>("RegistrationTokenExpiresAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("UserName")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<int?>("VoivodeshipCode")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ReferredByUserId");
+
+                    b.HasIndex("RegistrationToken")
+                        .IsUnique();
+
+                    b.HasIndex("UserName")
+                        .IsUnique();
+
+                    b.ToTable("UserProfiles", "civic");
+                });
+
+            modelBuilder.Entity("FSH.Modules.Civic.Domain.Commune", b =>
+                {
+                    b.Property<int>("Id")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("DistrictCode")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(25)
+                        .HasColumnType("character varying(25)");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DistrictCode");
+
+                    b.ToTable("Communes", "civic");
+                });
+
             modelBuilder.Entity("FSH.Modules.Civic.Domain.Demand", b =>
                 {
                     b.Property<Guid>("Id")
@@ -94,6 +207,31 @@ namespace FSH.Starter.Migrations.PostgreSQL.Civic
 
             modelBuilder.Entity("FSH.Modules.Civic.Domain.District", b =>
                 {
+                    b.Property<int>("Id")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid?>("ElectoralDistrictId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(25)
+                        .HasColumnType("character varying(25)");
+
+                    b.Property<int>("VoivodeshipCode")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ElectoralDistrictId");
+
+                    b.HasIndex("VoivodeshipCode");
+
+                    b.ToTable("Districts", "civic");
+                });
+
+            modelBuilder.Entity("FSH.Modules.Civic.Domain.ElectoralDistrict", b =>
+                {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
@@ -141,7 +279,33 @@ namespace FSH.Starter.Migrations.PostgreSQL.Civic
                         .IsUnique()
                         .HasFilter("\"IsDeleted\" = FALSE");
 
-                    b.ToTable("Districts", "civic");
+                    b.ToTable("ElectoralDistricts", "civic");
+                });
+
+            modelBuilder.Entity("FSH.Modules.Civic.Domain.ReferralPointVote", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Value")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId")
+                        .IsUnique();
+
+                    b.ToTable("ReferralPointVotes", "civic");
                 });
 
             modelBuilder.Entity("FSH.Modules.Civic.Domain.Representative", b =>
@@ -164,7 +328,7 @@ namespace FSH.Starter.Migrations.PostgreSQL.Civic
                     b.Property<DateTimeOffset?>("DeletedOnUtc")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<Guid>("DistrictId")
+                    b.Property<Guid>("ElectoralDistrictId")
                         .HasColumnType("uuid");
 
                     b.Property<string>("Email")
@@ -195,13 +359,56 @@ namespace FSH.Starter.Migrations.PostgreSQL.Civic
 
                     b.HasKey("Id");
 
-                    b.HasIndex("DistrictId");
+                    b.HasIndex("ElectoralDistrictId");
 
                     b.HasIndex("IsActive");
 
-                    b.HasIndex("DistrictId", "IsActive");
+                    b.HasIndex("ElectoralDistrictId", "IsActive");
 
                     b.ToTable("Representatives", "civic");
+                });
+
+            modelBuilder.Entity("FSH.Modules.Civic.Domain.RepresentativeVote", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("RepresentativeId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RepresentativeId");
+
+                    b.HasIndex("UserId")
+                        .IsUnique();
+
+                    b.ToTable("RepresentativeVotes", "civic");
+                });
+
+            modelBuilder.Entity("FSH.Modules.Civic.Domain.Voivodeship", b =>
+                {
+                    b.Property<int>("Id")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(25)
+                        .HasColumnType("character varying(25)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Voivodeships", "civic");
                 });
 #pragma warning restore 612, 618
         }

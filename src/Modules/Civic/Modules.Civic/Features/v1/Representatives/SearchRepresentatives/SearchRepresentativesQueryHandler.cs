@@ -26,9 +26,9 @@ public sealed class SearchRepresentativesQueryHandler(CivicDbContext dbContext)
             .AsNoTracking()
             .Where(r => r.IsActive);
 
-        if (query.DistrictId is { } districtId && districtId != Guid.Empty)
+        if (query.ElectoralDistrictId is { } electoralDistrictId && electoralDistrictId != Guid.Empty)
         {
-            q = q.Where(r => r.DistrictId == districtId);
+            q = q.Where(r => r.ElectoralDistrictId == electoralDistrictId);
         }
 
         if (!string.IsNullOrWhiteSpace(query.Search))
@@ -45,12 +45,23 @@ public sealed class SearchRepresentativesQueryHandler(CivicDbContext dbContext)
         var rows = await q
             .Skip(PaginationExtensions.GetOffset(page, size))
             .Take(size)
-            .Select(r => new { r.Id, r.FullName, r.DistrictId, r.Party, r.Bio, r.PhotoUrl, r.Email, r.IsActive, r.CreatedAtUtc })
+            .Select(r => new
+            {
+                r.Id,
+                r.FullName,
+                r.ElectoralDistrictId,
+                r.Party,
+                r.Bio,
+                r.PhotoUrl,
+                r.Email,
+                r.IsActive,
+                r.CreatedAtUtc,
+            })
             .ToListAsync(cancellationToken)
             .ConfigureAwait(false);
 
-        var districtIds = rows.Select(r => r.DistrictId).Distinct().ToList();
-        var districts = await dbContext.Districts
+        var districtIds = rows.Select(r => r.ElectoralDistrictId).Distinct().ToList();
+        var districts = await dbContext.ElectoralDistricts
             .AsNoTracking()
             .Where(d => districtIds.Contains(d.Id))
             .Select(d => new { d.Id, d.Number, d.Name })
@@ -59,11 +70,11 @@ public sealed class SearchRepresentativesQueryHandler(CivicDbContext dbContext)
 
         var items = rows.Select(r =>
         {
-            districts.TryGetValue(r.DistrictId, out var district);
+            districts.TryGetValue(r.ElectoralDistrictId, out var district);
             return new RepresentativeDto(
                 r.Id,
                 r.FullName,
-                r.DistrictId,
+                r.ElectoralDistrictId,
                 district?.Number ?? 0,
                 district?.Name ?? string.Empty,
                 r.Party,
@@ -97,9 +108,9 @@ public sealed class SearchRepresentativesQueryHandler(CivicDbContext dbContext)
             "CREATED" or "CREATEDATUTC" => desc
                 ? q.OrderByDescending(r => r.CreatedAtUtc)
                 : q.OrderBy(r => r.CreatedAtUtc),
-            "DISTRICT" or "DISTRICTID" => desc
-                ? q.OrderByDescending(r => r.DistrictId).ThenBy(r => r.FullName)
-                : q.OrderBy(r => r.DistrictId).ThenBy(r => r.FullName),
+            "DISTRICT" or "ELECTORALDISTRICT" => desc
+                ? q.OrderByDescending(r => r.ElectoralDistrictId).ThenBy(r => r.FullName)
+                : q.OrderBy(r => r.ElectoralDistrictId).ThenBy(r => r.FullName),
             _ => desc ? q.OrderByDescending(r => r.FullName) : q.OrderBy(r => r.FullName),
         };
     }

@@ -4,15 +4,29 @@ using FSH.Framework.Shared.Constants;
 using FSH.Framework.Web.Modules;
 using FSH.Modules.Civic.Contracts.Authorization;
 using FSH.Modules.Civic.Data;
-using FSH.Modules.Civic.Features.v1.Districts.GetDistrictById;
-using FSH.Modules.Civic.Features.v1.Districts.GetDistricts;
+using FSH.Modules.Civic.Features.v1.Chats;
+using FSH.Modules.Civic.Features.v1.Chats.GetChatMessages;
+using FSH.Modules.Civic.Features.v1.Chats.PostChatMessage;
 using FSH.Modules.Civic.Features.v1.Demands.CreateDemand;
 using FSH.Modules.Civic.Features.v1.Demands.GetDemandById;
 using FSH.Modules.Civic.Features.v1.Demands.SearchDemands;
 using FSH.Modules.Civic.Features.v1.Demands.SetDemandVote;
+using FSH.Modules.Civic.Features.v1.ElectoralDistricts.GetElectoralDistrictById;
+using FSH.Modules.Civic.Features.v1.ElectoralDistricts.GetElectoralDistricts;
+using FSH.Modules.Civic.Features.v1.Points.CastReferralValueVote;
+using FSH.Modules.Civic.Features.v1.Points.CastRepresentativeVote;
+using FSH.Modules.Civic.Features.v1.Points.GetMyPoints;
+using FSH.Modules.Civic.Features.v1.Points.GetRepresentativeSupport;
+using FSH.Modules.Civic.Features.v1.Points.WithdrawRepresentativeVote;
+using FSH.Modules.Civic.Features.v1.Profiles.GetMyCivicProfile;
+using FSH.Modules.Civic.Features.v1.Registration.CompleteRegistration;
+using FSH.Modules.Civic.Features.v1.Registration.SetRegistrationTerritory;
+using FSH.Modules.Civic.Features.v1.Registration.StartRegistration;
 using FSH.Modules.Civic.Features.v1.Representatives.CreateRepresentative;
 using FSH.Modules.Civic.Features.v1.Representatives.GetRepresentativeById;
 using FSH.Modules.Civic.Features.v1.Representatives.SearchRepresentatives;
+using FSH.Modules.Civic.Features.v1.Territories.GetCommuneByCode;
+using FSH.Modules.Civic.Features.v1.Territories.GetCommunesByDistrict;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
@@ -25,9 +39,9 @@ using Microsoft.Extensions.Hosting;
 namespace FSH.Modules.Civic;
 
 /// <summary>
-/// Civic module - electoral districts, candidate profiles and (next slice)
-/// demands and voting. All of its data is platform-wide, so the module
-/// registers no tenant-scoped entities.
+/// Civic module - TERC territories, electoral districts, candidate profiles,
+/// demands, unit chats, registration and points. All of its data is
+/// platform-wide, so the module registers no tenant-scoped entities.
 /// </summary>
 public sealed class CivicModule : IModule
 {
@@ -39,6 +53,10 @@ public sealed class CivicModule : IModule
 
         builder.Services.AddHeroDbContext<CivicDbContext>();
         builder.Services.AddScoped<IDbInitializer, CivicDbInitializer>();
+
+        // Chat is intentionally process-local: a singleton ring buffer per room.
+        builder.Services.AddSingleton<ICivicChatStore, InMemoryCivicChatStore>();
+        builder.Services.AddScoped<CivicChatRoomResolver>();
 
         builder.Services.AddHealthChecks()
             .AddDbContextCheck<CivicDbContext>(
@@ -55,28 +73,51 @@ public sealed class CivicModule : IModule
     {
         ArgumentNullException.ThrowIfNull(endpoints);
 
+        // Anonymous-friendly chat hub. Deliberately mapped outside the API
+        // version group because SignalR does not participate in API versioning.
+        endpoints.MapHub<CivicChatHub>("/api/v1/civic/realtime/chat")
+            .AllowAnonymous();
+
         var versionSet = endpoints.NewApiVersionSet()
             .HasApiVersion(new ApiVersion(1))
             .ReportApiVersions()
             .Build();
 
         // Deliberately NOT RequireAuthorization() at the group level: browsing
-        // districts and candidate profiles is public. The write endpoint gates
-        // itself with RequirePermission, which also implies authentication.
+        // territories, districts and candidate profiles is public. The write
+        // endpoints gate themselves with RequirePermission, which also implies
+        // authentication.
         var group = endpoints
             .MapGroup("api/v{version:apiVersion}/civic")
             .WithTags("Civic")
             .WithApiVersionSet(versionSet);
 
         // Literal routes before the {id:guid} catch-alls.
-        group.MapGetDistrictsEndpoint();
+        group.MapGetElectoralDistrictsEndpoint();
         group.MapSearchRepresentativesEndpoint();
         group.MapCreateRepresentativeEndpoint();
         group.MapSearchDemandsEndpoint();
         group.MapCreateDemandEndpoint();
         group.MapSetDemandVoteEndpoint();
-        group.MapGetDistrictByIdEndpoint();
+        group.MapGetElectoralDistrictByIdEndpoint();
         group.MapGetRepresentativeByIdEndpoint();
         group.MapGetDemandByIdEndpoint();
+
+        group.MapGetCommunesByDistrictEndpoint();
+        group.MapGetCommuneByCodeEndpoint();
+
+        group.MapStartRegistrationEndpoint();
+        group.MapSetRegistrationTerritoryEndpoint();
+        group.MapFinalizeRegistrationEndpoint();
+        group.MapGetMyCivicProfileEndpoint();
+
+        group.MapGetChatMessagesEndpoint();
+        group.MapSendChatMessageEndpoint();
+
+        group.MapGetMyPointsEndpoint();
+        group.MapSetReferralValueVoteEndpoint();
+        group.MapSetRepresentativeVoteEndpoint();
+        group.MapDeleteRepresentativeVoteEndpoint();
+        group.MapGetRepresentativeSupportEndpoint();
     }
 }

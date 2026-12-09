@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ImageInput } from "@/components/file/image-input";
+import { PointsPanel } from "@/components/civic/points-panel";
 import { SettingsSection } from "@/pages/settings/settings-layout";
 
 const PROFILE_KEY = ["identity", "me"] as const;
@@ -273,6 +274,8 @@ export function ProfileSettings() {
           </Field>
         </div>
       </SettingsSection>
+
+      <PointsPanel />
 
       <SettingsSection
         title={t("profile.subject.title")}

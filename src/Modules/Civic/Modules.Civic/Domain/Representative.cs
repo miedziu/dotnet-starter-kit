@@ -4,7 +4,7 @@ namespace FSH.Modules.Civic.Domain;
 
 /// <summary>
 /// A registered candidate profile. Platform-wide - candidates are not scoped to
-/// a tenant, they are scoped to a district, so the entity is marked
+/// a tenant, they are scoped to an electoral district, so the entity is marked
 /// <see cref="IGlobalEntity"/>.
 ///
 /// The district is referenced by id only: aggregate roots must not hold
@@ -14,7 +14,7 @@ public sealed class Representative : AggregateRoot<Guid>, IGlobalEntity, ISoftDe
 {
     public string FullName { get; private set; } = default!;
 
-    public Guid DistrictId { get; private set; }
+    public Guid ElectoralDistrictId { get; private set; }
 
     public string? Party { get; private set; }
 
@@ -41,20 +41,20 @@ public sealed class Representative : AggregateRoot<Guid>, IGlobalEntity, ISoftDe
     /// <summary>Registers a candidate profile.</summary>
     public static Representative Register(
         string fullName,
-        Guid districtId,
+        Guid electoralDistrictId,
         string? party,
         string? bio,
         string? photoUrl,
         string? email)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(fullName);
-        ArgumentOutOfRangeException.ThrowIfEqual(districtId, Guid.Empty);
+        ArgumentOutOfRangeException.ThrowIfEqual(electoralDistrictId, Guid.Empty);
 
         return new Representative
         {
             Id = Guid.CreateVersion7(),
             FullName = fullName.Trim(),
-            DistrictId = districtId,
+            ElectoralDistrictId = electoralDistrictId,
             Party = party?.Trim(),
             Bio = bio?.Trim(),
             PhotoUrl = photoUrl?.Trim(),
@@ -66,7 +66,7 @@ public sealed class Representative : AggregateRoot<Guid>, IGlobalEntity, ISoftDe
     /// <summary>Updates the public profile fields.</summary>
     public void Update(
         string fullName,
-        Guid districtId,
+        Guid electoralDistrictId,
         string? party,
         string? bio,
         string? photoUrl,
@@ -74,10 +74,10 @@ public sealed class Representative : AggregateRoot<Guid>, IGlobalEntity, ISoftDe
         bool isActive)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(fullName);
-        ArgumentOutOfRangeException.ThrowIfEqual(districtId, Guid.Empty);
+        ArgumentOutOfRangeException.ThrowIfEqual(electoralDistrictId, Guid.Empty);
 
         FullName = fullName.Trim();
-        DistrictId = districtId;
+        ElectoralDistrictId = electoralDistrictId;
         Party = party?.Trim();
         Bio = bio?.Trim();
         PhotoUrl = photoUrl?.Trim();

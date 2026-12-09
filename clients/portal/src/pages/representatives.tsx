@@ -2,7 +2,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft, ArrowRight, MapPin, Search, UserRound } from "lucide-react";
-import { listDistricts, searchRepresentatives } from "@/api/civic";
+import { listElectoralDistricts, searchRepresentatives } from "@/api/civic";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -15,21 +15,21 @@ export function RepresentativesPage() {
   const [params, setParams] = useSearchParams();
 
   const term = params.get("search") ?? "";
-  const districtId = params.get("districtId") ?? "";
+  const electoralDistrictId = params.get("electoralDistrictId") ?? "";
   const page = Math.max(1, Number(params.get("page") ?? "1") || 1);
 
   const districts = useQuery({
-    queryKey: ["civic", "districts"],
-    queryFn: () => listDistricts(),
+    queryKey: ["civic", "electoral-districts"],
+    queryFn: () => listElectoralDistricts(),
     staleTime: 5 * 60_000,
   });
 
   const results = useQuery({
-    queryKey: ["civic", "representatives", { term, districtId, page }],
+    queryKey: ["civic", "representatives", { term, electoralDistrictId, page }],
     queryFn: () =>
       searchRepresentatives({
         search: term || undefined,
-        districtId: districtId || undefined,
+        electoralDistrictId: electoralDistrictId || undefined,
         pageNumber: page,
         pageSize: PAGE_SIZE,
       }),
@@ -77,8 +77,8 @@ export function RepresentativesPage() {
         </form>
 
         <select
-          value={districtId}
-          onChange={(e) => update({ districtId: e.target.value || null, page: null })}
+          value={electoralDistrictId}
+          onChange={(e) => update({ electoralDistrictId: e.target.value || null, page: null })}
           aria-label={t("candidates.districtFilter")}
           className="h-10 rounded-md border border-[var(--color-input)] bg-[var(--color-card)] px-3 text-sm"
         >
@@ -120,7 +120,7 @@ export function RepresentativesPage() {
 
                     <p className="mt-3 flex items-center gap-1.5 text-xs text-[var(--color-muted-foreground)]">
                       <MapPin className="size-3.5" aria-hidden />
-                      {r.districtName}
+                      {r.electoralDistrictName}
                     </p>
 
                     {r.bio ? (

@@ -1,0 +1,213 @@
+import { useState } from "react";
+import { useTranslation } from "react-i18next";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Coins, Gift, Link2, Minus, Plus, Vote } from "lucide-react";
+import { toast } from "sonner";
+import {
+  castReferralValueVote,
+  getMyCivicProfile,
+  getMyPoints,
+  withdrawRepresentativeVote,
+} from "@/api/civic";
+import { ApiRequestError } from "@/lib/api-client";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { SettingsSection } from "@/pages/settings/settings-layout";
+
+const MIN_VALUE = 10;
+const MAX_VALUE = 20;
+
+function message(error: unknown, fallback: string): string {
+  if (error instanceof ApiRequestError) {
+    return error.problem?.detail ?? error.problem?.title ?? error.message;
+  }
+  return fallback;
+}
+
+export function PointsPanel() {
+  const { t } = useTranslation("civic");
+  const queryClient = useQueryClient();
+  const [proposed, setProposed] = useState<number | null>(null);
+
+  const points = useQuery({ queryKey: ["civic", "points", "me"], queryFn: getMyPoints });
+  const profile = useQuery({ queryKey: ["civic", "profile", "me"], queryFn: getMyCivicProfile });
+
+  const refresh = () => {
+    void queryClient.invalidateQueries({ queryKey: ["civic", "points"] });
+  };
+
+  const referralVote = useMutation({
+    mutationFn: (value: number) => castReferralValueVote(value),
+    onSuccess: () => {
+      toast.success(t("points.referralVoteSaved"));
+      refresh();
+    },
+    onError: (e) => toast.error(message(e, t("points.referralVoteError"))),
+  });
+
+  const withdraw = useMutation({
+    mutationFn: () => withdrawRepresentativeVote(),
+    onSuccess: () => {
+      toast.success(t("points.withdrawn"));
+      refresh();
+    },
+    onError: (e) => toast.error(message(e, t("points.withdrawError"))),
+  });
+
+  const data = points.data;
+  const value = proposed ?? data?.myReferralVote ?? MIN_VALUE;
+  const referralLink =
+    typeof window !== "undefined" && profile.data?.userName
+      ? `${window.location.origin}/r/${profile.data.userName}`
+      : "";
+
+  const stepValue = (delta: number) => {
+    setProposed(Math.min(MAX_VALUE, Math.max(MIN_VALUE, value + delta)));
+  };
+
+  return (
+    <>
+      <SettingsSection
+        title={t("points.title")}
+        icon={Coins}
+        description={t("points.description")}
+      >
+        <div className="grid gap-3 sm:grid-cols-3">
+          <Stat label={t("points.balance")} value={data ? String(data.balance) : "—"} />
+          <Stat label={t("points.referrals")} value={data ? String(data.referralCount) : "—"} />
+          <Stat
+            label={t("points.referralValue")}
+            value={data ? String(data.referralPointValue) : "—"}
+          />
+        </div>
+
+        <div className="mt-4 rounded-lg border border-[var(--color-border)] p-4">
+          <div className="flex items-center gap-2">
+            <Vote className="size-4 text-[var(--color-muted-foreground)]" aria-hidden />
+            <p className="text-sm font-medium">{t("points.voteTitle")}</p>
+          </div>
+          <p className="mt-1 text-xs text-[var(--color-muted-foreground)]">
+            {data
+              ? t("points.voteBody", {
+                  count: data.referralVoteCount,
+                  value: data.referralPointValue,
+                })
+              : t("points.voteBodyLoading")}
+          </p>
+
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              size="icon"
+              aria-label={t("points.decrease")}
+              disabled={value <= MIN_VALUE}
+              onClick={() => stepValue(-1)}
+            >
+              <Minus className="size-4" aria-hidden />
+            </Button>
+            <span className="min-w-10 text-center text-lg font-semibold tabular-nums">{value}</span>
+            <Button
+              type="button"
+              variant="outline"
+              size="icon"
+              aria-label={t("points.increase")}
+              disabled={value >= MAX_VALUE}
+              onClick={() => stepValue(1)}
+            >
+              <Plus className="size-4" aria-hidden />
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              disabled={referralVote.isPending || data?.myReferralVote === value}
+              onClick={() => referralVote.mutate(value)}
+            >
+              {referralVote.isPending ? t("points.saving") : t("points.castVote")}
+            </Button>
+            {data?.myReferralVote != null ? (
+              <span className="text-xs text-[var(--color-muted-foreground)]">
+                {t("points.yourVote", { value: data.myReferralVote })}
+              </span>
+            ) : null}
+          </div>
+        </div>
+
+        <div className="mt-4 rounded-lg border border-[var(--color-border)] p-4">
+          <div className="flex items-center gap-2">
+            <Gift className="size-4 text-[var(--color-muted-foreground)]" aria-hidden />
+            <p className="text-sm font-medium">{t("points.referralLinkTitle")}</p>
+          </div>
+          <p className="mt-1 text-xs text-[var(--color-muted-foreground)]">
+            {t("points.referralLinkBody")}
+          </p>
+          <div className="mt-2 flex gap-2">
+            <Input
+              readOnly
+              value={referralLink || "—"}
+              aria-label={t("points.referralLinkTitle")}
+              className="h-10 font-mono text-xs"
+              onFocus={(event) => event.currentTarget.select()}
+            />
+          </div>
+          {referralLink ? (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="mt-2"
+              onClick={() => {
+                void navigator.clipboard
+                  .writeText(referralLink)
+                  .then(() => toast.success(t("points.copied")))
+                  .catch(() => toast.error(t("points.copyError")));
+              }}
+            >
+              <Link2 className="size-4" aria-hidden />
+              {t("points.copy")}
+            </Button>
+          ) : null}
+        </div>
+
+        <div className="mt-4 rounded-lg border border-[var(--color-border)] p-4">
+          <p className="text-sm font-medium">{t("points.representativeTitle")}</p>
+          {data?.representativeId ? (
+            <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+              <p className="text-sm">
+                {t("points.supporting", { name: data.representativeName ?? "" })}
+              </p>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={withdraw.isPending}
+                onClick={() => withdraw.mutate()}
+              >
+                {withdraw.isPending ? t("points.saving") : t("points.withdraw")}
+              </Button>
+            </div>
+          ) : (
+            <p className="mt-1 text-xs text-[var(--color-muted-foreground)]">
+              {t("points.noRepresentative")}
+            </p>
+          )}
+        </div>
+
+        <p className="mt-3 text-[11px] text-[var(--color-muted-foreground)]">
+          {t("points.note")}
+        </p>
+      </SettingsSection>
+    </>
+  );
+}
+
+function Stat({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="rounded-lg border border-[var(--color-border)] p-3">
+      <p className="text-[11px] uppercase tracking-wider text-[var(--color-muted-foreground)]">
+        {label}
+      </p>
+      <p className="mt-1 text-xl font-semibold tabular-nums">{value}</p>
+    </div>
+  );
+}

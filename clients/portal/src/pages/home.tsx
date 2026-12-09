@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, MapPin, Search, Vote } from "lucide-react";
-import { listDistricts } from "@/api/civic";
+import { listElectoralDistricts } from "@/api/civic";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -15,8 +15,8 @@ export function HomePage() {
   const [term, setTerm] = useState("");
 
   const districts = useQuery({
-    queryKey: ["civic", "districts"],
-    queryFn: () => listDistricts(),
+    queryKey: ["civic", "electoral-districts"],
+    queryFn: () => listElectoralDistricts(),
     staleTime: 5 * 60_000,
   });
 
@@ -59,7 +59,7 @@ export function HomePage() {
           </form>
 
           <div className="mt-10 grid gap-3 sm:grid-cols-3">
-            <Stat icon={<MapPin className="size-4" />} value="41" label={t("home.statDistricts")} />
+            <Stat icon={<MapPin className="size-4" />} value={String(districts.data?.length ?? 41)} label={t("home.statDistricts")} />
             <Stat icon={<Vote className="size-4" />} value={t("home.statVoteValue")} label={t("home.statVote")} />
             <Stat icon={<ArrowRight className="size-4" />} value={t("home.statOpenValue")} label={t("home.statOpen")} />
           </div>
@@ -73,7 +73,7 @@ export function HomePage() {
             <p className="mt-1 text-sm text-[var(--color-muted-foreground)]">{t("home.districtsSubtitle")}</p>
           </div>
           <Button asChild variant="outline" size="sm">
-            <Link to="/districts">
+            <Link to="/electoral-districts">
               {t("home.allDistricts")}
               <ArrowRight className="size-4" aria-hidden />
             </Link>
@@ -86,7 +86,7 @@ export function HomePage() {
                 <Skeleton key={i} className="h-24 rounded-xl" />
               ))
             : preview.map((d) => (
-                <Link key={d.id} to={`/representatives?districtId=${d.id}`} className="group">
+                <Link key={d.id} to={`/electoral-districts/${d.id}`} className="group">
                   <Card className="h-full transition-colors group-hover:border-[var(--color-primary)]">
                     <CardContent className="p-4">
                       <span className="font-mono text-[11px] uppercase tracking-wider text-[var(--color-muted-foreground)]">

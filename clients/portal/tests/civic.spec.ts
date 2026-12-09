@@ -28,9 +28,9 @@ const REPRESENTATIVES = {
     {
       id: "33333333-3333-3333-3333-333333333333",
       fullName: "Anna Kowalska",
-      districtId: DISTRICTS[0].id,
-      districtNumber: 1,
-      districtName: DISTRICTS[0].name,
+      electoralDistrictId: DISTRICTS[0].id,
+      electoralDistrictNumber: 1,
+      electoralDistrictName: DISTRICTS[0].name,
       party: "Partia Przykładowa",
       bio: "Radna miejska od 2018 roku.",
       photoUrl: null,
@@ -57,9 +57,11 @@ const DEMAND = {
 };
 
 async function mockCivicApi(page: Page) {
-  await page.route("**/api/v1/civic/districts**", (route) =>
-    route.fulfill({ json: DISTRICTS }),
-  );
+  await page.route("**/api/v1/civic/electoral-districts**", (route) => {
+    const path = new URL(route.request().url()).pathname;
+    const single = DISTRICTS.find((d) => path.endsWith(`/${d.id}`));
+    return route.fulfill({ json: single ?? DISTRICTS });
+  });
   await page.route("**/api/v1/civic/representatives**", (route) =>
     route.fulfill({ json: REPRESENTATIVES }),
   );
@@ -81,6 +83,18 @@ async function mockCivicApi(page: Page) {
       },
     });
   });
+  await page.route("**/api/v1/civic/chat/**", (route) =>
+    route.fulfill({
+      json: {
+        roomKey: "electoral:1",
+        roomKind: "electoral",
+        roomId: "1",
+        roomName: "Okręg wyborczy nr 1",
+        canPost: false,
+        messages: [],
+      },
+    }),
+  );
 }
 
 test("home page renders the public landing copy and district preview", async ({ page }) => {
@@ -95,15 +109,18 @@ test("home page renders the public landing copy and district preview", async ({ 
   await expect(page.getByText("PL-01")).toBeVisible();
 });
 
-test("districts page lists all districts and links to the candidate list", async ({ page }) => {
+test("district list links to a district detail page", async ({ page }) => {
   await mockCivicApi(page);
-  await page.goto("/districts");
+  await page.goto("/electoral-districts");
 
   await expect(page.getByRole("heading", { name: "Electoral districts" })).toBeVisible();
   await expect(page.getByText("Okręg wyborczy nr 2")).toBeVisible();
 
   await page.getByText("Okręg wyborczy nr 1").click();
-  await expect(page).toHaveURL(/\/representatives\?districtId=/);
+  await expect(page).toHaveURL(/\/electoral-districts\/11111111/);
+  // Anonymous visitors must be able to read the unit chat (regression guard:
+  // the public read sends no token, so it must not fail client-side).
+  await expect(page.getByText("No messages yet. Be the first to write.")).toBeVisible();
 });
 
 test("candidate search shows profiles returned by the public API", async ({ page }) => {
@@ -132,4 +149,12 @@ test("demand detail asks anonymous visitors to sign in before voting", async ({ 
     page.getByRole("heading", { name: "Publish council voting records" }),
   ).toBeVisible();
   await expect(page.getByRole("link", { name: "Sign in to vote" })).toBeVisible();
+});
+
+test("registration wizard starts on the account step", async ({ page }) => {
+  await mockCivicApi(page);
+  await page.goto("/register");
+
+  await expect(page.getByRole("heading", { name: "Create your account" })).toBeVisible();
+  await expect(page.getByLabel("Email")).toBeVisible();
 });

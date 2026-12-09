@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, Search, ThumbsUp } from "lucide-react";
 import { searchDemands } from "@/api/civic";
+import { useAuth } from "@/auth/use-auth";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -13,6 +14,7 @@ const PAGE_SIZE = 12;
 
 export function DemandsPage() {
   const { t } = useTranslation("civic");
+  const { user } = useAuth();
   const [params, setParams] = useSearchParams();
 
   const term = params.get("search") ?? "";
@@ -20,7 +22,7 @@ export function DemandsPage() {
   const page = Math.max(1, Number(params.get("page") ?? "1") || 1);
 
   const demands = useQuery({
-    queryKey: ["civic", "demands", { term, page }],
+    queryKey: ["civic", "demands", { term, page }, user?.id ?? "anonymous"],
     queryFn: () =>
       searchDemands({
         search: term || undefined,
