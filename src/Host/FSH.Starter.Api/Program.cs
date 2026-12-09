@@ -15,6 +15,9 @@ using FSH.Modules.Multitenancy.Features.v1.GetTenantStatus;
 using System.Reflection;
 using System.Text.Json.Serialization;
 
+// Initialize static logger for early logging (before DI is built)
+StaticLogger.EnsureInitialized();
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Serialize enums as string names (reads still accept names or integers). [Flags] enums (AuditTag, BodyCapture)
