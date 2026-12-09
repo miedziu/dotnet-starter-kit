@@ -209,6 +209,7 @@ export function SettingsSection({
   description,
   footer,
   className,
+  ref,
   children,
 }: {
   title?: string;
@@ -216,10 +217,12 @@ export function SettingsSection({
   description?: React.ReactNode;
   footer?: React.ReactNode;
   className?: string;
+  ref?: React.Ref<HTMLElement>;
   children: React.ReactNode;
 }) {
   return (
     <section
+      ref={ref}
       className={cn(
         "overflow-hidden rounded-xl border border-[var(--color-border)] bg-[var(--color-card)]",
         "shadow-xs",

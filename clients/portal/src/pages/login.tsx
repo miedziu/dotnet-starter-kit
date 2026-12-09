@@ -5,6 +5,7 @@ import { AlertCircle, ArrowRight, Eye, EyeOff, Loader2, Sparkles, TimerOff } fro
 import { useAuth } from "@/auth/use-auth";
 import { isTwoFactorInvalidError, isTwoFactorRequiredError } from "@/auth/api";
 import { consumeSignedOutReason } from "@/auth/inactivity";
+import { checkReferralHighlight } from "@/hooks/use-referral";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -69,7 +70,7 @@ export function LoginPage() {
     setSubmitting(true);
     try {
       await login(creds);
-      navigate(from, { replace: true });
+      navigate(checkReferralHighlight() ? "/app/settings/profile" : from, { replace: true });
     } catch (err) {
       if (isTwoFactorRequiredError(err)) {
         // Right password, 2FA on: hold the credentials for the retry and drop
@@ -96,7 +97,7 @@ export function LoginPage() {
       await login(attempt);
       setPending(null);
       setCode("");
-      navigate(from, { replace: true });
+      navigate(checkReferralHighlight() ? "/app/settings/profile" : from, { replace: true });
     } catch (err) {
       setCode("");
       setCodeError(isTwoFactorInvalidError(err) ? t("twoFactor.invalidCode") : errorMessage(err));

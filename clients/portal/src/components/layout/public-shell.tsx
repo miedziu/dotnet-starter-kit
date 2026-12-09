@@ -29,7 +29,7 @@ export function PublicShell() {
             <NavItem to="/">{t("nav.home")}</NavItem>
             <NavItem to="/units">{t("nav.units")}</NavItem>
             <NavItem to="/electoral-districts">{t("nav.districts")}</NavItem>
-            <NavItem to="/demands">{t("nav.demands")}</NavItem>
+            <NavItem to="/proposals">{t("nav.proposals")}</NavItem>
             <NavItem to="/representatives">{t("nav.candidates")}</NavItem>
           </nav>
 

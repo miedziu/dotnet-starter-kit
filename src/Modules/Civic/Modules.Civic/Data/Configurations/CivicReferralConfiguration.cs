@@ -11,11 +11,10 @@ public sealed class CivicReferralConfiguration : IEntityTypeConfiguration<CivicR
         ArgumentNullException.ThrowIfNull(builder);
 
         builder.ToTable("Referrals");
-        builder.HasKey(x => x.Id);
 
-        // A user can be referred at most once; the index wins any race.
-        builder.HasIndex(x => x.ReferredUserId).IsUnique();
-        builder.HasIndex(x => x.ReferrerUserId);
-        builder.Ignore(x => x.DomainEvents);
+        // The pair itself is the key: a new referred user may have several
+        // referrer users, but never the same referrer user twice.
+        builder.HasKey(x => new { x.ReferrerUserIntId, x.NewReferredUserIntId });
+        builder.HasIndex(x => x.NewReferredUserIntId);
     }
 }

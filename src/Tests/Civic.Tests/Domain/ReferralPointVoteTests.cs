@@ -23,14 +23,14 @@ public sealed class ReferralPointVoteTests
     [Fact]
     public void Cast_Rejects_Out_Of_Range_Values()
     {
-        Should.Throw<ArgumentOutOfRangeException>(() => ReferralPointVote.Cast(Guid.NewGuid(), 9));
-        Should.Throw<ArgumentOutOfRangeException>(() => ReferralPointVote.Cast(Guid.NewGuid(), 21));
+        Should.Throw<ArgumentOutOfRangeException>(() => ReferralPointVote.Cast(1, 9));
+        Should.Throw<ArgumentOutOfRangeException>(() => ReferralPointVote.Cast(1, 21));
     }
 
     [Fact]
     public void Change_Updates_Value_And_Timestamp()
     {
-        ReferralPointVote vote = ReferralPointVote.Cast(Guid.NewGuid(), 12);
+        ReferralPointVote vote = ReferralPointVote.Cast(1, 12);
 
         vote.Change(18);
 

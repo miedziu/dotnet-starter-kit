@@ -20,6 +20,10 @@ public sealed class StartRegistrationCommandHandler(
 {
     private static readonly TimeSpan TokenLifetime = TimeSpan.FromHours(24);
 
+    // Mirrors the portal capture cap: only the newest ten referrer user handles
+    // submitted from /r/{username} visits are honoured.
+    private const int MaxReferrerUsers = 10;
+
     public async ValueTask<RegistrationStartedDto> Handle(
         StartRegistrationCommand command,
         CancellationToken cancellationToken)
@@ -55,27 +59,35 @@ public sealed class StartRegistrationCommandHandler(
         await registrationService.AdminConfirmEmailAsync(userIdText, cancellationToken)
             .ConfigureAwait(false);
 
-        Guid? referrerId = null;
-        if (!string.IsNullOrWhiteSpace(command.ReferralUserName))
-        {
-            string handle = command.ReferralUserName.Trim();
-            referrerId = await dbContext.UserProfiles
-                .AsNoTracking()
-                .Where(p => p.UserName == handle && p.IsRegistrationComplete)
-                .Select(p => (Guid?)p.Id)
-                .FirstOrDefaultAsync(cancellationToken)
-                .ConfigureAwait(false);
-        }
+        List<int> referrerUserIntIds = await ResolveReferrerUserIdsAsync(
+                command.ReferralUserNames,
+                userId,
+                cancellationToken)
+            .ConfigureAwait(false);
 
         string token = CreateToken();
         CivicUserProfile profile = CivicUserProfile.StartRegistration(
             userId,
             token,
-            DateTime.UtcNow.Add(TokenLifetime),
-            referrerId);
+            DateTime.UtcNow.Add(TokenLifetime));
+
+        // The profile must be saved first so the database generates its IntId,
+        // which the referral rows reference internally. One transaction keeps
+        // profile + referrals atomic.
+        await using var transaction = await dbContext.Database
+            .BeginTransactionAsync(cancellationToken)
+            .ConfigureAwait(false);
 
         dbContext.UserProfiles.Add(profile);
         await dbContext.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+
+        foreach (int referrerUserIntId in referrerUserIntIds)
+        {
+            dbContext.Referrals.Add(CivicReferral.Create(referrerUserIntId, profile.IntId));
+        }
+
+        await dbContext.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
 
         TokenResponse tokens = await mediator
             .Send(new GenerateTokenCommand(email, command.Password), cancellationToken)
@@ -88,6 +100,65 @@ public sealed class StartRegistrationCommandHandler(
             tokens.RefreshToken,
             tokens.AccessTokenExpiresAt,
             tokens.RefreshTokenExpiresAt);
+    }
+
+    /// <summary>
+    /// Resolves submitted referrer user handles to the internal IntIds of completed
+    /// referrer user profiles. Matching is case-insensitive (username uniqueness is
+    /// too), unknown or incomplete handles are silently dropped, and each
+    /// referrer user is kept once in first-seen order. Only the newest
+    /// <see cref="MaxReferrerUsers"/> handles are considered.
+    /// </summary>
+    private async Task<List<int>> ResolveReferrerUserIdsAsync(
+        string[]? referralUserNames,
+        Guid newUserId,
+        CancellationToken cancellationToken)
+    {
+        var referrerUserIntIds = new List<int>();
+        if (referralUserNames is null || referralUserNames.Length == 0)
+        {
+            return referrerUserIntIds;
+        }
+
+        string[] handles = referralUserNames.Length > MaxReferrerUsers
+            ? referralUserNames[^MaxReferrerUsers..]
+            : referralUserNames;
+
+        var seen = new HashSet<int>();
+        foreach (string? rawHandle in handles)
+        {
+            if (string.IsNullOrWhiteSpace(rawHandle))
+            {
+                continue;
+            }
+
+            string handle = rawHandle.Trim();
+
+            // ILike is the module's case-insensitive match (as in step 3's
+            // taken-username check); escape LIKE wildcards first, since '_'
+            // is a legal username character and must match literally.
+            string pattern = handle
+                .Replace("\\", "\\\\", StringComparison.Ordinal)
+                .Replace("%", "\\%", StringComparison.Ordinal)
+                .Replace("_", "\\_", StringComparison.Ordinal);
+            var referrerUserProfile = await dbContext.UserProfiles
+                .AsNoTracking()
+                .Where(p => p.IsRegistrationComplete
+                    && p.UserName != null
+                    && EF.Functions.ILike(p.UserName, pattern))
+                .Select(p => new { p.Id, p.IntId })
+                .FirstOrDefaultAsync(cancellationToken)
+                .ConfigureAwait(false);
+
+            if (referrerUserProfile is not null
+                && referrerUserProfile.Id != newUserId
+                && seen.Add(referrerUserProfile.IntId))
+            {
+                referrerUserIntIds.Add(referrerUserProfile.IntId);
+            }
+        }
+
+        return referrerUserIntIds;
     }
 
     private static string CreateToken()

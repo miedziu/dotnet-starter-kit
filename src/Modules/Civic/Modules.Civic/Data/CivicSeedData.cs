@@ -31,18 +31,18 @@ public static class CivicSeedData
             .Select(n => ElectoralDistrict.Create(n, $"Okręg wyborczy nr {n}", SeatCities[n - 1]))];
 
     /// <summary>
-    /// Three neutral, process-focused starter demands so the vote flow is usable
+    /// Three neutral, process-focused starter proposals so the vote flow is usable
     /// on a fresh database. Operators can close them and publish their own.
     /// </summary>
-    public static IReadOnlyList<Demand> BuildDemands() =>
+    public static IReadOnlyList<Proposal> BuildProposals() =>
     [
-        Demand.Publish(
+        Proposal.Publish(
             "Publish council voting records",
             "Require every district council to publish searchable, per-vote records within 30 days of each session."),
-        Demand.Publish(
+        Proposal.Publish(
             "Open the district budget",
             "Publish district budgets as machine-readable datasets, updated monthly and linked from the district page."),
-        Demand.Publish(
+        Proposal.Publish(
             "Monthly citizen Q&A",
             "Hold a public question-and-answer session with the district representative every month, with questions collected online."),
     ];
@@ -65,12 +65,12 @@ public static class CivicSeedData
             await dbContext.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         }
 
-        bool anyDemand = await dbContext.Demands
+        bool anyProposal = await dbContext.Proposals
             .AnyAsync(cancellationToken)
             .ConfigureAwait(false);
-        if (!anyDemand)
+        if (!anyProposal)
         {
-            dbContext.Demands.AddRange(BuildDemands());
+            dbContext.Proposals.AddRange(BuildProposals());
             await dbContext.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         }
 

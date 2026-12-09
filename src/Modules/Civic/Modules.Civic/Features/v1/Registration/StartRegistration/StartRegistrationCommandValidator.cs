@@ -12,7 +12,7 @@ public sealed class StartRegistrationCommandValidator : AbstractValidator<StartR
         RuleFor(x => x.ConfirmPassword).Equal(x => x.Password)
             .WithMessage("Passwords do not match.");
         RuleFor(x => x.PhoneNumber).MaximumLength(32);
-        RuleFor(x => x.ReferralUserName).MaximumLength(50);
+        RuleForEach(x => x.ReferralUserNames).MaximumLength(50);
         RuleFor(x => x.Origin).NotEmpty().MaximumLength(512);
     }
 }

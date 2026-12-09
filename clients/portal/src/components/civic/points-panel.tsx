@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Coins, Gift, Link2, Minus, Plus, Vote } from "lucide-react";
+import { Coins, Gift, Link2, Minus, Plus, Share2, Vote } from "lucide-react";
 import { toast } from "sonner";
 import {
   castReferralValueVote,
@@ -13,6 +13,11 @@ import { ApiRequestError } from "@/lib/api-client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { SettingsSection } from "@/pages/settings/settings-layout";
+import {
+  checkReferralHighlight,
+  decrementReferralHighlight,
+  getReferralUsernames,
+} from "@/hooks/use-referral";
 
 const MIN_VALUE = 10;
 const MAX_VALUE = 20;
@@ -28,6 +33,29 @@ export function PointsPanel() {
   const { t } = useTranslation("civic");
   const queryClient = useQueryClient();
   const [proposed, setProposed] = useState<number | null>(null);
+  const sectionRef = useRef<HTMLElement>(null);
+
+  // Show the referred-by highlight toast when arriving here with a pending
+  // counter (set on registration completion): name the last referrer user captured
+  // in this browser, scroll here, ring for 5s, and count down one per mount.
+  const hasReferralHighlight = checkReferralHighlight();
+  const [highlighted, setHighlighted] = useState(hasReferralHighlight);
+  const highlightHandledRef = useRef(false);
+  useEffect(() => {
+    if (!hasReferralHighlight || highlightHandledRef.current) return;
+    highlightHandledRef.current = true;
+
+    const usernames = getReferralUsernames();
+    if (usernames.length > 0) {
+      toast.success(
+        t("points.referredByWelcome", { name: usernames[usernames.length - 1] }),
+      );
+    }
+    sectionRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+    const timer = setTimeout(() => setHighlighted(false), 5000);
+    decrementReferralHighlight();
+    return () => clearTimeout(timer);
+  }, [hasReferralHighlight, t]);
 
   const points = useQuery({ queryKey: ["civic", "points", "me"], queryFn: getMyPoints });
   const profile = useQuery({ queryKey: ["civic", "profile", "me"], queryFn: getMyCivicProfile });
@@ -61,6 +89,32 @@ export function PointsPanel() {
       ? `${window.location.origin}/r/${profile.data.userName}`
       : "";
 
+  const copyReferralLink = async () => {
+    try {
+      await navigator.clipboard.writeText(referralLink);
+      toast.success(t("points.copied"));
+    } catch {
+      toast.error(t("points.copyError"));
+    }
+  };
+
+  const shareReferralLink = async () => {
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: t("points.referralShareTitle"),
+          text: t("points.referralShareText"),
+          url: referralLink,
+        });
+      } catch {
+        // User cancelled or share failed — fall back to copy.
+        await copyReferralLink();
+      }
+    } else {
+      await copyReferralLink();
+    }
+  };
+
   const stepValue = (delta: number) => {
     setProposed(Math.min(MAX_VALUE, Math.max(MIN_VALUE, value + delta)));
   };
@@ -68,9 +122,11 @@ export function PointsPanel() {
   return (
     <>
       <SettingsSection
+        ref={sectionRef}
         title={t("points.title")}
         icon={Coins}
         description={t("points.description")}
+        className={highlighted ? "ring-2 ring-primary" : undefined}
       >
         <div className="grid gap-3 sm:grid-cols-3">
           <Stat label={t("points.balance")} value={data ? String(data.balance) : "—"} />
@@ -146,26 +202,35 @@ export function PointsPanel() {
               readOnly
               value={referralLink || "—"}
               aria-label={t("points.referralLinkTitle")}
-              className="h-10 font-mono text-xs"
+              className={`h-10 font-mono text-xs ${
+                highlighted ? "border-primary bg-primary/10" : ""
+              }`}
               onFocus={(event) => event.currentTarget.select()}
             />
           </div>
           {referralLink ? (
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              className="mt-2"
-              onClick={() => {
-                void navigator.clipboard
-                  .writeText(referralLink)
-                  .then(() => toast.success(t("points.copied")))
-                  .catch(() => toast.error(t("points.copyError")));
-              }}
-            >
-              <Link2 className="size-4" aria-hidden />
-              {t("points.copy")}
-            </Button>
+            <div className="mt-2 flex gap-2">
+              <Button
+                type="button"
+                variant={highlighted ? "default" : "outline"}
+                size="sm"
+                className={highlighted ? "bg-primary text-primary-foreground" : undefined}
+                onClick={() => void copyReferralLink()}
+              >
+                <Link2 className="size-4" aria-hidden />
+                {t("points.copy")}
+              </Button>
+              <Button
+                type="button"
+                variant={highlighted ? "default" : "outline"}
+                size="sm"
+                className={highlighted ? "bg-primary text-primary-foreground" : undefined}
+                onClick={() => void shareReferralLink()}
+              >
+                <Share2 className="size-4" aria-hidden />
+                {t("points.share")}
+              </Button>
+            </div>
           ) : null}
         </div>
 

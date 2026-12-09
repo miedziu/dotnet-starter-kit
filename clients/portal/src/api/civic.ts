@@ -90,10 +90,10 @@ export async function getRepresentative(id: string): Promise<RepresentativeDto> 
 }
 
 // ---------------------------------------------------------------------------
-// Demands
+// Proposals
 // ---------------------------------------------------------------------------
 
-export type DemandDto = {
+export type ProposalDto = {
   id: string;
   title: string;
   description: string;
@@ -103,12 +103,12 @@ export type DemandDto = {
   createdAtUtc: string;
 };
 
-export type DemandVoteResult = {
+export type ProposalVoteResult = {
   voteCount: number;
   hasVoted: boolean;
 };
 
-export type DemandSearch = {
+export type ProposalSearch = {
   search?: string;
   pageNumber?: number;
   pageSize?: number;
@@ -116,27 +116,27 @@ export type DemandSearch = {
   sortDir?: string;
 };
 
-/** Demand listing. Public - voting still requires a session. */
-export async function searchDemands(
-  params: DemandSearch = {},
-): Promise<PagedResponse<DemandDto>> {
+/** Proposal listing. Public - voting still requires a session. */
+export async function searchProposals(
+  params: ProposalSearch = {},
+): Promise<PagedResponse<ProposalDto>> {
   const qs = new URLSearchParams();
   if (params.search) qs.set("search", params.search);
   qs.set("pageNumber", String(params.pageNumber ?? 1));
   qs.set("pageSize", String(params.pageSize ?? 20));
   if (params.sortBy) qs.set("sortBy", params.sortBy);
   if (params.sortDir) qs.set("sortDir", params.sortDir);
-  return apiFetch<PagedResponse<DemandDto>>(`/api/v1/civic/demands?${qs}`, optionalAuth());
+  return apiFetch<PagedResponse<ProposalDto>>(`/api/v1/civic/proposals?${qs}`, optionalAuth());
 }
 
-/** One demand. Public. */
-export async function getDemand(id: string): Promise<DemandDto> {
-  return apiFetch<DemandDto>(`/api/v1/civic/demands/${encodeURIComponent(id)}`, optionalAuth());
+/** One proposal. Public. */
+export async function getProposal(id: string): Promise<ProposalDto> {
+  return apiFetch<ProposalDto>(`/api/v1/civic/proposals/${encodeURIComponent(id)}`, optionalAuth());
 }
 
 /** Cast or withdraw the caller's vote. Requires a session. */
-export async function setDemandVote(id: string, voted: boolean): Promise<DemandVoteResult> {
-  return apiFetch<DemandVoteResult>(`/api/v1/civic/demands/${encodeURIComponent(id)}/vote`, {
+export async function setProposalVote(id: string, voted: boolean): Promise<ProposalVoteResult> {
+  return apiFetch<ProposalVoteResult>(`/api/v1/civic/proposals/${encodeURIComponent(id)}/vote`, {
     method: "POST",
     body: JSON.stringify({ voted }),
   });
@@ -192,7 +192,6 @@ export type CivicProfileDto = {
   districtCode?: number | null;
   communeCode?: number | null;
   electoralDistrictId?: string | null;
-  referralCode?: string | null;
 };
 
 /** Step 1: create the account and start a registration. Public. */
@@ -201,7 +200,7 @@ export async function startRegistration(input: {
   password: string;
   confirmPassword: string;
   phoneNumber?: string | null;
-  referralUserName?: string | null;
+  referralUsernames?: string[] | null;
 }): Promise<RegistrationStartedDto> {
   return apiFetch<RegistrationStartedDto>("/api/v1/civic/registration/step1", {
     method: "POST",

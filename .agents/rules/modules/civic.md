@@ -1,7 +1,7 @@
 # Civic module
 
 Owned module (`src/Modules/Civic/`). The product's domain: TERC territories, the 41 electoral
-districts, candidate/representative profiles, demands and voting, unit chats, three-step
+districts, candidate/representative profiles, proposals and voting, unit chats, three-step
 registration, referral points and representative support.
 
 ## Tenancy
@@ -37,7 +37,7 @@ registration.
   - `Data/Seed/teryt_terc.csv` — UTF-8, semicolon, header
     `WOJ;POW;GMI;RODZ;NAZWA;NAZWA_DOD;STAN_NA`. Column 5 is the display name.
   - `Data/Seed/powiaty_okregi.csv` — `powiatCode;electoralDistrictNumber`.
-- `CivicSeedData` seeds the 41 electoral districts and starter demands idempotently, then runs
+- `CivicSeedData` seeds the 41 electoral districts and starter proposals idempotently, then runs
   `TercSeed.SeedAsync`. Missing CSVs log a warning and leave the tables empty instead of failing
   startup.
 - Aggregates are `AggregateRoot<Guid>` / `BaseEntity<int>` + `ISoftDeletable` where applicable;
@@ -56,13 +56,20 @@ Three steps, all in this module:
 2. `PUT /registration/step2` (JWT **+** `X-Registration-Token`) — validates and stores the TERC
    voivodeship/powiat/commune and resolves the electoral district from the powiat mapping.
 3. `PUT /registration/step3` (JWT + `X-Registration-Token`) — stores the display handle and names,
-   updates Identity's first/last name, clears the token, and records the referral.
+   updates Identity's first/last name, and clears the token.
 
-Referral points: only the **referrer** earns, one level deep. The value starts at 10; users vote
-10–20 (`ReferralPointVote`); after **more than 10** votes the value becomes the rounded average,
-clamped to 10–20. Points are **not** stored: balances and representative vote weights are derived
-from `referrals × currentValue`. A user has at most one `RepresentativeVote`; casting moves it,
-withdrawing deletes it, and the whole balance is committed at once.
+Step 1 accepts `referralUserNames` — handles accumulated by the portal from `/r/{username}` visits
+in browser storage (newest ten kept, never cleared, no expiry, so a later registration in the same
+browser inherits the same list; that identical referrer user set is the duplicate-account signal). Each
+handle is resolved case-insensitively against **completed** profiles only; unknown or incomplete
+handles are silently dropped. `CivicReferral` rows for the resolved referrer users are created at step 1, in the same save as the profile — a registration abandoned after step 1 therefore still credits its referrer users.
+
+Referral points: only **referrer users** earn, one level deep, **full current value per referral**. A
+new referred user may have up to ten referrer users (`Referrals` is keyed by `(ReferrerUserIntId,
+NewReferredUserIntId)`). Internal Civic references to users use the profile's `IntId` (int, database generated); the Guid profile id remains the external/public id (JWT subject, DTOs, routes), as do
+`RepresentativeId`/`ProposalId` on vote rows. The value starts at 10; users vote 10–20 (`ReferralPointVote`); after **more than 10** votes the value becomes the rounded average, clamped to 10–20. Points are  **not** stored: balances and representative vote weights are derived from `referrals × currentValue`
+(counted per referrer user). A user has at most one `RepresentativeVote`; casting moves it, withdrawing
+deletes it, and the whole balance is committed at once.
 
 ## Unit chats
 
@@ -92,9 +99,9 @@ public browse stays anonymous and write endpoints gate themselves.
 | GET | `/representatives?search=&electoralDistrictId=&pageNumber=&pageSize=&sortBy=&sortDir=` | anonymous |
 | GET | `/representatives/{id}` | anonymous |
 | POST | `/representatives` | `Permissions.Civic.Representatives.Create` |
-| GET | `/demands?...` / `/demands/{id}` | anonymous |
-| POST | `/demands` | `Permissions.Civic.Demands.Create` |
-| POST | `/demands/{id}/vote` | `Permissions.Civic.Demands.Vote` |
+| GET | `/proposals?...` / `/proposals/{id}` | anonymous |
+| POST | `/proposals` | `Permissions.Civic.Proposals.Create` |
+| POST | `/proposals/{id}/vote` | `Permissions.Civic.Proposals.Vote` |
 | GET | `/territories/districts/{districtCode}/communes` | anonymous |
 | GET | `/territories/communes/{code}` | anonymous |
 | POST | `/registration/step1` | anonymous |
@@ -118,13 +125,13 @@ needs a matching client function and, when user-facing, a page + Playwright test
 ## Permissions
 
 `CivicPermissions.All` is registered by `CivicModule.ConfigureServices` via `PermissionConstants.Register`.
-Voting (demands, representatives), chat posting and the referral-value vote are **basic** permissions
+Voting (proposals, representatives), chat posting and the referral-value vote are **basic** permissions
 so every signed-in account gets them. Add new entries to both the constants class and the `All` list,
 then gate the endpoint.
 
 ## Tests
 
-`src/Tests/Civic.Tests` covers domain invariants (`Demand`, `CivicUserProfile`, `ReferralPointVote`,
+`src/Tests/Civic.Tests` covers domain invariants (`Proposal`, `CivicUserProfile`, `ReferralPointVote`,
 `RepresentativeVote`), the chat store/cooldown, the TERC CSV parser and every validator.
 Handler/endpoint behaviour (one-person-one-vote, 401/403, paging, referral flow) belongs in
 `src/Tests/Integration.Tests` — see `integration-testing.md`.

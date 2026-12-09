@@ -4,6 +4,7 @@ using FSH.Framework.Eventing;
 using FSH.Framework.Shared.Multitenancy;
 using FSH.Framework.Web;
 using FSH.Framework.Web.Modules;
+using FSH.Framework.Web.Observability.Logging.Serilog;
 using FSH.Modules.Auditing;
 using FSH.Modules.Billing;
 using FSH.Modules.Catalog;

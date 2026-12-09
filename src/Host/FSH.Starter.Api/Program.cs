@@ -1,6 +1,7 @@
 ﻿using FSH.Framework.Eventing;
 using FSH.Framework.Web;
 using FSH.Framework.Web.Modules;
+using FSH.Framework.Web.Observability.Logging.Serilog;
 using FSH.Modules.Auditing;
 using FSH.Modules.Identity;
 using FSH.Modules.Identity.Contracts.v1.Tokens.TokenGeneration;

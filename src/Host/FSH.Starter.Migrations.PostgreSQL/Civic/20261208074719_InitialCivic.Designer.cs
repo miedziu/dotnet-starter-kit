@@ -28,25 +28,15 @@ namespace FSH.Starter.Migrations.PostgreSQL.Civic
 
             modelBuilder.Entity("FSH.Modules.Civic.Domain.CivicReferral", b =>
                 {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
+                    b.Property<int>("ReferrerUserIntId")
+                        .HasColumnType("integer");
 
-                    b.Property<DateTime>("CreatedAtUtc")
-                        .HasColumnType("timestamp with time zone");
+                    b.Property<int>("NewReferredUserIntId")
+                        .HasColumnType("integer");
 
-                    b.Property<Guid>("ReferredUserId")
-                        .HasColumnType("uuid");
+                    b.HasKey("ReferrerUserIntId", "NewReferredUserIntId");
 
-                    b.Property<Guid>("ReferrerUserId")
-                        .HasColumnType("uuid");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("ReferredUserId")
-                        .IsUnique();
-
-                    b.HasIndex("ReferrerUserId");
+                    b.HasIndex("NewReferredUserIntId");
 
                     b.ToTable("Referrals", "civic");
                 });
@@ -76,15 +66,18 @@ namespace FSH.Starter.Migrations.PostgreSQL.Civic
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
 
+                    b.Property<int>("IntId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("IntId"));
+
                     b.Property<bool>("IsRegistrationComplete")
                         .HasColumnType("boolean");
 
                     b.Property<string>("LastName")
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
-
-                    b.Property<Guid?>("ReferredByUserId")
-                        .HasColumnType("uuid");
 
                     b.Property<string>("RegistrationToken")
                         .HasMaxLength(128)
@@ -105,7 +98,8 @@ namespace FSH.Starter.Migrations.PostgreSQL.Civic
 
                     b.HasKey("Id");
 
-                    b.HasIndex("ReferredByUserId");
+                    b.HasIndex("IntId")
+                        .IsUnique();
 
                     b.HasIndex("RegistrationToken")
                         .IsUnique();
@@ -139,7 +133,7 @@ namespace FSH.Starter.Migrations.PostgreSQL.Civic
                     b.ToTable("Communes", "civic");
                 });
 
-            modelBuilder.Entity("FSH.Modules.Civic.Domain.Demand", b =>
+            modelBuilder.Entity("FSH.Modules.Civic.Domain.Proposal", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -180,32 +174,25 @@ namespace FSH.Starter.Migrations.PostgreSQL.Civic
 
                     b.HasIndex("IsOpen");
 
-                    b.ToTable("Demands", "civic");
+                    b.ToTable("Proposals", "civic");
                 });
 
-            modelBuilder.Entity("FSH.Modules.Civic.Domain.DemandVote", b =>
+            modelBuilder.Entity("FSH.Modules.Civic.Domain.ProposalVote", b =>
                 {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
+                    b.Property<Guid>("ProposalId")
                         .HasColumnType("uuid");
+
+                    b.Property<int>("UserIntId")
+                        .HasColumnType("integer");
 
                     b.Property<DateTime>("CreatedAtUtc")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<Guid>("DemandId")
-                        .HasColumnType("uuid");
+                    b.HasKey("ProposalId", "UserIntId");
 
-                    b.Property<Guid>("UserId")
-                        .HasColumnType("uuid");
+                    b.HasIndex("UserIntId");
 
-                    b.HasKey("Id");
-
-                    b.HasIndex("UserId");
-
-                    b.HasIndex("DemandId", "UserId")
-                        .IsUnique();
-
-                    b.ToTable("DemandVotes", "civic");
+                    b.ToTable("ProposalVotes", "civic");
                 });
 
             modelBuilder.Entity("FSH.Modules.Civic.Domain.District", b =>
@@ -287,9 +274,8 @@ namespace FSH.Starter.Migrations.PostgreSQL.Civic
 
             modelBuilder.Entity("FSH.Modules.Civic.Domain.ReferralPointVote", b =>
                 {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
+                    b.Property<int>("UserIntId")
+                        .HasColumnType("integer");
 
                     b.Property<DateTime>("CreatedAtUtc")
                         .HasColumnType("timestamp with time zone");
@@ -297,16 +283,10 @@ namespace FSH.Starter.Migrations.PostgreSQL.Civic
                     b.Property<DateTime?>("UpdatedAtUtc")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<Guid>("UserId")
-                        .HasColumnType("uuid");
-
                     b.Property<int>("Value")
                         .HasColumnType("integer");
 
-                    b.HasKey("Id");
-
-                    b.HasIndex("UserId")
-                        .IsUnique();
+                    b.HasKey("UserIntId");
 
                     b.ToTable("ReferralPointVotes", "civic");
                 });
@@ -373,9 +353,8 @@ namespace FSH.Starter.Migrations.PostgreSQL.Civic
 
             modelBuilder.Entity("FSH.Modules.Civic.Domain.RepresentativeVote", b =>
                 {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
+                    b.Property<int>("UserIntId")
+                        .HasColumnType("integer");
 
                     b.Property<DateTime>("CreatedAtUtc")
                         .HasColumnType("timestamp with time zone");
@@ -386,15 +365,9 @@ namespace FSH.Starter.Migrations.PostgreSQL.Civic
                     b.Property<DateTime?>("UpdatedAtUtc")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<Guid>("UserId")
-                        .HasColumnType("uuid");
-
-                    b.HasKey("Id");
+                    b.HasKey("UserIntId");
 
                     b.HasIndex("RepresentativeId");
-
-                    b.HasIndex("UserId")
-                        .IsUnique();
 
                     b.ToTable("RepresentativeVotes", "civic");
                 });

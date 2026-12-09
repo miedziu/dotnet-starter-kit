@@ -12,14 +12,17 @@ namespace FSH.Modules.Civic.Contracts.v1.Registration;
 /// <param name="Password">Password.</param>
 /// <param name="ConfirmPassword">Must match <paramref name="Password"/>.</param>
 /// <param name="PhoneNumber">Optional phone number.</param>
-/// <param name="ReferralUserName">Referrer's display handle, when arriving via <c>/r/{username}</c>.</param>
+/// <param name="ReferralUserNames">
+/// Referrer users' display handles captured from <c>/r/{username}</c> visits, newest last.
+/// Up to ten are honoured; unknown or incomplete handles are silently ignored.
+/// </param>
 /// <param name="Origin">Request origin, used to build the email-confirmation link.</param>
 public sealed record StartRegistrationCommand(
     string Email,
     string Password,
     string ConfirmPassword,
     string? PhoneNumber,
-    string? ReferralUserName,
+    string[]? ReferralUserNames,
     string Origin) : ICommand<RegistrationStartedDto>;
 
 /// <summary>Step 2: stores the chosen TERC unit and resolves the electoral district.</summary>

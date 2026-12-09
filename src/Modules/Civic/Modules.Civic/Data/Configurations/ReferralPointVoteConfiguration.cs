@@ -11,10 +11,10 @@ public sealed class ReferralPointVoteConfiguration : IEntityTypeConfiguration<Re
         ArgumentNullException.ThrowIfNull(builder);
 
         builder.ToTable("ReferralPointVotes");
-        builder.HasKey(x => x.Id);
 
-        // One vote per user; changing it updates the same row.
-        builder.HasIndex(x => x.UserId).IsUnique();
-        builder.Ignore(x => x.DomainEvents);
+        // One vote per user; the voter's internal id is the key, changing the
+        // vote updates the same row. It is a foreign key, never generated here.
+        builder.HasKey(x => x.UserIntId);
+        builder.Property(x => x.UserIntId).ValueGeneratedNever();
     }
 }

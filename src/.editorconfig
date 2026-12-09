@@ -276,3 +276,32 @@ dotnet_diagnostic.CA1861.severity = none
 # the token would serve. Pass the token by hand where a test does long-running IO and should honour cancellation.
 [Tests/**/*.cs]
 dotnet_diagnostic.xUnit1051.severity = none
+
+
+
+
+# AM: Added manually
+
+[*.cs]
+# Core Ordering rules
+dotnet_diagnostic.SA1201.severity = warning # Elements must appear in correct order
+dotnet_diagnostic.SA1202.severity = warning # Elements must be ordered by access
+dotnet_diagnostic.SA1203.severity = warning # Constants must appear before fields
+dotnet_diagnostic.SA1204.severity = warning # Static elements must appear before instance elements
+
+# Using directives organization
+dotnet_diagnostic.SA1208.severity = warning # System namespaces must be placed first
+dotnet_diagnostic.SA1210.severity = warning # Using directives must be sorted alphabetically
+
+
+# Default severity for all analyzer diagnostics
+#dotnet_analyzer_diagnostic.severity = suggestion
+
+# S125: Sections of code should not be commented out
+dotnet_diagnostic.S125.severity = silent
+
+
+dotnet_diagnostic.S1135.severity = suggestion
+
+# S4663: Comments should not be empty
+dotnet_diagnostic.S4663.severity = suggestion

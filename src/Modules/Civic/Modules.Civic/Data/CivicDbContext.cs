@@ -11,7 +11,7 @@ namespace FSH.Modules.Civic.Data;
 
 /// <summary>
 /// Civic module persistence. Every entity here is platform-wide (territories,
-/// candidates, demands, profiles, points) and opts out of tenant isolation with
+/// candidates, proposals, profiles, points) and opts out of tenant isolation with
 /// <c>IGlobalEntity</c>, so the context carries no TenantId column and no tenant
 /// query filter.
 /// </summary>
@@ -35,9 +35,9 @@ public sealed class CivicDbContext : BaseDbContext
 
     public DbSet<Representative> Representatives => Set<Representative>();
 
-    public DbSet<Demand> Demands => Set<Demand>();
+    public DbSet<Proposal> Proposals => Set<Proposal>();
 
-    public DbSet<DemandVote> DemandVotes => Set<DemandVote>();
+    public DbSet<ProposalVote> ProposalVotes => Set<ProposalVote>();
 
     public DbSet<CivicUserProfile> UserProfiles => Set<CivicUserProfile>();
 

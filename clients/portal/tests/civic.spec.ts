@@ -1,8 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
 
 // Public browsing must work without a backend: the visitor is anonymous and the
-// API responses are mocked. Voting and settings are out of scope here - they sit
-// behind the sign-in boundary and are covered by the auth suite upstream.
+// API responses are mocked. Voting is out of scope here; the settings referral
+// tests below seed a fake session and mock the profile/points endpoints.
 
 const DISTRICTS = [
   {
@@ -45,7 +45,7 @@ const REPRESENTATIVES = {
   totalPages: 1,
 };
 
-const DEMAND = {
+const PROPOSAL = {
   id: "44444444-4444-4444-4444-444444444444",
   title: "Publish council voting records",
   description:
@@ -65,17 +65,17 @@ async function mockCivicApi(page: Page) {
   await page.route("**/api/v1/civic/representatives**", (route) =>
     route.fulfill({ json: REPRESENTATIVES }),
   );
-  await page.route("**/api/v1/civic/demands**", (route) => {
+  await page.route("**/api/v1/civic/proposals**", (route) => {
     const path = new URL(route.request().url()).pathname;
     if (path.endsWith("/vote")) {
       return route.fulfill({ json: { voteCount: 13, hasVoted: true } });
     }
-    if (path.endsWith(`/${DEMAND.id}`)) {
-      return route.fulfill({ json: DEMAND });
+    if (path.endsWith(`/${PROPOSAL.id}`)) {
+      return route.fulfill({ json: PROPOSAL });
     }
     return route.fulfill({
       json: {
-        items: [DEMAND],
+        items: [PROPOSAL],
         pageNumber: 1,
         pageSize: 12,
         totalCount: 1,
@@ -103,7 +103,7 @@ test("home page renders the public landing copy and district preview", async ({ 
 
   await expect(
     page.getByRole("heading", {
-      name: "Choose your representative. Shape the demands that matter.",
+      name: "Choose your representative. Shape the proposals that matter.",
     }),
   ).toBeVisible();
   await expect(page.getByText("PL-01")).toBeVisible();
@@ -132,18 +132,18 @@ test("candidate search shows profiles returned by the public API", async ({ page
   await expect(page.getByRole("link", { name: "View profile" })).toBeVisible();
 });
 
-test("demands page lists the public demands with their vote counts", async ({ page }) => {
+test("proposals page lists the public proposals with their vote counts", async ({ page }) => {
   await mockCivicApi(page);
-  await page.goto("/demands");
+  await page.goto("/proposals");
 
-  await expect(page.getByRole("heading", { name: "Civic demands" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Civic proposals" })).toBeVisible();
   await expect(page.getByText("Publish council voting records")).toBeVisible();
   await expect(page.getByText("12 votes")).toBeVisible();
 });
 
-test("demand detail asks anonymous visitors to sign in before voting", async ({ page }) => {
+test("proposal detail asks anonymous visitors to sign in before voting", async ({ page }) => {
   await mockCivicApi(page);
-  await page.goto(`/demands/${DEMAND.id}`);
+  await page.goto(`/proposals/${PROPOSAL.id}`);
 
   await expect(
     page.getByRole("heading", { name: "Publish council voting records" }),
@@ -157,4 +157,147 @@ test("registration wizard starts on the account step", async ({ page }) => {
 
   await expect(page.getByRole("heading", { name: "Create your account" })).toBeVisible();
   await expect(page.getByLabel("Email")).toBeVisible();
+});
+
+function fakeJwt(): string {
+  const encode = (value: unknown) => Buffer.from(JSON.stringify(value)).toString("base64url");
+  return [
+    encode({ alg: "none", typ: "JWT" }),
+    encode({
+      sub: "55555555-5555-5555-5555-555555555555",
+      email: "carol@example.com",
+      name: "Carol",
+      tenant: "root",
+      exp: Math.floor(Date.now() / 1000) + 3600,
+    }),
+    "test",
+  ].join(".");
+}
+
+test("referral links accumulate in the browser, banner names the most recent referrer user, and step 1 submits the list", async ({
+  page,
+}) => {
+  await mockCivicApi(page);
+
+  let submittedBody: Record<string, unknown> | null = null;
+  await page.route("**/api/v1/civic/registration/step1", async (route) => {
+    submittedBody = route.request().postDataJSON() as Record<string, unknown>;
+    await route.fulfill({
+      json: {
+        userId: "55555555-5555-5555-5555-555555555555",
+        registrationToken: "registration-token",
+        accessToken: fakeJwt(),
+        refreshToken: "refresh-token",
+        accessTokenExpiresAt: new Date(Date.now() + 3600_000).toISOString(),
+        refreshTokenExpiresAt: new Date(Date.now() + 86400_000).toISOString(),
+      },
+    });
+  });
+
+  await page.goto("/r/alice");
+  await expect(page).toHaveURL(/\/register$/);
+  await expect(page.getByRole("heading", { name: "Create your account" })).toBeVisible();
+  await expect(page.getByText("You were invited by alice.")).toBeVisible();
+  expect(await page.evaluate(() => localStorage.getItem("fsh.portal.referralUsernames"))).toBe(
+    JSON.stringify(["alice"]),
+  );
+
+  await page.goto("/r/bob");
+  await expect(page).toHaveURL(/\/register$/);
+  await expect(page.getByText("You were invited by bob.")).toBeVisible();
+  expect(await page.evaluate(() => localStorage.getItem("fsh.portal.referralUsernames"))).toBe(
+    JSON.stringify(["alice", "bob"]),
+  );
+
+  await page.getByLabel("Email").fill("carol@example.com");
+  await page.getByLabel("Password", { exact: true }).fill("password-123");
+  await page.getByLabel("Confirm password").fill("password-123");
+  await page.getByRole("button", { name: "Continue" }).click();
+
+  // Step 1 submission advances the wizard to the territory step.
+  await expect(page.getByLabel("Voivodeship")).toBeVisible();
+  expect(submittedBody).toMatchObject({ referralUsernames: ["alice", "bob"] });
+
+  // The stored list is never cleared, so a later registration in this browser
+  // inherits the same referrer users.
+  expect(await page.evaluate(() => localStorage.getItem("fsh.portal.referralUsernames"))).toBe(
+    JSON.stringify(["alice", "bob"]),
+  );
+});
+
+test("profile highlights the last stored referrer user, decrements once, and offers share", async ({
+  page,
+}) => {
+  const token = fakeJwt();
+  await page.addInitScript(
+    (accessToken) => {
+      localStorage.setItem("fsh.portal.accessToken", accessToken);
+      localStorage.setItem("fsh.portal.refreshToken", "refresh-token");
+      localStorage.setItem("fsh.portal.tenant", "root");
+      localStorage.setItem("fsh.portal.permissions", "[]");
+      localStorage.setItem("fsh.portal.referralUsernames", JSON.stringify(["alice", "bob"]));
+      localStorage.setItem("fsh.portal.pendingReferralHighlight", "5");
+    },
+    token,
+  );
+
+  await page.route("**/api/v1/identity/permissions", (route) => route.fulfill({ json: [] }));
+  await page.route("**/api/v1/identity/profile", (route) =>
+    route.fulfill({
+      json: {
+        id: "55555555-5555-5555-5555-555555555555",
+        userName: "carol",
+        firstName: "Carol",
+        lastName: "Example",
+        email: "carol@example.com",
+        isActive: true,
+        emailConfirmed: true,
+      },
+    }),
+  );
+  await page.route("**/api/v1/civic/profile/me", (route) =>
+    route.fulfill({
+      json: {
+        userId: "55555555-5555-5555-5555-555555555555",
+        userName: "carol",
+        displayName: "Carol Example",
+        firstName: "Carol",
+        lastName: "Example",
+        isRegistrationComplete: true,
+        voivodeshipCode: 2,
+        districtCode: 201,
+        communeCode: 201011,
+        electoralDistrictId: "11111111-1111-1111-1111-111111111111",
+      },
+    }),
+  );
+  await page.route("**/api/v1/civic/points/me", (route) =>
+    route.fulfill({
+      json: {
+        balance: 20,
+        referralCount: 2,
+        referralPointValue: 10,
+        referralVoteCount: 0,
+        myReferralVote: null,
+        representativeId: null,
+        representativeName: null,
+      },
+    }),
+  );
+
+  await page.goto("/app/settings/profile");
+
+  await expect(page.getByText("You were referred by bob! Welcome!")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Share link" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Copy link" })).toBeVisible();
+
+  const section = page
+    .getByRole("heading", { name: "Points and votes" })
+    .locator("xpath=ancestor::section[1]");
+  await expect(section).toHaveClass(/ring-2/);
+
+  // One profile mount consumes exactly one highlight.
+  expect(
+    await page.evaluate(() => localStorage.getItem("fsh.portal.pendingReferralHighlight")),
+  ).toBe("4");
 });

@@ -12,7 +12,7 @@ public sealed record StartRegistrationRequest(
     string Password,
     string ConfirmPassword,
     string? PhoneNumber,
-    string? ReferralUserName);
+    string[]? ReferralUserNames);
 
 /// <summary>Anonymous registration step 1: creates the account and signs in.</summary>
 public static class StartRegistrationEndpoint
@@ -28,7 +28,7 @@ public static class StartRegistrationEndpoint
                         request.Password,
                         request.ConfirmPassword,
                         request.PhoneNumber,
-                        request.ReferralUserName,
+                        request.ReferralUserNames,
                         origin);
 
                     return Results.Ok(await mediator.Send(command, ct));

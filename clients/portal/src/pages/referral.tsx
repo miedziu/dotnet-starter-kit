@@ -1,10 +1,20 @@
-import { Navigate, useParams } from "react-router-dom";
+import { useEffect } from "react";
+import { useNavigate, useParams } from "react-router-dom";
+import { addReferralUsername } from "@/hooks/use-referral";
 
 /**
- * Referral entry point. `/r/{username}` is the stable link users share; it just
- * forwards into the registration wizard with the referrer pre-filled.
+ * Referral entry point. `/r/{username}` is the stable link users share; the
+ * username is accumulated in this browser's stored referrer user list (kept across
+ * visits and registrations) and the visitor is forwarded to registration.
  */
 export function ReferralPage() {
   const { username = "" } = useParams();
-  return <Navigate to={`/register?ref=${encodeURIComponent(username)}`} replace />;
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    addReferralUsername(username);
+    navigate("/register", { replace: true });
+  }, [username, navigate]);
+
+  return null;
 }

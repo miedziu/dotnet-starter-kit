@@ -64,18 +64,6 @@ public sealed class CompleteRegistrationCommandHandler(
                 cancellationToken)
             .ConfigureAwait(false);
 
-        if (profile.ReferredByUserId is { } referrerId && referrerId != profile.Id)
-        {
-            bool alreadyReferred = await dbContext.Referrals
-                .AnyAsync(r => r.ReferredUserId == profile.Id, cancellationToken)
-                .ConfigureAwait(false);
-
-            if (!alreadyReferred)
-            {
-                dbContext.Referrals.Add(CivicReferral.Create(referrerId, profile.Id));
-            }
-        }
-
         await dbContext.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
 
         return CivicProfileMapper.ToDto(profile);

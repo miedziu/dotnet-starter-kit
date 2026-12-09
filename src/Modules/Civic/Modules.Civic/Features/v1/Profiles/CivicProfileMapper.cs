@@ -19,7 +19,6 @@ internal static class CivicProfileMapper
             profile.VoivodeshipCode,
             profile.DistrictCode,
             profile.CommuneCode,
-            profile.ElectoralDistrictId,
-            profile.IsRegistrationComplete ? profile.UserName : null);
+            profile.ElectoralDistrictId);
     }
 }

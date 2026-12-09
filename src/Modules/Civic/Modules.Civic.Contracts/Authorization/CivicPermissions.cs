@@ -6,7 +6,7 @@ namespace FSH.Modules.Civic.Contracts.Authorization;
 /// Permissions owned by the Civic module.
 ///
 /// Only the write side is permission-gated. Territories, electoral districts,
-/// representative profiles and demand listings are public read endpoints - an
+/// representative profiles and proposal listings are public read endpoints - an
 /// anonymous visitor must be able to browse before signing in to vote or post.
 /// </summary>
 public static class CivicPermissions
@@ -34,9 +34,9 @@ public static class CivicPermissions
         public const string Vote = $"Permissions.{Resource}.{VoteAction}";
     }
 
-    public static class Demands
+    public static class Proposals
     {
-        public const string Resource = "Civic.Demands";
+        public const string Resource = "Civic.Proposals";
         public const string VoteAction = "Vote";
         public const string View = $"Permissions.{Resource}.View";
         public const string Create = $"Permissions.{Resource}.Create";
@@ -72,11 +72,11 @@ public static class CivicPermissions
         new("Update Representatives", ActionConstants.Update, Representatives.Resource),
         new("Vote For Representatives", Representatives.VoteAction, Representatives.Resource, IsBasic: true),
 
-        new("View Demands", ActionConstants.View, Demands.Resource, IsBasic: true),
-        new("Create Demands", ActionConstants.Create, Demands.Resource),
+        new("View Proposals", ActionConstants.View, Proposals.Resource, IsBasic: true),
+        new("Create Proposals", ActionConstants.Create, Proposals.Resource),
         // Voting is the product's core citizen action: every signed-in account
         // gets it by default, so it is a basic permission.
-        new("Vote On Demands", Demands.VoteAction, Demands.Resource, IsBasic: true),
+        new("Vote On Proposals", Proposals.VoteAction, Proposals.Resource, IsBasic: true),
 
         new("View Unit Chats", ActionConstants.View, Chats.Resource, IsBasic: true),
         new("Post In Unit Chats", Chats.PostAction, Chats.Resource, IsBasic: true),

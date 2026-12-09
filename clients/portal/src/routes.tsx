@@ -10,8 +10,8 @@ import { cn } from "@/lib/cn";
 import { loadNamespaces, type LazyNamespace } from "@/i18n";
 import { HomePage } from "@/pages/home";
 import { ElectoralDistrictsPage } from "@/pages/electoral-districts";
-import { DemandsPage } from "@/pages/demands";
-import { DemandDetailPage } from "@/pages/demand-detail";
+import { ProposalsPage } from "@/pages/proposals";
+import { ProposalDetailPage } from "@/pages/proposal-detail";
 import { RepresentativesPage } from "@/pages/representatives";
 import { RepresentativeDetailPage } from "@/pages/representative-detail";
 
@@ -76,8 +76,8 @@ export const router = createBrowserRouter([
         path: "electoral-districts/:electoralDistrictId",
         element: withSuspense(<ElectoralDistrictDetailPage />),
       },
-      { path: "demands", element: <DemandsPage /> },
-      { path: "demands/:demandId", element: <DemandDetailPage /> },
+      { path: "proposals", element: <ProposalsPage /> },
+      { path: "proposals/:proposalId", element: <ProposalDetailPage /> },
       { path: "representatives", element: <RepresentativesPage /> },
       { path: "representatives/:representativeId", element: <RepresentativeDetailPage /> },
     ],

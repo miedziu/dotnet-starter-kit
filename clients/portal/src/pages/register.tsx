@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, ArrowRight, Check, Loader2 } from "lucide-react";
@@ -10,6 +10,7 @@ import {
   startRegistration,
 } from "@/api/civic";
 import { tokenStore } from "@/auth/token-store";
+import { getReferralUsernames, setPendingReferralHighlight } from "@/hooks/use-referral";
 import { ApiRequestError } from "@/lib/api-client";
 import {
   DISTRICTS,
@@ -41,7 +42,6 @@ export function RegisterPage() {
   const { t } = useTranslation("civic");
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const [params] = useSearchParams();
 
   const [step, setStep] = useState<(typeof STEPS)[number]>(1);
   const [registrationToken, setRegistrationToken] = useState("");
@@ -52,7 +52,12 @@ export function RegisterPage() {
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [phone, setPhone] = useState("");
-  const referralUserName = params.get("ref") ?? "";
+  // Referrer users accumulated from /r/{username} visits in this browser. Read once
+  // on mount and submitted at step 1; deliberately never cleared afterwards,
+  // so a later registration in this browser inherits the same list.
+  const [storedReferralUsernames] = useState<string[]>(getReferralUsernames);
+  // The most recent /r/{username} visit in this browser, shown as the inviter.
+  const referralUserName = storedReferralUsernames.at(-1) ?? "";
 
   // Step 2
   const [voivodeshipCode, setVoivodeshipCode] = useState(0);
@@ -81,7 +86,7 @@ export function RegisterPage() {
         password,
         confirmPassword,
         phoneNumber: phone.trim() || null,
-        referralUserName: referralUserName || null,
+        referralUsernames: storedReferralUsernames.length > 0 ? storedReferralUsernames : null,
       }),
     onSuccess: (result) => {
       tokenStore.setTokens(result.accessToken, result.refreshToken);
@@ -116,6 +121,7 @@ export function RegisterPage() {
       }),
     onSuccess: () => {
       setError(null);
+      setPendingReferralHighlight(getReferralUsernames().length > 0);
       void queryClient.invalidateQueries({ queryKey: ["civic"] });
       navigate("/app/settings/profile", { replace: true });
     },

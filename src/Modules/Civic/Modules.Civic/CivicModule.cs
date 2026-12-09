@@ -7,10 +7,10 @@ using FSH.Modules.Civic.Data;
 using FSH.Modules.Civic.Features.v1.Chats;
 using FSH.Modules.Civic.Features.v1.Chats.GetChatMessages;
 using FSH.Modules.Civic.Features.v1.Chats.PostChatMessage;
-using FSH.Modules.Civic.Features.v1.Demands.CreateDemand;
-using FSH.Modules.Civic.Features.v1.Demands.GetDemandById;
-using FSH.Modules.Civic.Features.v1.Demands.SearchDemands;
-using FSH.Modules.Civic.Features.v1.Demands.SetDemandVote;
+using FSH.Modules.Civic.Features.v1.Proposals.CreateProposal;
+using FSH.Modules.Civic.Features.v1.Proposals.GetProposalById;
+using FSH.Modules.Civic.Features.v1.Proposals.SearchProposals;
+using FSH.Modules.Civic.Features.v1.Proposals.SetProposalVote;
 using FSH.Modules.Civic.Features.v1.ElectoralDistricts.GetElectoralDistrictById;
 using FSH.Modules.Civic.Features.v1.ElectoralDistricts.GetElectoralDistricts;
 using FSH.Modules.Civic.Features.v1.Points.CastReferralValueVote;
@@ -40,7 +40,7 @@ namespace FSH.Modules.Civic;
 
 /// <summary>
 /// Civic module - TERC territories, electoral districts, candidate profiles,
-/// demands, unit chats, registration and points. All of its data is
+/// proposals, unit chats, registration and points. All of its data is
 /// platform-wide, so the module registers no tenant-scoped entities.
 /// </summary>
 public sealed class CivicModule : IModule
@@ -96,12 +96,12 @@ public sealed class CivicModule : IModule
         group.MapGetElectoralDistrictsEndpoint();
         group.MapSearchRepresentativesEndpoint();
         group.MapCreateRepresentativeEndpoint();
-        group.MapSearchDemandsEndpoint();
-        group.MapCreateDemandEndpoint();
-        group.MapSetDemandVoteEndpoint();
+        group.MapSearchProposalsEndpoint();
+        group.MapCreateProposalEndpoint();
+        group.MapSetProposalVoteEndpoint();
         group.MapGetElectoralDistrictByIdEndpoint();
         group.MapGetRepresentativeByIdEndpoint();
-        group.MapGetDemandByIdEndpoint();
+        group.MapGetProposalByIdEndpoint();
 
         group.MapGetCommunesByDistrictEndpoint();
         group.MapGetCommuneByCodeEndpoint();

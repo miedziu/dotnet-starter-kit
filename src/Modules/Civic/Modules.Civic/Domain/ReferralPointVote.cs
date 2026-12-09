@@ -6,15 +6,16 @@ namespace FSH.Modules.Civic.Domain;
 /// One signed-in user's vote on how many points a referral is worth. The
 /// platform value starts at <see cref="MinimumValue"/>; once more than
 /// <see cref="VoteThreshold"/> votes exist the value becomes the rounded
-/// average, clamped to the 10-20 range.
+/// average, clamped to the 10-20 range. Keyed by the voter's internal
+/// <see cref="CivicUserProfile.IntId"/> — one row per user is the key itself.
 /// </summary>
-public sealed class ReferralPointVote : BaseEntity<Guid>, IGlobalEntity
+public sealed class ReferralPointVote : IGlobalEntity
 {
     public const int MinimumValue = 10;
     public const int MaximumValue = 20;
     public const int VoteThreshold = 10;
 
-    public Guid UserId { get; private set; }
+    public int UserIntId { get; private set; }
 
     public int Value { get; private set; }
 
@@ -24,16 +25,15 @@ public sealed class ReferralPointVote : BaseEntity<Guid>, IGlobalEntity
 
     private ReferralPointVote() { }
 
-    public static ReferralPointVote Cast(Guid userId, int value)
+    public static ReferralPointVote Cast(int userIntId, int value)
     {
-        ArgumentOutOfRangeException.ThrowIfEqual(userId, Guid.Empty);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(userIntId);
         ArgumentOutOfRangeException.ThrowIfLessThan(value, MinimumValue);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(value, MaximumValue);
 
         return new ReferralPointVote
         {
-            Id = Guid.CreateVersion7(),
-            UserId = userId,
+            UserIntId = userIntId,
             Value = value,
             CreatedAtUtc = DateTime.UtcNow,
         };

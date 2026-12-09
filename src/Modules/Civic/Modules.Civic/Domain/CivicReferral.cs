@@ -3,31 +3,35 @@ using FSH.Framework.Core.Domain;
 namespace FSH.Modules.Civic.Domain;
 
 /// <summary>
-/// A one-level referral: <see cref="ReferredUserId"/> was invited by
-/// <see cref="ReferrerUserId"/>. Only the referrer earns points, and referrals
-/// never recurse.
+/// A one-level referral: <see cref="NewReferredUserIntId"/> was invited by
+/// <see cref="ReferrerUserIntId"/>. Only the referrer user earns points, and referrals
+/// never recurse. The pair itself is the key — there is intentionally no
+/// surrogate id or timestamp, both int ids reference
+/// <see cref="CivicUserProfile.IntId"/> internally.
 /// </summary>
-public sealed class CivicReferral : BaseEntity<Guid>, IGlobalEntity
+public sealed class CivicReferral : IGlobalEntity
 {
-    public Guid ReferrerUserId { get; private set; }
+    public int ReferrerUserIntId { get; private set; }
 
-    public Guid ReferredUserId { get; private set; }
-
-    public DateTime CreatedAtUtc { get; private set; }
+    public int NewReferredUserIntId { get; private set; }
 
     private CivicReferral() { }
 
-    public static CivicReferral Create(Guid referrerUserId, Guid referredUserId)
+    public static CivicReferral Create(int referrerUserIntId, int newReferredUserIntId)
     {
-        ArgumentOutOfRangeException.ThrowIfEqual(referrerUserId, Guid.Empty);
-        ArgumentOutOfRangeException.ThrowIfEqual(referredUserId, Guid.Empty);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(referrerUserIntId);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(newReferredUserIntId);
+        if (referrerUserIntId == newReferredUserIntId)
+        {
+            throw new ArgumentException(
+                "A referral's referrer user and new referred user must differ.",
+                nameof(newReferredUserIntId));
+        }
 
         return new CivicReferral
         {
-            Id = Guid.CreateVersion7(),
-            ReferrerUserId = referrerUserId,
-            ReferredUserId = referredUserId,
-            CreatedAtUtc = DateTime.UtcNow,
+            ReferrerUserIntId = referrerUserIntId,
+            NewReferredUserIntId = newReferredUserIntId,
         };
     }
 }

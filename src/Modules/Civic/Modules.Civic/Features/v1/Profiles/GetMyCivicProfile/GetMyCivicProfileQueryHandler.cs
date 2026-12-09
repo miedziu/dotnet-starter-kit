@@ -33,8 +33,7 @@ public sealed class GetMyCivicProfileQueryHandler(CivicDbContext dbContext, ICur
                 VoivodeshipCode: null,
                 DistrictCode: null,
                 CommuneCode: null,
-                ElectoralDistrictId: null,
-                ReferralCode: null)
+                ElectoralDistrictId: null)
             : CivicProfileMapper.ToDto(profile);
     }
 }

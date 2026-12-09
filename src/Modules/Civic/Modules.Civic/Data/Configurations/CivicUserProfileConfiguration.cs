@@ -18,10 +18,11 @@ public sealed class CivicUserProfileConfiguration : IEntityTypeConfiguration<Civ
         builder.Property(x => x.FirstName).HasMaxLength(100);
         builder.Property(x => x.LastName).HasMaxLength(100);
         builder.Property(x => x.DisplayName).HasMaxLength(220);
+        builder.Property(x => x.IntId).ValueGeneratedOnAdd();
+        builder.HasIndex(x => x.IntId).IsUnique();
 
         builder.HasIndex(x => x.RegistrationToken).IsUnique();
         builder.HasIndex(x => x.UserName).IsUnique();
-        builder.HasIndex(x => x.ReferredByUserId);
         builder.Ignore(x => x.DomainEvents);
     }
 }

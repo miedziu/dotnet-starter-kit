@@ -3,6 +3,7 @@ using FSH.Modules.Civic.Contracts.Dtos;
 using FSH.Modules.Civic.Contracts.v1.Points;
 using FSH.Modules.Civic.Data;
 using FSH.Modules.Civic.Domain;
+using FSH.Modules.Civic.Features.v1.Profiles;
 using Mediator;
 using Microsoft.EntityFrameworkCore;
 
@@ -20,13 +21,16 @@ public sealed class CastReferralValueVoteCommandHandler(
         ArgumentNullException.ThrowIfNull(command);
 
         Guid userId = currentUser.GetUserId();
+        int userIntId = await CivicProfileIntIdResolver
+            .ResolveRequiredAsync(dbContext, userId, cancellationToken)
+            .ConfigureAwait(false);
         ReferralPointVote? existing = await dbContext.ReferralPointVotes
-            .FirstOrDefaultAsync(v => v.UserId == userId, cancellationToken)
+            .FirstOrDefaultAsync(v => v.UserIntId == userIntId, cancellationToken)
             .ConfigureAwait(false);
 
         if (existing is null)
         {
-            dbContext.ReferralPointVotes.Add(ReferralPointVote.Cast(userId, command.Value));
+            dbContext.ReferralPointVotes.Add(ReferralPointVote.Cast(userIntId, command.Value));
         }
         else
         {

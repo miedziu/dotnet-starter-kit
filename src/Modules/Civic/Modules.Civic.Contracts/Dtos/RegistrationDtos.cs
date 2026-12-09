@@ -23,5 +23,4 @@ public sealed record CivicProfileDto(
     int? VoivodeshipCode,
     int? DistrictCode,
     int? CommuneCode,
-    Guid? ElectoralDistrictId,
-    string? ReferralCode);
+    Guid? ElectoralDistrictId);

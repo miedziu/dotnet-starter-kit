@@ -7,12 +7,11 @@ public sealed class RepresentativeVoteTests
     [Fact]
     public void Cast_Stores_The_Chosen_Representative()
     {
-        Guid userId = Guid.NewGuid();
         Guid representativeId = Guid.NewGuid();
 
-        RepresentativeVote vote = RepresentativeVote.Cast(userId, representativeId);
+        RepresentativeVote vote = RepresentativeVote.Cast(42, representativeId);
 
-        vote.UserId.ShouldBe(userId);
+        vote.UserIntId.ShouldBe(42);
         vote.RepresentativeId.ShouldBe(representativeId);
         vote.UpdatedAtUtc.ShouldBeNull();
     }
@@ -20,7 +19,7 @@ public sealed class RepresentativeVoteTests
     [Fact]
     public void MoveTo_Replaces_The_Target()
     {
-        RepresentativeVote vote = RepresentativeVote.Cast(Guid.NewGuid(), Guid.NewGuid());
+        RepresentativeVote vote = RepresentativeVote.Cast(42, Guid.NewGuid());
         Guid next = Guid.NewGuid();
 
         vote.MoveTo(next);
@@ -32,7 +31,7 @@ public sealed class RepresentativeVoteTests
     [Fact]
     public void Cast_Rejects_Empty_Ids()
     {
-        Should.Throw<ArgumentOutOfRangeException>(() => RepresentativeVote.Cast(Guid.Empty, Guid.NewGuid()));
-        Should.Throw<ArgumentOutOfRangeException>(() => RepresentativeVote.Cast(Guid.NewGuid(), Guid.Empty));
+        Should.Throw<ArgumentOutOfRangeException>(() => RepresentativeVote.Cast(0, Guid.NewGuid()));
+        Should.Throw<ArgumentOutOfRangeException>(() => RepresentativeVote.Cast(42, Guid.Empty));
     }
 }

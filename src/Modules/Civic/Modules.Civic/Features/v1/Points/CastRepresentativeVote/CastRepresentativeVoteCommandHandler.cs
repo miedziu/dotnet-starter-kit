@@ -5,6 +5,7 @@ using FSH.Modules.Civic.Contracts.Dtos;
 using FSH.Modules.Civic.Contracts.v1.Points;
 using FSH.Modules.Civic.Data;
 using FSH.Modules.Civic.Domain;
+using FSH.Modules.Civic.Features.v1.Profiles;
 using Mediator;
 using Microsoft.EntityFrameworkCore;
 
@@ -42,14 +43,18 @@ public sealed class CastRepresentativeVoteCommandHandler(
                 HttpStatusCode.BadRequest);
         }
 
+        // Earned > 0 implies a civic profile exists, so resolution cannot fail here.
+        int userIntId = await CivicProfileIntIdResolver
+            .ResolveRequiredAsync(dbContext, userId, cancellationToken)
+            .ConfigureAwait(false);
         RepresentativeVote? existing = await dbContext.RepresentativeVotes
-            .FirstOrDefaultAsync(v => v.UserId == userId, cancellationToken)
+            .FirstOrDefaultAsync(v => v.UserIntId == userIntId, cancellationToken)
             .ConfigureAwait(false);
 
         if (existing is null)
         {
             dbContext.RepresentativeVotes.Add(
-                RepresentativeVote.Cast(userId, command.RepresentativeId));
+                RepresentativeVote.Cast(userIntId, command.RepresentativeId));
         }
         else
         {

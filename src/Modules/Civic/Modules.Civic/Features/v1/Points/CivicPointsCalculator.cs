@@ -1,6 +1,7 @@
 using FSH.Modules.Civic.Contracts.Dtos;
 using FSH.Modules.Civic.Data;
 using FSH.Modules.Civic.Domain;
+using FSH.Modules.Civic.Features.v1.Profiles;
 using Microsoft.EntityFrameworkCore;
 
 namespace FSH.Modules.Civic.Features.v1.Points;
@@ -45,11 +46,26 @@ internal static class CivicPointsCalculator
         return Math.Clamp(rounded, ReferralPointVote.MinimumValue, ReferralPointVote.MaximumValue);
     }
 
-    public static Task<int> GetReferralCountAsync(
+    public static async Task<int> GetReferralCountAsync(
         CivicDbContext dbContext,
         Guid userId,
+        CancellationToken cancellationToken)
+    {
+        int? userIntId = await CivicProfileIntIdResolver
+            .ResolveAsync(dbContext, userId, cancellationToken)
+            .ConfigureAwait(false);
+
+        return userIntId is null
+            ? 0
+            : await CountReferralsAsync(dbContext, userIntId.Value, cancellationToken)
+                .ConfigureAwait(false);
+    }
+
+    private static Task<int> CountReferralsAsync(
+        CivicDbContext dbContext,
+        int userIntId,
         CancellationToken cancellationToken) =>
-        dbContext.Referrals.CountAsync(r => r.ReferrerUserId == userId, cancellationToken);
+        dbContext.Referrals.CountAsync(r => r.ReferrerUserIntId == userIntId, cancellationToken);
 
     public static async Task<int> GetEarnedPointsAsync(
         CivicDbContext dbContext,
@@ -61,27 +77,39 @@ internal static class CivicPointsCalculator
         return referrals * value;
     }
 
+
     public static async Task<MyPointsDto> BuildMyPointsAsync(
         CivicDbContext dbContext,
         Guid userId,
         CancellationToken cancellationToken)
     {
+        int? userIntId = await CivicProfileIntIdResolver
+            .ResolveAsync(dbContext, userId, cancellationToken)
+            .ConfigureAwait(false);
+
         int value = await GetReferralPointValueAsync(dbContext, cancellationToken).ConfigureAwait(false);
-        int referralCount = await GetReferralCountAsync(dbContext, userId, cancellationToken).ConfigureAwait(false);
+        int referralCount = userIntId is null
+            ? 0
+            : await CountReferralsAsync(dbContext, userIntId.Value, cancellationToken)
+                .ConfigureAwait(false);
         int voteCount = await dbContext.ReferralPointVotes
             .CountAsync(cancellationToken)
             .ConfigureAwait(false);
-        int? myReferralVote = await dbContext.ReferralPointVotes
-            .Where(v => v.UserId == userId)
-            .Select(v => (int?)v.Value)
-            .FirstOrDefaultAsync(cancellationToken)
-            .ConfigureAwait(false);
+        int? myReferralVote = userIntId is null
+            ? null
+            : await dbContext.ReferralPointVotes
+                .Where(v => v.UserIntId == userIntId.Value)
+                .Select(v => (int?)v.Value)
+                .FirstOrDefaultAsync(cancellationToken)
+                .ConfigureAwait(false);
 
-        Guid? representativeId = await dbContext.RepresentativeVotes
-            .Where(v => v.UserId == userId)
-            .Select(v => (Guid?)v.RepresentativeId)
-            .FirstOrDefaultAsync(cancellationToken)
-            .ConfigureAwait(false);
+        Guid? representativeId = userIntId is null
+            ? null
+            : await dbContext.RepresentativeVotes
+                .Where(v => v.UserIntId == userIntId.Value)
+                .Select(v => (Guid?)v.RepresentativeId)
+                .FirstOrDefaultAsync(cancellationToken)
+                .ConfigureAwait(false);
 
         string? representativeName = null;
         if (representativeId is { } repId)

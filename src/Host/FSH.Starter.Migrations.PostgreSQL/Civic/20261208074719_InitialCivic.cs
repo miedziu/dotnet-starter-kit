@@ -1,5 +1,6 @@
 ﻿using System;
 using Microsoft.EntityFrameworkCore.Migrations;
+using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 
 #nullable disable
 
@@ -43,7 +44,7 @@ namespace FSH.Starter.Migrations.PostgreSQL.Civic
                 });
 
             migrationBuilder.CreateTable(
-                name: "Demands",
+                name: "Proposals",
                 schema: "civic",
                 columns: table => new
                 {
@@ -59,22 +60,21 @@ namespace FSH.Starter.Migrations.PostgreSQL.Civic
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_Demands", x => x.Id);
+                    table.PrimaryKey("PK_Proposals", x => x.Id);
                 });
 
             migrationBuilder.CreateTable(
-                name: "DemandVotes",
+                name: "ProposalVotes",
                 schema: "civic",
                 columns: table => new
                 {
-                    Id = table.Column<Guid>(type: "uuid", nullable: false),
-                    DemandId = table.Column<Guid>(type: "uuid", nullable: false),
-                    UserId = table.Column<Guid>(type: "uuid", nullable: false),
+                    ProposalId = table.Column<Guid>(type: "uuid", nullable: false),
+                    UserIntId = table.Column<int>(type: "integer", nullable: false),
                     CreatedAtUtc = table.Column<DateTime>(type: "timestamp with time zone", nullable: false)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_DemandVotes", x => x.Id);
+                    table.PrimaryKey("PK_ProposalVotes", x => new { x.ProposalId, x.UserIntId });
                 });
 
             migrationBuilder.CreateTable(
@@ -118,15 +118,14 @@ namespace FSH.Starter.Migrations.PostgreSQL.Civic
                 schema: "civic",
                 columns: table => new
                 {
-                    Id = table.Column<Guid>(type: "uuid", nullable: false),
-                    UserId = table.Column<Guid>(type: "uuid", nullable: false),
+                    UserIntId = table.Column<int>(type: "integer", nullable: false),
                     Value = table.Column<int>(type: "integer", nullable: false),
                     CreatedAtUtc = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
                     UpdatedAtUtc = table.Column<DateTime>(type: "timestamp with time zone", nullable: true)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_ReferralPointVotes", x => x.Id);
+                    table.PrimaryKey("PK_ReferralPointVotes", x => x.UserIntId);
                 });
 
             migrationBuilder.CreateTable(
@@ -134,14 +133,12 @@ namespace FSH.Starter.Migrations.PostgreSQL.Civic
                 schema: "civic",
                 columns: table => new
                 {
-                    Id = table.Column<Guid>(type: "uuid", nullable: false),
-                    ReferrerUserId = table.Column<Guid>(type: "uuid", nullable: false),
-                    ReferredUserId = table.Column<Guid>(type: "uuid", nullable: false),
-                    CreatedAtUtc = table.Column<DateTime>(type: "timestamp with time zone", nullable: false)
+                    ReferrerUserIntId = table.Column<int>(type: "integer", nullable: false),
+                    NewReferredUserIntId = table.Column<int>(type: "integer", nullable: false)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_Referrals", x => x.Id);
+                    table.PrimaryKey("PK_Referrals", x => new { x.ReferrerUserIntId, x.NewReferredUserIntId });
                 });
 
             migrationBuilder.CreateTable(
@@ -173,15 +170,14 @@ namespace FSH.Starter.Migrations.PostgreSQL.Civic
                 schema: "civic",
                 columns: table => new
                 {
-                    Id = table.Column<Guid>(type: "uuid", nullable: false),
-                    UserId = table.Column<Guid>(type: "uuid", nullable: false),
+                    UserIntId = table.Column<int>(type: "integer", nullable: false),
                     RepresentativeId = table.Column<Guid>(type: "uuid", nullable: false),
                     CreatedAtUtc = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
                     UpdatedAtUtc = table.Column<DateTime>(type: "timestamp with time zone", nullable: true)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_RepresentativeVotes", x => x.Id);
+                    table.PrimaryKey("PK_RepresentativeVotes", x => x.UserIntId);
                 });
 
             migrationBuilder.CreateTable(
@@ -201,7 +197,8 @@ namespace FSH.Starter.Migrations.PostgreSQL.Civic
                     DistrictCode = table.Column<int>(type: "integer", nullable: true),
                     CommuneCode = table.Column<int>(type: "integer", nullable: true),
                     ElectoralDistrictId = table.Column<Guid>(type: "uuid", nullable: true),
-                    ReferredByUserId = table.Column<Guid>(type: "uuid", nullable: true),
+                    IntId = table.Column<int>(type: "integer", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
                     CreatedAtUtc = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
                     UpdatedAtUtc = table.Column<DateTime>(type: "timestamp with time zone", nullable: true)
                 },
@@ -230,29 +227,22 @@ namespace FSH.Starter.Migrations.PostgreSQL.Civic
                 column: "DistrictCode");
 
             migrationBuilder.CreateIndex(
-                name: "IX_Demands_CreatedAtUtc",
+                name: "IX_Proposals_CreatedAtUtc",
                 schema: "civic",
-                table: "Demands",
+                table: "Proposals",
                 column: "CreatedAtUtc");
 
             migrationBuilder.CreateIndex(
-                name: "IX_Demands_IsOpen",
+                name: "IX_Proposals_IsOpen",
                 schema: "civic",
-                table: "Demands",
+                table: "Proposals",
                 column: "IsOpen");
 
             migrationBuilder.CreateIndex(
-                name: "IX_DemandVotes_DemandId_UserId",
+                name: "IX_ProposalVotes_UserIntId",
                 schema: "civic",
-                table: "DemandVotes",
-                columns: new[] { "DemandId", "UserId" },
-                unique: true);
-
-            migrationBuilder.CreateIndex(
-                name: "IX_DemandVotes_UserId",
-                schema: "civic",
-                table: "DemandVotes",
-                column: "UserId");
+                table: "ProposalVotes",
+                column: "UserIntId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_Districts_ElectoralDistrictId",
@@ -283,24 +273,10 @@ namespace FSH.Starter.Migrations.PostgreSQL.Civic
                 filter: "\"IsDeleted\" = FALSE");
 
             migrationBuilder.CreateIndex(
-                name: "IX_ReferralPointVotes_UserId",
-                schema: "civic",
-                table: "ReferralPointVotes",
-                column: "UserId",
-                unique: true);
-
-            migrationBuilder.CreateIndex(
-                name: "IX_Referrals_ReferredUserId",
+                name: "IX_Referrals_NewReferredUserIntId",
                 schema: "civic",
                 table: "Referrals",
-                column: "ReferredUserId",
-                unique: true);
-
-            migrationBuilder.CreateIndex(
-                name: "IX_Referrals_ReferrerUserId",
-                schema: "civic",
-                table: "Referrals",
-                column: "ReferrerUserId");
+                column: "NewReferredUserIntId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_Representatives_ElectoralDistrictId",
@@ -327,19 +303,6 @@ namespace FSH.Starter.Migrations.PostgreSQL.Civic
                 column: "RepresentativeId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_RepresentativeVotes_UserId",
-                schema: "civic",
-                table: "RepresentativeVotes",
-                column: "UserId",
-                unique: true);
-
-            migrationBuilder.CreateIndex(
-                name: "IX_UserProfiles_ReferredByUserId",
-                schema: "civic",
-                table: "UserProfiles",
-                column: "ReferredByUserId");
-
-            migrationBuilder.CreateIndex(
                 name: "IX_UserProfiles_RegistrationToken",
                 schema: "civic",
                 table: "UserProfiles",
@@ -351,6 +314,13 @@ namespace FSH.Starter.Migrations.PostgreSQL.Civic
                 schema: "civic",
                 table: "UserProfiles",
                 column: "UserName",
+                unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_UserProfiles_IntId",
+                schema: "civic",
+                table: "UserProfiles",
+                column: "IntId",
                 unique: true);
         }
 
@@ -364,11 +334,11 @@ namespace FSH.Starter.Migrations.PostgreSQL.Civic
                 schema: "civic");
 
             migrationBuilder.DropTable(
-                name: "Demands",
+                name: "Proposals",
                 schema: "civic");
 
             migrationBuilder.DropTable(
-                name: "DemandVotes",
+                name: "ProposalVotes",
                 schema: "civic");
 
             migrationBuilder.DropTable(

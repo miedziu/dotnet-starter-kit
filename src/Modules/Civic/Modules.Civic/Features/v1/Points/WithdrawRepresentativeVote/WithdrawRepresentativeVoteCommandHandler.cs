@@ -3,6 +3,7 @@ using FSH.Modules.Civic.Contracts.Dtos;
 using FSH.Modules.Civic.Contracts.v1.Points;
 using FSH.Modules.Civic.Data;
 using FSH.Modules.Civic.Domain;
+using FSH.Modules.Civic.Features.v1.Profiles;
 using Mediator;
 using Microsoft.EntityFrameworkCore;
 
@@ -20,14 +21,21 @@ public sealed class WithdrawRepresentativeVoteCommandHandler(
         ArgumentNullException.ThrowIfNull(command);
 
         Guid userId = currentUser.GetUserId();
-        RepresentativeVote? existing = await dbContext.RepresentativeVotes
-            .FirstOrDefaultAsync(v => v.UserId == userId, cancellationToken)
+        int? userIntId = await CivicProfileIntIdResolver
+            .ResolveAsync(dbContext, userId, cancellationToken)
             .ConfigureAwait(false);
 
-        if (existing is not null)
+        if (userIntId is not null)
         {
-            dbContext.RepresentativeVotes.Remove(existing);
-            await dbContext.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+            RepresentativeVote? existing = await dbContext.RepresentativeVotes
+                .FirstOrDefaultAsync(v => v.UserIntId == userIntId.Value, cancellationToken)
+                .ConfigureAwait(false);
+
+            if (existing is not null)
+            {
+                dbContext.RepresentativeVotes.Remove(existing);
+                await dbContext.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+            }
         }
 
         return await CivicPointsCalculator

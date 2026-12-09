@@ -3,6 +3,7 @@ using FSH.Framework.Core.Exceptions;
 using FSH.Modules.Civic.Contracts.Dtos;
 using FSH.Modules.Civic.Contracts.v1.Points;
 using FSH.Modules.Civic.Data;
+using FSH.Modules.Civic.Features.v1.Profiles;
 using Mediator;
 using Microsoft.EntityFrameworkCore;
 
@@ -27,10 +28,10 @@ public sealed class GetRepresentativeSupportQueryHandler(
             .ConfigureAwait(false)
             ?? throw new NotFoundException($"Representative {query.RepresentativeId} was not found.");
 
-        List<Guid> voterIds = await dbContext.RepresentativeVotes
+        List<int> voterIntIds = await dbContext.RepresentativeVotes
             .AsNoTracking()
             .Where(v => v.RepresentativeId == query.RepresentativeId)
-            .Select(v => v.UserId)
+            .Select(v => v.UserIntId)
             .ToListAsync(cancellationToken)
             .ConfigureAwait(false);
 
@@ -38,25 +39,35 @@ public sealed class GetRepresentativeSupportQueryHandler(
             .GetReferralPointValueAsync(dbContext, cancellationToken)
             .ConfigureAwait(false);
 
-        Dictionary<Guid, int> referralCounts = await dbContext.Referrals
+        Dictionary<int, int> referralCounts = await dbContext.Referrals
             .AsNoTracking()
-            .Where(r => voterIds.Contains(r.ReferrerUserId))
-            .GroupBy(r => r.ReferrerUserId)
-            .Select(g => new { UserId = g.Key, Count = g.Count() })
-            .ToDictionaryAsync(x => x.UserId, x => x.Count, cancellationToken)
+            .Where(r => voterIntIds.Contains(r.ReferrerUserIntId))
+            .GroupBy(r => r.ReferrerUserIntId)
+            .Select(g => new { UserIntId = g.Key, Count = g.Count() })
+            .ToDictionaryAsync(x => x.UserIntId, x => x.Count, cancellationToken)
             .ConfigureAwait(false);
 
         int totalPoints = referralCounts.Values.Sum(count => count * value);
 
-        Guid currentUserId = currentUser.IsAuthenticated() ? currentUser.GetUserId() : Guid.Empty;
-        int myContribution = voterIds.Contains(currentUserId) && referralCounts.TryGetValue(currentUserId, out int mine)
-            ? mine * value
-            : 0;
+        int myContribution = 0;
+        if (currentUser.IsAuthenticated())
+        {
+            int? currentIntId = await CivicProfileIntIdResolver
+                .ResolveAsync(dbContext, currentUser.GetUserId(), cancellationToken)
+                .ConfigureAwait(false);
+
+            if (currentIntId is not null
+                && voterIntIds.Contains(currentIntId.Value)
+                && referralCounts.TryGetValue(currentIntId.Value, out int mine))
+            {
+                myContribution = mine * value;
+            }
+        }
 
         return new RepresentativeSupportDto(
             query.RepresentativeId,
             fullName,
-            voterIds.Count,
+            voterIntIds.Count,
             totalPoints,
             myContribution);
     }

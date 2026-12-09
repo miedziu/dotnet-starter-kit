@@ -41,7 +41,7 @@ export const sections: NavSection[] = [
     items: [
       { to: "/units", labelKey: "nav.units", icon: MapPin },
       { to: "/electoral-districts", labelKey: "nav.districts", icon: MapPin },
-      { to: "/demands", labelKey: "nav.demands", icon: Megaphone },
+      { to: "/proposals", labelKey: "nav.proposals", icon: Megaphone },
       { to: "/representatives", labelKey: "nav.candidates", icon: UserRound },
     ],
   },
