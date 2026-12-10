@@ -12,7 +12,7 @@ relevant rule file before working in that area** (see the index below). Keep thi
 
 This repository is the **1Polska civic platform**, built on the FullStackHero starter kit. The product
 surface is `clients/portal` + `src/Modules/Civic`: TERC voivodeships/powiats/communes, the 41
-electoral districts, candidate/representative profiles, proposals and voting, per-unit chats, and three-step registration with referral points. Browsing and reading chats are public; voting, posting and registration require a signed-in account.
+electoral districts, candidate profiles, proposals and voting, per-unit chats, and three-step registration with referral points. Browsing and reading chats are public; voting, posting and registration require a signed-in account.
 
 - **Backend** — .NET 10, EF Core 10, PostgreSQL, Redis, JWT + ASP.NET Identity, Finbuckle multitenancy,
   Hangfire, OpenAPI/Scalar, Serilog + OpenTelemetry, .NET Aspire.
@@ -38,7 +38,7 @@ edits. The deployment uses one platform tenant (`root`); districts are a **domai
 |------|------|
 | `src/BuildingBlocks/` | Shared framework libraries (Core, Persistence, Web, Caching, Eventing, Storage, Quota…). **Protected — see below.** |
 | `src/Modules/{Name}/` | Bounded contexts. Each has a runtime project + a `.Contracts` project (its only public API). |
-| `src/Modules/Civic/` | **Own.** TERC territories, electoral districts, representatives, proposals/voting, unit chats, registration/points. `IGlobalEntity` throughout (no tenant columns). |
+| `src/Modules/Civic/` | **Own.** TERC territories, electoral districts, candidates, proposals/voting, unit chats, registration/points. `IGlobalEntity` throughout (no tenant columns). |
 | `src/Host/FSH.Starter.Api` | Composition-root Web API host. |
 | `src/Host/FSH.Starter.AppHost` | .NET Aspire orchestrator (Postgres, Redis, RustFS, migrator, API, portal, vendored dashboard). |
 | `src/Host/FSH.Starter.DbMigrator` | One-shot migrate/seed runner. DB is **not** migrated at API startup. |

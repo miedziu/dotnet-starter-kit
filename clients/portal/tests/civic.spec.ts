@@ -11,7 +11,7 @@ const DISTRICTS = [
     code: "PL-01",
     name: "Okręg wyborczy nr 1",
     seatCity: "Warszawa",
-    representativeCount: 2,
+    candidateCount: 2,
   },
   {
     id: "22222222-2222-2222-2222-222222222222",
@@ -19,7 +19,7 @@ const DISTRICTS = [
     code: "PL-02",
     name: "Okręg wyborczy nr 2",
     seatCity: "Wrocław",
-    representativeCount: 0,
+    candidateCount: 0,
   },
 ];
 
@@ -36,6 +36,9 @@ const REPRESENTATIVES = {
       photoUrl: null,
       email: "anna@example.com",
       isActive: true,
+      electionId: "2027-parliamentary",
+      isMine: false,
+      isElectionEnded: false,
       createdAtUtc: "2026-01-01T00:00:00Z",
     },
   ],
@@ -50,9 +53,25 @@ const PROPOSAL = {
   title: "Publish council voting records",
   description:
     "Require every district council to publish searchable, per-vote records within 30 days of each session.",
+  scopeLevel: "Country",
+  scopeId: 1,
+  scopeName: "Polska",
+  proposalType: "Perpetual",
+  endDateUtc: null,
+  isPublished: true,
   isOpen: true,
   voteCount: 12,
   hasVoted: false,
+  isAuthor: false,
+  canEdit: false,
+  canChangeEndDate: false,
+  canSoftDelete: false,
+  canHardDelete: false,
+  canCloseReopen: false,
+  approvalWeight: 0,
+  approvalThreshold: 2,
+  approveCount: 0,
+  disapproveCount: 0,
   createdAtUtc: "2026-01-01T00:00:00Z",
 };
 
@@ -62,7 +81,7 @@ async function mockCivicApi(page: Page) {
     const single = DISTRICTS.find((d) => path.endsWith(`/${d.id}`));
     return route.fulfill({ json: single ?? DISTRICTS });
   });
-  await page.route("**/api/v1/civic/representatives**", (route) =>
+  await page.route("**/api/v1/civic/candidates**", (route) =>
     route.fulfill({ json: REPRESENTATIVES }),
   );
   await page.route("**/api/v1/civic/proposals**", (route) => {
@@ -103,7 +122,7 @@ test("home page renders the public landing copy and district preview", async ({ 
 
   await expect(
     page.getByRole("heading", {
-      name: "Choose your representative. Shape the proposals that matter.",
+      name: "Choose your candidate. Shape the proposals that matter.",
     }),
   ).toBeVisible();
   await expect(page.getByText("PL-01")).toBeVisible();
@@ -125,7 +144,7 @@ test("district list links to a district detail page", async ({ page }) => {
 
 test("candidate search shows profiles returned by the public API", async ({ page }) => {
   await mockCivicApi(page);
-  await page.goto("/representatives");
+  await page.goto("/candidates");
 
   await expect(page.getByText("Anna Kowalska")).toBeVisible();
   await expect(page.getByText("Partia Przykładowa")).toBeVisible();
@@ -268,19 +287,32 @@ test("profile highlights the last stored referrer user, decrements once, and off
         districtCode: 201,
         communeCode: 201011,
         electoralDistrictId: "11111111-1111-1111-1111-111111111111",
+        reputation: 1,
+        addressChangeCount: 0,
+        lastAddressChangeDateUtc: null,
+        addressChangeBlockedUntilUtc: null,
+        nextProposalAllowedAtUtc: null,
       },
+    }),
+  );
+  await page.route("**/api/v1/civic/territories/communes/**", (route) =>
+    route.fulfill({
+      json: { code: 201011, districtCode: 201, name: "Bolesławiec", type: 1 },
     }),
   );
   await page.route("**/api/v1/civic/points/me", (route) =>
     route.fulfill({
       json: {
-        balance: 20,
+        balance: 25,
+        basePoints: 5,
+        earnedPoints: 20,
         referralCount: 2,
         referralPointValue: 10,
         referralVoteCount: 0,
         myReferralVote: null,
-        representativeId: null,
-        representativeName: null,
+        candidateId: null,
+        candidateName: null,
+        candidateVoteReleased: false,
       },
     }),
   );

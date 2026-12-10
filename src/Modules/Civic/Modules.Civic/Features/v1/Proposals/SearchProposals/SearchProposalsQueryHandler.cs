@@ -1,10 +1,12 @@
+using System.Net;
 using FSH.Framework.Core.Context;
+using FSH.Framework.Core.Exceptions;
 using FSH.Framework.Persistence;
 using FSH.Framework.Shared.Persistence;
 using FSH.Modules.Civic.Contracts.Dtos;
 using FSH.Modules.Civic.Contracts.v1.Proposals;
 using FSH.Modules.Civic.Data;
-using FSH.Modules.Civic.Features.v1.Profiles;
+using FSH.Modules.Civic.Domain;
 using Mediator;
 using Microsoft.EntityFrameworkCore;
 
@@ -21,14 +23,16 @@ public sealed class SearchProposalsQueryHandler(CivicDbContext dbContext, ICurre
 
         int page = query.PageNumber < 1 ? 1 : query.PageNumber;
         int size = query.PageSize is < 1 or > 100 ? 20 : query.PageSize;
-        Guid userId = currentUser.IsAuthenticated() ? currentUser.GetUserId() : Guid.Empty;
-        int? viewerIntId = userId == Guid.Empty
-            ? null
-            : await CivicProfileIntIdResolver.ResolveAsync(dbContext, userId, cancellationToken)
-                .ConfigureAwait(false);
-        int viewerUserIntIdForQuery = viewerIntId ?? 0;
 
-        var proposals = dbContext.Proposals.AsNoTracking();
+        CivicUserProfile? viewerProfile = await ProposalModeration
+            .LoadViewerAsync(dbContext, currentUser, tracked: false, cancellationToken)
+            .ConfigureAwait(false);
+
+        // Only Published proposals are listed publicly; Pending ones live in
+        // the approval queue endpoint.
+        var proposals = dbContext.Proposals
+            .AsNoTracking()
+            .Where(d => d.IsPublished);
 
         if (!string.IsNullOrWhiteSpace(query.Search))
         {
@@ -38,23 +42,39 @@ public sealed class SearchProposalsQueryHandler(CivicDbContext dbContext, ICurre
                 EF.Functions.ILike(d.Description, $"%{term}%"));
         }
 
+        if (!string.IsNullOrWhiteSpace(query.ScopeLevel))
+        {
+            ProposalScopeLevel level;
+            try
+            {
+                level = ProposalScope.ParseLevel(query.ScopeLevel);
+            }
+            catch (ArgumentException ex)
+            {
+                throw new CustomException(ex.Message, (IEnumerable<string>?)null, HttpStatusCode.BadRequest);
+            }
+
+            proposals = query.ScopeId is { } scopeId
+                ? proposals.Where(d => d.ScopeLevel == level && d.ScopeId == scopeId)
+                : proposals.Where(d => d.ScopeLevel == level);
+        }
+
         proposals = ApplySort(proposals, query.SortBy, query.SortDir);
 
         long total = await proposals.LongCountAsync(cancellationToken).ConfigureAwait(false);
-
-        var items = await proposals
+        List<Proposal> rows = await proposals
             .Skip(PaginationExtensions.GetOffset(page, size))
             .Take(size)
-            .Select(d => new ProposalDto(
-                d.Id,
-                d.Title,
-                d.Description,
-                d.IsOpen,
-                dbContext.ProposalVotes.Count(v => v.ProposalId == d.Id),
-                viewerUserIntIdForQuery != 0 &&
-                    dbContext.ProposalVotes.Any(v => v.ProposalId == d.Id && v.UserIntId == viewerUserIntIdForQuery),
-                d.CreatedAtUtc))
             .ToListAsync(cancellationToken)
+            .ConfigureAwait(false);
+
+        IReadOnlyList<ProposalDto> items = await ProposalDtoFactory
+            .ToDtoListAsync(
+                dbContext,
+                rows,
+                viewerProfile,
+                ProposalDtoFactory.IsAdmin(currentUser),
+                cancellationToken)
             .ConfigureAwait(false);
 
         return new PagedResponse<ProposalDto>
@@ -67,8 +87,8 @@ public sealed class SearchProposalsQueryHandler(CivicDbContext dbContext, ICurre
         };
     }
 
-    private IQueryable<Domain.Proposal> ApplySort(
-        IQueryable<Domain.Proposal> proposals,
+    private IQueryable<Proposal> ApplySort(
+        IQueryable<Proposal> proposals,
         string? sortBy,
         string? sortDir)
     {

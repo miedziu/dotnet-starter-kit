@@ -12,8 +12,8 @@ import { HomePage } from "@/pages/home";
 import { ElectoralDistrictsPage } from "@/pages/electoral-districts";
 import { ProposalsPage } from "@/pages/proposals";
 import { ProposalDetailPage } from "@/pages/proposal-detail";
-import { RepresentativesPage } from "@/pages/representatives";
-import { RepresentativeDetailPage } from "@/pages/representative-detail";
+import { CandidatesPage } from "@/pages/candidates";
+import { CandidateDetailPage } from "@/pages/candidate-detail";
 
 // Only the account area and the realtime-heavy unit pages are lazy: the public
 // browse pages are the first paint and must not wait on an extra chunk.
@@ -78,8 +78,8 @@ export const router = createBrowserRouter([
       },
       { path: "proposals", element: <ProposalsPage /> },
       { path: "proposals/:proposalId", element: <ProposalDetailPage /> },
-      { path: "representatives", element: <RepresentativesPage /> },
-      { path: "representatives/:representativeId", element: <RepresentativeDetailPage /> },
+      { path: "candidates", element: <CandidatesPage /> },
+      { path: "candidates/:candidateId", element: <CandidateDetailPage /> },
     ],
   },
   {

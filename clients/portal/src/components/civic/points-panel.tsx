@@ -7,7 +7,7 @@ import {
   castReferralValueVote,
   getMyCivicProfile,
   getMyPoints,
-  withdrawRepresentativeVote,
+  withdrawCandidateVote,
 } from "@/api/civic";
 import { ApiRequestError } from "@/lib/api-client";
 import { Button } from "@/components/ui/button";
@@ -74,7 +74,7 @@ export function PointsPanel() {
   });
 
   const withdraw = useMutation({
-    mutationFn: () => withdrawRepresentativeVote(),
+    mutationFn: () => withdrawCandidateVote(),
     onSuccess: () => {
       toast.success(t("points.withdrawn"));
       refresh();
@@ -130,10 +130,15 @@ export function PointsPanel() {
       >
         <div className="grid gap-3 sm:grid-cols-3">
           <Stat label={t("points.balance")} value={data ? String(data.balance) : "—"} />
+          <Stat label={t("points.basePoints")} value={data ? String(data.basePoints) : "—"} />
           <Stat label={t("points.referrals")} value={data ? String(data.referralCount) : "—"} />
           <Stat
             label={t("points.referralValue")}
             value={data ? String(data.referralPointValue) : "—"}
+          />
+          <Stat
+            label={t("points.reputation")}
+            value={profile.data ? String(profile.data.reputation) : "—"}
           />
         </div>
 
@@ -235,11 +240,13 @@ export function PointsPanel() {
         </div>
 
         <div className="mt-4 rounded-lg border border-[var(--color-border)] p-4">
-          <p className="text-sm font-medium">{t("points.representativeTitle")}</p>
-          {data?.representativeId ? (
+          <p className="text-sm font-medium">{t("points.candidateTitle")}</p>
+          {data?.candidateId ? (
             <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
               <p className="text-sm">
-                {t("points.supporting", { name: data.representativeName ?? "" })}
+                {data.candidateVoteReleased
+                  ? t("points.candidateReleased", { name: data.candidateName ?? "" })
+                  : t("points.supporting", { name: data.candidateName ?? "" })}
               </p>
               <Button
                 type="button"
@@ -253,7 +260,7 @@ export function PointsPanel() {
             </div>
           ) : (
             <p className="mt-1 text-xs text-[var(--color-muted-foreground)]">
-              {t("points.noRepresentative")}
+              {t("points.noCandidate")}
             </p>
           )}
         </div>

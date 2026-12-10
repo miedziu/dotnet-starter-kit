@@ -3,7 +3,7 @@ using FSH.Framework.Core.Exceptions;
 using FSH.Modules.Civic.Contracts.Dtos;
 using FSH.Modules.Civic.Contracts.v1.Proposals;
 using FSH.Modules.Civic.Data;
-using FSH.Modules.Civic.Features.v1.Profiles;
+using FSH.Modules.Civic.Domain;
 using Mediator;
 using Microsoft.EntityFrameworkCore;
 
@@ -18,27 +18,41 @@ public sealed class GetProposalByIdQueryHandler(CivicDbContext dbContext, ICurre
     {
         ArgumentNullException.ThrowIfNull(query);
 
-        Guid userId = currentUser.IsAuthenticated() ? currentUser.GetUserId() : Guid.Empty;
-        int? viewerIntId = userId == Guid.Empty
-            ? null
-            : await CivicProfileIntIdResolver.ResolveAsync(dbContext, userId, cancellationToken)
-                .ConfigureAwait(false);
-        int viewerUserIntIdForQuery = viewerIntId ?? 0;
-
-        return await dbContext.Proposals
+        Proposal proposal = await dbContext.Proposals
             .AsNoTracking()
-            .Where(d => d.Id == query.ProposalId)
-            .Select(d => new ProposalDto(
-                d.Id,
-                d.Title,
-                d.Description,
-                d.IsOpen,
-                dbContext.ProposalVotes.Count(v => v.ProposalId == d.Id),
-                viewerUserIntIdForQuery != 0 &&
-                    dbContext.ProposalVotes.Any(v => v.ProposalId == d.Id && v.UserIntId == viewerUserIntIdForQuery),
-                d.CreatedAtUtc))
-            .FirstOrDefaultAsync(cancellationToken)
+            .FirstOrDefaultAsync(d => d.Id == query.ProposalId, cancellationToken)
             .ConfigureAwait(false)
             ?? throw new NotFoundException($"Proposal {query.ProposalId} not found.");
+
+        CivicUserProfile? viewerProfile = await ProposalModeration
+            .LoadViewerAsync(dbContext, currentUser, tracked: false, cancellationToken)
+            .ConfigureAwait(false);
+        bool isAdmin = ProposalDtoFactory.IsAdmin(currentUser);
+
+        if (!proposal.IsPublished && !CanViewPending(proposal, viewerProfile, isAdmin))
+        {
+            // Pending proposals are invisible outside creator/approvers.
+            throw new NotFoundException($"Proposal {query.ProposalId} not found.");
+        }
+
+        return await ProposalDtoFactory
+            .ToDtoAsync(dbContext, proposal, viewerProfile, isAdmin, cancellationToken)
+            .ConfigureAwait(false);
+    }
+
+    private static bool CanViewPending(Proposal proposal, CivicUserProfile? viewer, bool isAdmin)
+    {
+        if (isAdmin || ProposalModeration.IsModerator(viewer))
+        {
+            return true;
+        }
+
+        if (viewer is null)
+        {
+            return false;
+        }
+
+        return proposal.AuthorUserIntId == viewer.IntId
+            || (proposal.AuthorUserIntId != viewer.IntId && ProposalScope.Includes(proposal, viewer));
     }
 }

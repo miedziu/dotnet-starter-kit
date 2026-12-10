@@ -48,7 +48,7 @@ export function ElectoralDistrictsPage() {
                           {d.code}
                         </span>
                         <span className="text-xs text-[var(--color-muted-foreground)]">
-                          {t("districts.candidates", { count: d.representativeCount })}
+                          {t("districts.candidates", { count: d.candidateCount })}
                         </span>
                       </div>
                       <p className="mt-2 font-medium">{d.name}</p>

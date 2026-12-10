@@ -1,6 +1,7 @@
 using FSH.Modules.Civic.Contracts.Dtos;
 using FSH.Modules.Civic.Data;
 using FSH.Modules.Civic.Domain;
+using FSH.Modules.Civic.Features.v1.Candidates;
 using FSH.Modules.Civic.Features.v1.Profiles;
 using Microsoft.EntityFrameworkCore;
 
@@ -8,11 +9,14 @@ namespace FSH.Modules.Civic.Features.v1.Points;
 
 /// <summary>
 /// Derives the referral point value and every user's balance. Nothing is
-/// snapshotted: changing the referral value immediately rescales earned points
-/// and therefore representative vote weights.
+/// snapshotted: changing the referral value immediately rescales earned
+/// points and therefore CandidateVote weights. A Registered user also holds
+/// <see cref="BasePoints"/> granted on completing registration.
 /// </summary>
 internal static class CivicPointsCalculator
 {
+    public const int BasePoints = 5;
+
     public static async Task<int> GetReferralPointValueAsync(
         CivicDbContext dbContext,
         CancellationToken cancellationToken)
@@ -67,6 +71,7 @@ internal static class CivicPointsCalculator
         CancellationToken cancellationToken) =>
         dbContext.Referrals.CountAsync(r => r.ReferrerUserIntId == userIntId, cancellationToken);
 
+    /// <summary>Referral-derived points only (excludes Base points).</summary>
     public static async Task<int> GetEarnedPointsAsync(
         CivicDbContext dbContext,
         Guid userId,
@@ -77,15 +82,29 @@ internal static class CivicPointsCalculator
         return referrals * value;
     }
 
+    /// <summary>Total points a voter brings to a candidate: Base points plus earned referral points.</summary>
+    public static async Task<int> GetTotalPointsForVoterAsync(
+        CivicDbContext dbContext,
+        int voterUserIntId,
+        int referralPointValue,
+        CancellationToken cancellationToken)
+    {
+        int referrals = await CountReferralsAsync(dbContext, voterUserIntId, cancellationToken)
+            .ConfigureAwait(false);
+        return BasePoints + (referrals * referralPointValue);
+    }
 
     public static async Task<MyPointsDto> BuildMyPointsAsync(
         CivicDbContext dbContext,
         Guid userId,
         CancellationToken cancellationToken)
     {
-        int? userIntId = await CivicProfileIntIdResolver
-            .ResolveAsync(dbContext, userId, cancellationToken)
+        CivicUserProfile? profile = await CivicProfileIntIdResolver
+            .LoadProfileAsync(dbContext, userId, cancellationToken)
             .ConfigureAwait(false);
+
+        int? userIntId = profile?.IntId;
+        int basePoints = profile is { IsRegistrationComplete: true } ? BasePoints : 0;
 
         int value = await GetReferralPointValueAsync(dbContext, cancellationToken).ConfigureAwait(false);
         int referralCount = userIntId is null
@@ -103,35 +122,55 @@ internal static class CivicPointsCalculator
                 .FirstOrDefaultAsync(cancellationToken)
                 .ConfigureAwait(false);
 
-        Guid? representativeId = userIntId is null
-            ? null
-            : await dbContext.RepresentativeVotes
-                .Where(v => v.UserIntId == userIntId.Value)
-                .Select(v => (Guid?)v.RepresentativeId)
+        // Only the current election's vote commits the balance. Retired
+        // election rows stay for retrospection and never lock points again;
+        // a withdrawn/deleted candidate's row is retained but released.
+        ElectionDefinition? currentElection = CivicElections.CurrentAt(DateTimeOffset.UtcNow);
+        Guid? candidateId = null;
+        string? candidateName = null;
+        bool candidateVoteReleased = false;
+
+        if (userIntId is not null && currentElection is not null)
+        {
+            candidateId = await dbContext.CandidateVotes
+                .AsNoTracking()
+                .Where(v => v.ElectionId == currentElection.Id && v.UserIntId == userIntId.Value)
+                .Select(v => (Guid?)v.CandidateId)
                 .FirstOrDefaultAsync(cancellationToken)
                 .ConfigureAwait(false);
 
-        string? representativeName = null;
-        if (representativeId is { } repId)
-        {
-            representativeName = await dbContext.Representatives
-                .AsNoTracking()
-                .Where(r => r.Id == repId)
-                .Select(r => r.FullName)
-                .FirstOrDefaultAsync(cancellationToken)
-                .ConfigureAwait(false);
+            if (candidateId is { } votedCandidateId)
+            {
+                var candidate = await dbContext.Candidates
+                    .AsNoTracking()
+                    .IgnoreQueryFilters()
+                    .Where(c => c.Id == votedCandidateId)
+                    .Select(c => new { c.FullName, c.IsActive, c.IsDeleted, c.ElectionId })
+                    .FirstOrDefaultAsync(cancellationToken)
+                    .ConfigureAwait(false);
+
+                candidateName = candidate?.FullName;
+                bool counted = candidate is not null
+                    && candidate.IsActive
+                    && !candidate.IsDeleted
+                    && string.Equals(candidate.ElectionId, currentElection.Id, StringComparison.Ordinal);
+                candidateVoteReleased = !counted;
+            }
         }
 
         int earned = referralCount * value;
-        int balance = representativeId is null ? earned : 0;
+        int balance = candidateId is not null && !candidateVoteReleased ? 0 : basePoints + earned;
 
         return new MyPointsDto(
             balance,
+            basePoints,
+            earned,
             referralCount,
             value,
             voteCount,
             myReferralVote,
-            representativeId,
-            representativeName);
+            candidateId,
+            candidateName,
+            candidateVoteReleased);
     }
 }

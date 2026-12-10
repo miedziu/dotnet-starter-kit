@@ -30,7 +30,7 @@ export function PublicShell() {
             <NavItem to="/units">{t("nav.units")}</NavItem>
             <NavItem to="/electoral-districts">{t("nav.districts")}</NavItem>
             <NavItem to="/proposals">{t("nav.proposals")}</NavItem>
-            <NavItem to="/representatives">{t("nav.candidates")}</NavItem>
+            <NavItem to="/candidates">{t("nav.candidates")}</NavItem>
           </nav>
 
           <div className="ml-auto flex items-center gap-2">
@@ -61,7 +61,7 @@ export function PublicShell() {
               className="md:hidden"
               aria-label={t("nav.primary")}
             >
-              <Link to="/representatives">
+              <Link to="/candidates">
                 <Menu className="size-5" aria-hidden />
               </Link>
             </Button>

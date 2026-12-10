@@ -29,16 +29,42 @@ public sealed class SetProposalVoteCommandHandler(CivicDbContext dbContext, ICur
                 HttpStatusCode.Unauthorized);
         }
 
-        var proposal = await dbContext.Proposals
+        Proposal proposal = await dbContext.Proposals
             .FirstOrDefaultAsync(d => d.Id == command.ProposalId, cancellationToken)
             .ConfigureAwait(false)
             ?? throw new NotFoundException($"Proposal {command.ProposalId} not found.");
 
-        int userIntId = await CivicProfileIntIdResolver
-            .ResolveRequiredAsync(dbContext, userId, cancellationToken)
-            .ConfigureAwait(false);
+        if (!proposal.IsPublished)
+        {
+            throw new CustomException(
+                "This proposal is not published yet.",
+                (IEnumerable<string>?)null,
+                HttpStatusCode.Conflict);
+        }
 
-        var existing = await dbContext.ProposalVotes
+        CivicUserProfile profile = await CivicProfileIntIdResolver
+            .LoadTrackedProfileAsync(dbContext, userId, cancellationToken)
+            .ConfigureAwait(false)
+            ?? throw new CustomException(
+                "Complete registration before continuing.",
+                (IEnumerable<string>?)null,
+                HttpStatusCode.BadRequest);
+
+        if (!profile.IsRegistrationComplete)
+        {
+            throw new CustomException(
+                "Complete registration before continuing.",
+                (IEnumerable<string>?)null,
+                HttpStatusCode.BadRequest);
+        }
+
+        if (!ProposalScope.Includes(proposal, profile))
+        {
+            throw new ForbiddenException("You can only vote on proposals in your own territory scope.");
+        }
+
+        int userIntId = profile.IntId;
+        ProposalVote? existing = await dbContext.ProposalVotes
             .FirstOrDefaultAsync(
                 v => v.ProposalId == command.ProposalId && v.UserIntId == userIntId,
                 cancellationToken)
@@ -46,7 +72,7 @@ public sealed class SetProposalVoteCommandHandler(CivicDbContext dbContext, ICur
 
         if (command.Voted)
         {
-            if (!proposal.IsOpen)
+            if (!proposal.IsOpenAt(DateTime.UtcNow))
             {
                 throw new CustomException(
                     "Voting on this proposal is closed.",

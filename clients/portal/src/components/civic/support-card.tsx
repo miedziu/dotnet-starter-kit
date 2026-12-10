@@ -3,10 +3,10 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Coins, Loader2, Users } from "lucide-react";
 import { toast } from "sonner";
 import {
-  castRepresentativeVote,
+  castCandidateVote,
   getMyPoints,
-  getRepresentativeSupport,
-  withdrawRepresentativeVote,
+  getCandidateSupport,
+  withdrawCandidateVote,
 } from "@/api/civic";
 import { useAuth } from "@/auth/use-auth";
 import { ApiRequestError } from "@/lib/api-client";
@@ -21,16 +21,16 @@ function message(error: unknown, fallback: string): string {
   return fallback;
 }
 
-export function RepresentativeSupportCard({ representativeId }: { representativeId: string }) {
+export function CandidateSupportCard({ candidateId }: { candidateId: string }) {
   const { t } = useTranslation("civic");
   const { isAuthenticated, user } = useAuth();
   const queryClient = useQueryClient();
 
   const support = useQuery({
     // `myContribution` depends on the viewer, so identity belongs in the key.
-    queryKey: ["civic", "support", representativeId, user?.id ?? "anonymous"],
-    queryFn: () => getRepresentativeSupport(representativeId),
-    enabled: Boolean(representativeId),
+    queryKey: ["civic", "support", candidateId, user?.id ?? "anonymous"],
+    queryFn: () => getCandidateSupport(candidateId),
+    enabled: Boolean(candidateId),
   });
 
   const points = useQuery({
@@ -45,7 +45,7 @@ export function RepresentativeSupportCard({ representativeId }: { representative
   };
 
   const cast = useMutation({
-    mutationFn: () => castRepresentativeVote(representativeId),
+    mutationFn: () => castCandidateVote(candidateId),
     onSuccess: () => {
       toast.success(t("points.supportSaved"));
       invalidate();
@@ -54,7 +54,7 @@ export function RepresentativeSupportCard({ representativeId }: { representative
   });
 
   const withdraw = useMutation({
-    mutationFn: () => withdrawRepresentativeVote(),
+    mutationFn: () => withdrawCandidateVote(),
     onSuccess: () => {
       toast.success(t("points.withdrawn"));
       invalidate();
@@ -62,7 +62,7 @@ export function RepresentativeSupportCard({ representativeId }: { representative
     onError: (e) => toast.error(message(e, t("points.withdrawError"))),
   });
 
-  const supporting = points.data?.representativeId === representativeId;
+  const supporting = points.data?.candidateId === candidateId;
   const balance = points.data?.balance ?? 0;
   const busy = cast.isPending || withdraw.isPending;
 

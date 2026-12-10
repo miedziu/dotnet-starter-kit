@@ -9,5 +9,15 @@ public sealed class CreateProposalCommandValidator : AbstractValidator<CreatePro
     {
         RuleFor(x => x.Title).NotEmpty().MaximumLength(200);
         RuleFor(x => x.Description).NotEmpty().MaximumLength(4000);
+        RuleFor(x => x.ScopeLevel).NotEmpty().MaximumLength(20);
+        RuleFor(x => x.ScopeId).GreaterThan(0);
+        RuleFor(x => x.ProposalType)
+            .Must(t => string.Equals(t, "Perpetual", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(t, "Dated", StringComparison.OrdinalIgnoreCase))
+            .WithMessage("Proposal type must be Perpetual or Dated.");
+        RuleFor(x => x.EndDateUtc)
+            .NotNull()
+            .GreaterThan(DateTime.UtcNow)
+            .When(x => string.Equals(x.ProposalType, "Dated", StringComparison.OrdinalIgnoreCase));
     }
 }

@@ -1,0 +1,181 @@
+using System.Net;
+using FSH.Framework.Core.Context;
+using FSH.Framework.Core.Exceptions;
+using FSH.Modules.Civic.Contracts.Dtos;
+using FSH.Modules.Civic.Contracts.v1.Profiles;
+using FSH.Modules.Civic.Data;
+using FSH.Modules.Civic.Domain;
+using FSH.Modules.Civic.Features.v1.Candidates;
+using FSH.Modules.Civic.Features.v1.Proposals;
+using FSH.Modules.Civic.Features.v1.Territories;
+using Mediator;
+using Microsoft.EntityFrameworkCore;
+
+namespace FSH.Modules.Civic.Features.v1.Profiles.ChangeTerritory;
+
+/// <summary>
+/// Self-service address change for Registered users. District-changing moves
+/// are counted forever and increasingly delayed (see AddressChangeEvaluator);
+/// while a wait is active every address change is blocked. On acceptance the
+/// derived electoral district, the current-election Candidate district and
+/// chat eligibility follow, and open ProposalVotes outside the new scope are
+/// deleted — all in the shared context's single save.
+/// </summary>
+public sealed class ChangeTerritoryCommandHandler(
+    CivicDbContext dbContext,
+    ICurrentUser currentUser)
+    : ICommandHandler<ChangeTerritoryCommand, CivicProfileDto>
+{
+    public async ValueTask<CivicProfileDto> Handle(
+        ChangeTerritoryCommand command,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(command);
+
+        Guid userId = currentUser.GetUserId();
+        if (userId == Guid.Empty)
+        {
+            throw new UnauthorizedException("Changing your territory requires a signed-in account.");
+        }
+
+        CivicUserProfile profile = await CivicProfileIntIdResolver
+            .LoadTrackedProfileAsync(dbContext, userId, cancellationToken)
+            .ConfigureAwait(false)
+            ?? throw new NotFoundException("Civic profile not found.");
+
+        if (!profile.IsRegistrationComplete)
+        {
+            throw new CustomException(
+                "Complete registration before continuing.",
+                (IEnumerable<string>?)null,
+                HttpStatusCode.BadRequest);
+        }
+
+        DateTime now = DateTime.UtcNow;
+
+        bool unchanged = profile.VoivodeshipCode == command.VoivodeshipCode
+            && profile.DistrictCode == command.DistrictCode
+            && profile.CommuneCode == command.CommuneCode;
+        if (unchanged)
+        {
+            return await ToDtoAsync(profile, cancellationToken).ConfigureAwait(false);
+        }
+
+        District district = await TerritoryValidator
+            .ValidateTripleAsync(
+                dbContext,
+                command.VoivodeshipCode,
+                command.DistrictCode,
+                command.CommuneCode,
+                cancellationToken)
+            .ConfigureAwait(false);
+
+        if (AddressChangeEvaluator.BlockedUntil(profile, now) is { } blockedUntil)
+        {
+            throw new CustomException(
+                $"Address changes are blocked until {blockedUntil:O}.",
+                (IEnumerable<string>?)null,
+                HttpStatusCode.TooManyRequests);
+        }
+
+        bool districtChanging = profile.ElectoralDistrictId != district.ElectoralDistrictId;
+
+        profile.SetTerritory(
+            command.VoivodeshipCode,
+            command.DistrictCode,
+            command.CommuneCode,
+            district.ElectoralDistrictId);
+
+        if (districtChanging)
+        {
+            profile.RegisterDistrictChange(now);
+        }
+
+        await DeleteOutOfScopeOpenVotesAsync(profile, now, cancellationToken).ConfigureAwait(false);
+        await MoveCurrentCandidateAsync(profile, cancellationToken).ConfigureAwait(false);
+
+        await dbContext.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+
+        return await ToDtoAsync(profile, cancellationToken).ConfigureAwait(false);
+    }
+
+    private async Task DeleteOutOfScopeOpenVotesAsync(
+        CivicUserProfile profile,
+        DateTime now,
+        CancellationToken cancellationToken)
+    {
+        List<ProposalVote> votes = await dbContext.ProposalVotes
+            .Where(v => v.UserIntId == profile.IntId)
+            .ToListAsync(cancellationToken)
+            .ConfigureAwait(false);
+        if (votes.Count == 0)
+        {
+            return;
+        }
+
+        List<Guid> proposalIds = [.. votes.Select(v => v.ProposalId).Distinct()];
+        Dictionary<Guid, Proposal> proposals = await dbContext.Proposals
+            .AsNoTracking()
+            .Where(p => proposalIds.Contains(p.Id))
+            .ToDictionaryAsync(p => p.Id, cancellationToken)
+            .ConfigureAwait(false);
+
+        foreach (ProposalVote vote in votes)
+        {
+            if (proposals.TryGetValue(vote.ProposalId, out Proposal? proposal)
+                && proposal.IsOpenAt(now)
+                && !ProposalScope.Includes(
+                    proposal.ScopeLevel,
+                    proposal.ScopeId,
+                    profile.VoivodeshipCode,
+                    profile.DistrictCode,
+                    profile.CommuneCode))
+            {
+                dbContext.ProposalVotes.Remove(vote);
+            }
+        }
+    }
+
+    private async Task MoveCurrentCandidateAsync(
+        CivicUserProfile profile,
+        CancellationToken cancellationToken)
+    {
+        if (profile.ElectoralDistrictId is null)
+        {
+            return;
+        }
+
+        ElectionDefinition? currentElection = CivicElections.CurrentAt(DateTimeOffset.UtcNow);
+        if (currentElection is null)
+        {
+            return;
+        }
+
+        Candidate? candidate = await dbContext.Candidates
+            .FirstOrDefaultAsync(
+                c => c.UserIntId == profile.IntId && c.ElectionId == currentElection.Id,
+                cancellationToken)
+            .ConfigureAwait(false);
+
+        if (candidate is not null && candidate.ElectoralDistrictId != profile.ElectoralDistrictId)
+        {
+            candidate.MoveElectoralDistrict(profile.ElectoralDistrictId.Value);
+        }
+    }
+
+    private async Task<CivicProfileDto> ToDtoAsync(
+        CivicUserProfile profile,
+        CancellationToken cancellationToken)
+    {
+        DateTime? lastProposalCreatedAtUtc = await dbContext.Proposals
+            .AsNoTracking()
+            .IgnoreQueryFilters()
+            .Where(p => p.AuthorUserIntId == profile.IntId)
+            .OrderByDescending(p => p.CreatedAtUtc)
+            .Select(p => (DateTime?)p.CreatedAtUtc)
+            .FirstOrDefaultAsync(cancellationToken)
+            .ConfigureAwait(false);
+
+        return CivicProfileMapper.ToDto(profile, lastProposalCreatedAtUtc);
+    }
+}

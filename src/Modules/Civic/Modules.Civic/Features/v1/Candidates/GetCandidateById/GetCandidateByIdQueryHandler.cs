@@ -1,0 +1,42 @@
+using FSH.Framework.Core.Context;
+using FSH.Framework.Core.Exceptions;
+using FSH.Modules.Civic.Contracts.Dtos;
+using FSH.Modules.Civic.Contracts.v1.Candidates;
+using FSH.Modules.Civic.Data;
+using FSH.Modules.Civic.Domain;
+using FSH.Modules.Civic.Features.v1.Profiles;
+using Mediator;
+using Microsoft.EntityFrameworkCore;
+
+namespace FSH.Modules.Civic.Features.v1.Candidates.GetCandidateById;
+
+public sealed class GetCandidateByIdQueryHandler(
+    CivicDbContext dbContext,
+    ICurrentUser currentUser)
+    : IQueryHandler<GetCandidateByIdQuery, CandidateDto>
+{
+    public async ValueTask<CandidateDto> Handle(
+        GetCandidateByIdQuery query,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(query);
+
+        Candidate candidate = await dbContext.Candidates
+            .AsNoTracking()
+            .FirstOrDefaultAsync(c => c.Id == query.CandidateId, cancellationToken)
+            .ConfigureAwait(false)
+            ?? throw new NotFoundException($"Candidate {query.CandidateId} not found.");
+
+        int? viewerUserIntId = currentUser.IsAuthenticated()
+            ? await CivicProfileIntIdResolver.ResolveAsync(
+                    dbContext,
+                    currentUser.GetUserId(),
+                    cancellationToken)
+                .ConfigureAwait(false)
+            : null;
+
+        return await CandidateDtoFactory
+            .ToDtoAsync(dbContext, candidate, viewerUserIntId, cancellationToken)
+            .ConfigureAwait(false);
+    }
+}

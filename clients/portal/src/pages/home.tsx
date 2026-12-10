@@ -27,7 +27,7 @@ export function HomePage() {
 
   const submit = (event: React.FormEvent) => {
     event.preventDefault();
-    navigate(term.trim() ? `/representatives?search=${encodeURIComponent(term.trim())}` : "/representatives");
+    navigate(term.trim() ? `/candidates?search=${encodeURIComponent(term.trim())}` : "/candidates");
   };
 
   return (

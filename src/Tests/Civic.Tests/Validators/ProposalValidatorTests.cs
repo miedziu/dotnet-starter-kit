@@ -12,7 +12,7 @@ public sealed class CreateProposalCommandValidatorTests
     [Fact]
     public void Should_Pass_When_Valid()
     {
-        _sut.Validate(new CreateProposalCommand("Title", "Text")).IsValid.ShouldBeTrue();
+        _sut.Validate(new CreateProposalCommand("Title", "Text", "Country", 1)).IsValid.ShouldBeTrue();
     }
 
     [Theory]
@@ -20,13 +20,13 @@ public sealed class CreateProposalCommandValidatorTests
     [InlineData("   ")]
     public void Should_Fail_When_Title_Blank(string title)
     {
-        _sut.Validate(new CreateProposalCommand(title, "Text")).IsValid.ShouldBeFalse();
+        _sut.Validate(new CreateProposalCommand(title, "Text", "Country", 1)).IsValid.ShouldBeFalse();
     }
 
     [Fact]
     public void Should_Fail_When_Title_TooLong()
     {
-        var command = new CreateProposalCommand(new string('x', 201), "Text");
+        var command = new CreateProposalCommand(new string('x', 201), "Text", "Country", 1);
 
         _sut.Validate(command).IsValid.ShouldBeFalse();
     }
@@ -34,7 +34,7 @@ public sealed class CreateProposalCommandValidatorTests
     [Fact]
     public void Should_Fail_When_Description_TooLong()
     {
-        var command = new CreateProposalCommand("Title", new string('x', 4001));
+        var command = new CreateProposalCommand("Title", new string('x', 4001), "Country", 1);
 
         _sut.Validate(command).IsValid.ShouldBeFalse();
     }

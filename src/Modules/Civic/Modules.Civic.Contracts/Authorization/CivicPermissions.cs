@@ -6,8 +6,10 @@ namespace FSH.Modules.Civic.Contracts.Authorization;
 /// Permissions owned by the Civic module.
 ///
 /// Only the write side is permission-gated. Territories, electoral districts,
-/// representative profiles and proposal listings are public read endpoints - an
-/// anonymous visitor must be able to browse before signing in to vote or post.
+/// candidate profiles and published proposal listings are public read
+/// endpoints - an anonymous visitor must be able to browse before signing in
+/// to vote or post. Handler-level checks (Registered user, territory scope,
+/// reputation) gate the finer rules inside individual writes.
 /// </summary>
 public static class CivicPermissions
 {
@@ -24,9 +26,9 @@ public static class CivicPermissions
         public const string View = $"Permissions.{Resource}.View";
     }
 
-    public static class Representatives
+    public static class Candidates
     {
-        public const string Resource = "Civic.Representatives";
+        public const string Resource = "Civic.Candidates";
         public const string View = $"Permissions.{Resource}.View";
         public const string Create = $"Permissions.{Resource}.Create";
         public const string Update = $"Permissions.{Resource}.Update";
@@ -40,7 +42,16 @@ public static class CivicPermissions
         public const string VoteAction = "Vote";
         public const string View = $"Permissions.{Resource}.View";
         public const string Create = $"Permissions.{Resource}.Create";
+        public const string Update = $"Permissions.{Resource}.Update";
+        public const string Manage = $"Permissions.{Resource}.Manage";
         public const string Vote = $"Permissions.{Resource}.{VoteAction}";
+    }
+
+    public static class Users
+    {
+        public const string Resource = "Civic.Users";
+        public const string View = $"Permissions.{Resource}.View";
+        public const string ManageReputation = $"Permissions.{Resource}.ManageReputation";
     }
 
     public static class Chats
@@ -67,16 +78,21 @@ public static class CivicPermissions
 
         new("View Territories", ActionConstants.View, Territories.Resource, IsBasic: true),
 
-        new("View Representatives", ActionConstants.View, Representatives.Resource, IsBasic: true),
-        new("Create Representatives", ActionConstants.Create, Representatives.Resource),
-        new("Update Representatives", ActionConstants.Update, Representatives.Resource),
-        new("Vote For Representatives", Representatives.VoteAction, Representatives.Resource, IsBasic: true),
+        new("View Candidates", ActionConstants.View, Candidates.Resource, IsBasic: true),
+        new("Create Candidate Profiles", ActionConstants.Create, Candidates.Resource, IsBasic: true),
+        new("Update Candidate Profiles", ActionConstants.Update, Candidates.Resource, IsBasic: true),
+        // Voting on proposals/candidates and posting is the product's core
+        // citizen action: every signed-in account gets it by default.
+        new("Vote For Candidates", Candidates.VoteAction, Candidates.Resource, IsBasic: true),
 
         new("View Proposals", ActionConstants.View, Proposals.Resource, IsBasic: true),
-        new("Create Proposals", ActionConstants.Create, Proposals.Resource),
-        // Voting is the product's core citizen action: every signed-in account
-        // gets it by default, so it is a basic permission.
+        new("Create Proposals", ActionConstants.Create, Proposals.Resource, IsBasic: true),
+        new("Update Proposals", ActionConstants.Update, Proposals.Resource, IsBasic: true),
+        new("Manage Proposals", "Manage", Proposals.Resource),
         new("Vote On Proposals", Proposals.VoteAction, Proposals.Resource, IsBasic: true),
+
+        new("View Users", ActionConstants.View, Users.Resource, IsBasic: true),
+        new("Manage Reputation", "ManageReputation", Users.Resource),
 
         new("View Unit Chats", ActionConstants.View, Chats.Resource, IsBasic: true),
         new("Post In Unit Chats", Chats.PostAction, Chats.Resource, IsBasic: true),

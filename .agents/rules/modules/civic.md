@@ -1,8 +1,11 @@
 # Civic module
 
 Owned module (`src/Modules/Civic/`). The product's domain: TERC territories, the 41 electoral
-districts, candidate/representative profiles, proposals and voting, unit chats, three-step
-registration, referral points and representative support.
+districts, candidate profiles, proposals and voting, unit chats, three-step
+registration, referral points and candidate support. One FSH module organised into six
+internal concerns — Location, User, Proposal, Candidate, Points, Chat (see
+`docs/adr/0002-civic-one-module-six-concerns.md`); folders are grouped by concern under
+`Domain/`, `Data/Configurations/`, `Features/v1/` and Contracts, over one DbContext/schema.
 
 ## Tenancy
 
@@ -23,10 +26,11 @@ isolation boundaries.
 | Voivodeship (TERC) | `Voivodeship` | `int` | 2-digit `woj`. |
 | Commune (gmina, TERC) | `Commune` | `int` | `woj*100000 + pow*1000 + gmi*10 + rodz` (7 digits). |
 
-`Representative.ElectoralDistrictId` points at the 41-row `ElectoralDistricts` table. A TERC
+`Candidate.ElectoralDistrictId` points at the 41-row `ElectoralDistricts` table. A TERC
 `District` optionally maps to one electoral district via `District.ElectoralDistrictId` (populated
 from `Data/Seed/powiaty_okregi.csv`), which is how a user's own electoral chat is derived at
-registration.
+registration. Electoral districts are for elections only — proposals are scoped to TERC
+territories (Country/Voivodeship/District/Commune, City later), never to an electoral district.
 
 ## Data
 
@@ -37,12 +41,15 @@ registration.
   - `Data/Seed/teryt_terc.csv` — UTF-8, semicolon, header
     `WOJ;POW;GMI;RODZ;NAZWA;NAZWA_DOD;STAN_NA`. Column 5 is the display name.
   - `Data/Seed/powiaty_okregi.csv` — `powiatCode;electoralDistrictNumber`.
-- `CivicSeedData` seeds the 41 electoral districts and starter proposals idempotently, then runs
-  `TercSeed.SeedAsync`. Missing CSVs log a warning and leave the tables empty instead of failing
-  startup.
+- `CivicSeedData` seeds the 41 electoral districts, the Country row (Polska) and starter proposals
+  (Country-scoped, Perpetual, Published, no author) idempotently, then runs `TercSeed.SeedAsync`.
+  Missing CSVs log a warning and leave the tables empty instead of failing startup.
 - Aggregates are `AggregateRoot<Guid>` / `BaseEntity<int>` + `ISoftDeletable` where applicable;
   indexes are filtered on `"IsDeleted" = FALSE`.
-- Migration folder: `src/Host/FSH.Starter.Migrations.PostgreSQL/Civic/`.
+- Migration folder: `src/Host/FSH.Starter.Migrations.PostgreSQL/Civic/`, with five sequential
+  concern initials — `InitialCivicLocation`, `InitialCivicUser`, `InitialCivicProposal`,
+  `InitialCivicCandidate`, `InitialCivicPoints` (Chat has no tables). Replacing the old single
+  `InitialCivic` was a fresh-baseline rewrite: recreated dev DBs apply all five.
 
 ## Registration, profile and points
 
@@ -64,12 +71,43 @@ browser inherits the same list; that identical referrer user set is the duplicat
 handle is resolved case-insensitively against **completed** profiles only; unknown or incomplete
 handles are silently dropped. `CivicReferral` rows for the resolved referrer users are created at step 1, in the same save as the profile — a registration abandoned after step 1 therefore still credits its referrer users.
 
+A "Registered user" is a profile with registration complete; voting on proposals/candidates,
+posting chat, creating proposals and standing as a candidate all require it (the resolver's
+required path checks `IsRegistrationComplete`). Step 1 also accepts a hidden `requiredName` field:
+if filled, the new profile's reputation starts at -128 instead of 1.
+
 Referral points: only **referrer users** earn, one level deep, **full current value per referral**. A
 new referred user may have up to ten referrer users (`Referrals` is keyed by `(ReferrerUserIntId,
 NewReferredUserIntId)`). Internal Civic references to users use the profile's `IntId` (int, database generated); the Guid profile id remains the external/public id (JWT subject, DTOs, routes), as do
-`RepresentativeId`/`ProposalId` on vote rows. The value starts at 10; users vote 10–20 (`ReferralPointVote`); after **more than 10** votes the value becomes the rounded average, clamped to 10–20. Points are  **not** stored: balances and representative vote weights are derived from `referrals × currentValue`
-(counted per referrer user). A user has at most one `RepresentativeVote`; casting moves it, withdrawing
-deletes it, and the whole balance is committed at once.
+`CandidateId`/`ProposalId` on vote rows. The value starts at 10; users vote 10–20 (`ReferralPointVote`); after **more than 10** votes the value becomes the rounded average, clamped to 10–20. Points are **not** stored: balances and CandidateVote weights are derived as **5 Base points (granted on completion) + `referrals × currentValue`**. A user has at most one `CandidateVote` **per election** (`(ElectionId, UserIntId)` key, owned by the Candidate concern); casting moves it, withdrawing deletes it, and the whole balance is committed at once while the target candidate is counted.
+
+Address changes (`PUT /profile/territory`, Registered users only): district-changing moves are counted forever in a byte on the profile (`AddressChangeCount` + `LastAddressChangeDateUtc`); moves 1–3 are immediate, the 4th waits 7 days from the last district change, then doubling. While a wait is active **every** address change is blocked (backend rejects, UI disables comboboxes with a countdown). On acceptance the derived electoral district, the current-election Candidate district and chat eligibility follow, and open ProposalVotes outside the new scope are deleted.
+
+Reputation (see `docs/adr/0003-reputation-gated-proposal-approval.md`): a stored sbyte on the
+profile starting at 1 (requiredName filled −128), clamped to [-128, 127], **referrals excluded**. +1 when the
+user's proposal is accepted/published; −1 when a Pending proposal's counted net Disapproves−Approvals
+reaches 3 (latch clears at net 2, repeatable, Pending only; ghost votes at reputation ≤ 0 count 0
+both ways and snapshot their weight at act time). Negative reputation delays proposal creation by
+|reputation| days from the latest of completion/last proposal/Admin change. Reputation ≥ 20 is a
+Moderator (solo-publish, edit Published anywhere, soft-delete proposals, change dated end dates).
+Admins can set any user's reputation absolutely (`PUT /users/{id}/reputation`, preset −127/1 or a
+textbox value; no notification). Seeded Admin profiles start at 127 — reputation logic never
+branches on isAdmin; Admin-created proposals store **no author**.
+
+## Proposals: scope, approval, editing
+
+- Every proposal is scoped to a **TERC territory node** (`ScopeLevel` Country/Voivodeship/District/Commune, `ScopeId` its code; City reserved, not yet offered) — never an electoral district. Reading is public; `ProposalVote` requires a Registered user whose current territory is the scope or inside it (ancestor-or-equal).
+- Types: **Perpetual** (open indefinitely) or **Dated** (`EndDateUtc`); the type is immutable. The recorded author (user-created only) or a Moderator may change a Dated end date in any state (future reopens, past ends); Admins override anything (close/reopen any proposal).
+- Visibility is separate from open/closed: user-created proposals start **Pending**, Admin/system ones **Published**. Pending publishes when creator snapshot weight + positive approver weights ≥ 2 with at least one positive other approver — or immediately when the creator is a Moderator (rep ≥ 20). Approvals are `ProposalApproval` records (one per user, switchable while Pending, snapshot weights, ghosts = 0); publication latches and grants the author +1 once.
+- Editing title/description: Pending — in-scope Registered users with reputation > 0 (creator included, no exception at rep ≤ 0; it is the territory's proposal); Published — Moderators and Admins only. Scope never edits. Edits apply immediately; no revision history in v1.
+- Deletion: ordinary users/creators cannot delete. Moderators (and Admins) soft-delete (hidden/uncounted, restorable, no penalty — fired queue penalties stay). Admins hard-delete via the system (purge + votes/approvals, human author −10; no-author proposals penalise nobody).
+
+## Candidates and elections
+
+- Elections are **code records** (`CivicElections`: 2027 parliamentary first; add a record to start 2028/2031), not a table. The current election is the earliest record whose end is still future; at its end everything for that election freezes with votes retained for retrospection. No scheduler is needed — ended state is derived from the clock.
+- A Candidate profile is **self-created by a Registered user for themselves** (admin on-behalf creation is gone), at most one per user per election, district auto-derived from their territory. Creation accepts `castVoteOnMe` (UI checkbox default on / API default true): the caller's CandidateVote create-or-moves to the new profile in the same save.
+- Lifecycle (owner, current election, before it ends): update fields, withdraw (`IsActive=false`), reactivate (also un-deletes), delete (soft). While withdrawn/deleted the profile is hidden from search and its votes are **retained but uncounted** (voter balances derived available again); reactivation before election end restores counting. Voters are **emailed** on withdraw/delete (best-effort via `IMailService`; push is deferred) and see a released-vote banner in the points panel.
+- `CandidateVote` (in the Candidate concern) is one per user **per election**; cast/move requires an active candidate of the current election. Support totals count only counted candidates (withdrawn ⇒ zeros) at `5 + referrals × value` per voter.
 
 ## Unit chats
 
@@ -78,8 +116,10 @@ per room. Nothing is persisted, so a restart (or another instance) loses the tra
 for MVP and called out here on purpose.
 
 - Rooms: `voivodeship`, `district`, `commune` (TERC codes) and `electoral` (electoral district Guid).
-- Reading is anonymous. Posting requires `Permissions.Civic.Chats.Post` and is limited to admins or
-  the caller's own voivodeship/powiat/commune/electoral district (resolved from the profile).
+- Reading is anonymous. Posting requires `Permissions.Civic.Chats.Post`, a completed registration,
+  and is limited to admins or the caller's own voivodeship/powiat/commune/electoral district
+  (resolved from the profile). Rooms are derived keys (`kind:id`) resolved against the Location
+  tables — there are no chat tables; the first message lazily creates the in-memory room.
 - Anti-spam: no two messages from the same author within 5 seconds unless another author posted in
   between (which resets the cooldown on both client and server).
 - Max message: 255 characters **and** 255 UTF-8 bytes.
@@ -96,42 +136,59 @@ public browse stays anonymous and write endpoints gate themselves.
 |--------|-------|------|
 | GET | `/electoral-districts?search=` | anonymous |
 | GET | `/electoral-districts/{id}` | anonymous |
-| GET | `/representatives?search=&electoralDistrictId=&pageNumber=&pageSize=&sortBy=&sortDir=` | anonymous |
-| GET | `/representatives/{id}` | anonymous |
-| POST | `/representatives` | `Permissions.Civic.Representatives.Create` |
-| GET | `/proposals?...` / `/proposals/{id}` | anonymous |
-| POST | `/proposals` | `Permissions.Civic.Proposals.Create` |
+| GET | `/territories/countries` | anonymous |
+| GET | `/candidates?search=&electoralDistrictId=&pageNumber=&pageSize=&sortBy=&sortDir=` | anonymous |
+| GET | `/candidates/{id}` | anonymous |
+| POST | `/candidates` | JWT (self-service; handler checks Registered) |
+| GET / PUT / DELETE | `/candidates/me` | JWT (own profile get/update/delete) |
+| POST | `/candidates/me/withdraw` / `reactivate` | JWT (own profile) |
+| PUT / DELETE | `/candidates/{id}/vote`, `/candidates/me/vote` | `Permissions.Civic.Candidates.Vote` |
+| GET | `/candidates/{id}/support` | anonymous |
+| GET | `/proposals?...` / `/proposals/{id}` | anonymous (Published; Pending creator/approvers only) |
+| GET | `/proposals/pending` | JWT (approval queue) |
+| POST | `/proposals` | JWT (handler checks Registered/scope/delay; Admin ⇒ no author) |
+| PUT | `/proposals/{id}` | JWT (handler checks edit rights) |
+| POST | `/proposals/{id}/approval` | JWT (Pending only) |
 | POST | `/proposals/{id}/vote` | `Permissions.Civic.Proposals.Vote` |
+| PUT | `/proposals/{id}/end-date` | JWT (author/Moderator/Admin) |
+| POST | `/proposals/{id}/close` / `reopen` | `Permissions.Civic.Proposals.Manage` |
+| DELETE / POST restore / DELETE hard | `/proposals/{id}`, `/{id}/restore`, `/{id}/hard` | JWT Moderator/Admin; hard = `…Proposals.Manage` |
 | GET | `/territories/districts/{districtCode}/communes` | anonymous |
 | GET | `/territories/communes/{code}` | anonymous |
 | POST | `/registration/step1` | anonymous |
 | PUT | `/registration/step2` / `step3` | JWT + `X-Registration-Token` |
 | GET | `/profile/me` | JWT |
+| PUT | `/profile/territory` | JWT (address change) |
+| PUT | `/users/{userId}/reputation` | `Permissions.Civic.Users.ManageReputation` |
 | GET | `/chat/{kind}/{id}/messages` | anonymous |
 | POST | `/chat/{kind}/{id}/messages` | `Permissions.Civic.Chats.Post` |
 | GET | `/points/me` | JWT |
 | PUT | `/points/referral-vote` | `Permissions.Civic.Points.VoteReferralValue` |
-| PUT / DELETE | `/points/representative-vote` | `Permissions.Civic.Representatives.Vote` |
-| GET | `/points/representatives/{id}` | anonymous |
 
 ## Portal wiring
 
 `clients/portal/src/api/civic.ts` mirrors the DTOs. Public GETs pass `{ skipAuth: true }`. The
 voivodeship and powiat reference lists are **hardcoded** in `clients/portal/src/data/terc.ts`
 (generated from the TERC CSV); only communes are fetched. Chat lives on the unit pages
-(`/units/:kind/:code` and `/electoral-districts/:id`), not on a separate screen. Every new endpoint
-needs a matching client function and, when user-facing, a page + Playwright test.
+(`/units/:kind/:code` and `/electoral-districts/:id`), not on a separate screen. Candidate routes
+are `/candidates…` (portal pages `candidates.tsx`/`candidate-detail.tsx`); self-service candidate
+creation lives on the candidates page, proposal creation + approval queue on the proposals page,
+and address change/reputation on the settings profile page (`address-change-panel.tsx`). Every new
+endpoint needs a matching client function and, when user-facing, a page + Playwright test.
 
 ## Permissions
 
 `CivicPermissions.All` is registered by `CivicModule.ConfigureServices` via `PermissionConstants.Register`.
-Voting (proposals, representatives), chat posting and the referral-value vote are **basic** permissions
-so every signed-in account gets them. Add new entries to both the constants class and the `All` list,
-then gate the endpoint.
+Voting (proposals, candidates), chat posting, the referral-value vote, proposal/candidate
+creation and profile updates are **basic** permissions so every signed-in account gets them;
+`Proposals.Manage` and `Users.ManageReputation` are Admin-only (non-basic). Add new entries to both
+the constants class and the `All` list, then gate the endpoint. "Moderator" is not a permission:
+it is reputation ≥ 20, checked in handlers from the stored value.
 
 ## Tests
 
 `src/Tests/Civic.Tests` covers domain invariants (`Proposal`, `CivicUserProfile`, `ReferralPointVote`,
-`RepresentativeVote`), the chat store/cooldown, the TERC CSV parser and every validator.
+`CandidateVote`, reputation/address-change evaluator rules), the chat store/cooldown, the TERC CSV
+parser and every validator.
 Handler/endpoint behaviour (one-person-one-vote, 401/403, paging, referral flow) belongs in
 `src/Tests/Integration.Tests` — see `integration-testing.md`.

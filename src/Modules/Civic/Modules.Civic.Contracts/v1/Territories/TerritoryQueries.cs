@@ -10,3 +10,6 @@ public sealed record GetCommunesByDistrictQuery(int DistrictCode) : IQuery<IRead
 /// <summary>Fetch one TERC commune. Public.</summary>
 /// <param name="Code">7-digit TERC commune code.</param>
 public sealed record GetCommuneByCodeQuery(int Code) : IQuery<CommuneDto>;
+
+/// <summary>List countries (the root territory level). Public.</summary>
+public sealed record GetCountriesQuery : IQuery<IReadOnlyList<CountryDto>>;

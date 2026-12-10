@@ -33,11 +33,15 @@ public sealed class CivicDbContext : BaseDbContext
 
     public DbSet<Commune> Communes => Set<Commune>();
 
-    public DbSet<Representative> Representatives => Set<Representative>();
+    public DbSet<Country> Countries => Set<Country>();
+
+    public DbSet<Candidate> Candidates => Set<Candidate>();
 
     public DbSet<Proposal> Proposals => Set<Proposal>();
 
     public DbSet<ProposalVote> ProposalVotes => Set<ProposalVote>();
+
+    public DbSet<ProposalApproval> ProposalApprovals => Set<ProposalApproval>();
 
     public DbSet<CivicUserProfile> UserProfiles => Set<CivicUserProfile>();
 
@@ -45,7 +49,7 @@ public sealed class CivicDbContext : BaseDbContext
 
     public DbSet<ReferralPointVote> ReferralPointVotes => Set<ReferralPointVote>();
 
-    public DbSet<RepresentativeVote> RepresentativeVotes => Set<RepresentativeVote>();
+    public DbSet<CandidateVote> CandidateVotes => Set<CandidateVote>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -53,6 +57,7 @@ public sealed class CivicDbContext : BaseDbContext
 
         modelBuilder.HasDefaultSchema(Schema);
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(CivicDbContext).Assembly);
+
         // base runs LAST so the auto-apply sees fully-configured entities.
         base.OnModelCreating(modelBuilder);
     }

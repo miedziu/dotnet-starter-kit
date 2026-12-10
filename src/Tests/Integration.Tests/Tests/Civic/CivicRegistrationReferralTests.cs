@@ -73,16 +73,17 @@ public sealed class CivicRegistrationReferralTests
         referrals.Select(r => r.ReferrerUserIntId).ShouldContain(profileIntIds[referrerUserAId]);
         referrals.Select(r => r.ReferrerUserIntId).ShouldContain(profileIntIds[referrerUserBId]);
 
-        // Each referrer user earns the full current value for this referral. The
-        // value itself is global (shared vote count), so compare against the
-        // reported point value rather than a fixed number.
+        // Each referrer user earns the full current value for this referral.
+        // The value itself is global (shared vote count), so compare against
+        // the reported point value rather than a fixed number; the balance
+        // additionally carries the 5 Base points granted on completion.
         MyPointsResponse pointsA = await GetMyPointsAsync(referrerUserAToken);
         pointsA.ReferralCount.ShouldBe(1);
-        pointsA.Balance.ShouldBe(pointsA.ReferralPointValue);
+        pointsA.Balance.ShouldBe(pointsA.ReferralPointValue + 5);
 
         MyPointsResponse pointsB = await GetMyPointsAsync(referrerUserBToken);
         pointsB.ReferralCount.ShouldBe(1);
-        pointsB.Balance.ShouldBe(pointsB.ReferralPointValue);
+        pointsB.Balance.ShouldBe(pointsB.ReferralPointValue + 5);
     }
 
     private async Task<(Guid UserId, string AccessToken)> CompleteRegistrationAsync(

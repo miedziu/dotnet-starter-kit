@@ -13,6 +13,7 @@ public static class SearchProposalsEndpoint
     {
         return endpoints.MapGet("/proposals",
                 (string? search, int pageNumber, int pageSize, string? sortBy, string? sortDir,
+                 string? scopeLevel, int? scopeId,
                  IMediator mediator, CancellationToken ct) =>
                     mediator.Send(
                         new SearchProposalsQuery(
@@ -20,7 +21,9 @@ public static class SearchProposalsEndpoint
                             pageNumber == 0 ? 1 : pageNumber,
                             pageSize == 0 ? 20 : pageSize,
                             sortBy,
-                            sortDir),
+                            sortDir,
+                            scopeLevel,
+                            scopeId),
                         ct))
             .WithName("SearchProposals")
             .WithSummary("Search civic proposals (public, paged)")

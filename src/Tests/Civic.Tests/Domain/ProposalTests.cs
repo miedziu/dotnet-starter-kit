@@ -13,7 +13,7 @@ public sealed class ProposalTests
         // Assert
         proposal.Title.ShouldBe("Publish records");
         proposal.Description.ShouldBe("Full text.");
-        proposal.IsOpen.ShouldBeTrue();
+        proposal.IsOpenAt(DateTime.UtcNow).ShouldBeTrue();
         proposal.IsDeleted.ShouldBeFalse();
         proposal.Id.ShouldNotBe(Guid.Empty);
         proposal.CreatedAtUtc.Kind.ShouldBe(DateTimeKind.Utc);
@@ -39,7 +39,7 @@ public sealed class ProposalTests
         proposal.Close();
         proposal.Close();
 
-        proposal.IsOpen.ShouldBeFalse();
+        proposal.IsOpenAt(DateTime.UtcNow).ShouldBeFalse();
         proposal.UpdatedAtUtc.ShouldNotBeNull();
     }
 
@@ -52,7 +52,7 @@ public sealed class ProposalTests
         proposal.Reopen();
         proposal.Reopen();
 
-        proposal.IsOpen.ShouldBeTrue();
+        proposal.IsOpenAt(DateTime.UtcNow).ShouldBeTrue();
     }
 
     [Fact]
@@ -65,7 +65,7 @@ public sealed class ProposalTests
 
         proposal.Title.ShouldBe("new title");
         proposal.Description.ShouldBe("new text");
-        proposal.IsOpen.ShouldBeFalse();
+        proposal.IsOpenAt(DateTime.UtcNow).ShouldBeFalse();
         proposal.UpdatedAtUtc.ShouldNotBeNull();
     }
 

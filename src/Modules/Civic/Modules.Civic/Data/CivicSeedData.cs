@@ -44,7 +44,7 @@ public static class CivicSeedData
             "Publish district budgets as machine-readable datasets, updated monthly and linked from the district page."),
         Proposal.Publish(
             "Monthly citizen Q&A",
-            "Hold a public question-and-answer session with the district representative every month, with questions collected online."),
+            "Hold a public question-and-answer session with the district candidate every month, with questions collected online."),
     ];
 
     /// <summary>Inserts reference data and runs the TERC import when the tables are empty.</summary>
@@ -62,6 +62,15 @@ public static class CivicSeedData
         if (!anyDistrict)
         {
             dbContext.ElectoralDistricts.AddRange(BuildElectoralDistricts());
+            await dbContext.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        }
+
+        bool anyCountry = await dbContext.Countries
+            .AnyAsync(cancellationToken)
+            .ConfigureAwait(false);
+        if (!anyCountry)
+        {
+            dbContext.Countries.Add(Country.Create(Country.PolandId, "Polska"));
             await dbContext.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         }
 

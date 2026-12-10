@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ImageInput } from "@/components/file/image-input";
+import { AddressChangePanel } from "@/components/civic/address-change-panel";
 import { PointsPanel } from "@/components/civic/points-panel";
 import { SettingsSection } from "@/pages/settings/settings-layout";
 
@@ -274,6 +275,8 @@ export function ProfileSettings() {
           </Field>
         </div>
       </SettingsSection>
+
+      <AddressChangePanel />
 
       <PointsPanel />
 

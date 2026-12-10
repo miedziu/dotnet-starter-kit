@@ -1,0 +1,15 @@
+# Reputation-gated proposal approval and meritocratic editing
+
+Proposals may be created by any Registered user in their Territory scope, but a user-created proposal starts Pending and only becomes visible when accumulated approver reputation crosses a threshold, because unmoderated publication by anyone would flood local proposal lists with spam and bot content. The gate is each user's stored Reputation score (signed byte, starting at 1, bot-like requiredName-filled registrations at -128, clamped to [-128, 127], referrals deliberately excluded because fake accounts can farm them), weighted by approver reputation with non-positive reputations counting as ghost votes of zero. Reputation at least 20 makes a Moderator who publishes their own proposals alone, edits Published proposals anywhere, and soft-deletes proposals, while Published proposals are editable only by Moderators and Admins — a deliberate meritocracy replacing Admin-only creation and moderation.
+
+## Considered Options
+
+- **Admin-only creation and approval** (the previous behaviour) — rejected: proposal creation is a core civic act for any Registered user in scope; Admins and system-seeded proposals bypass the queue and store no author, but ordinary creation is not an administrator job.
+- **Reputation from referrals or points balance** — rejected: referrals are farmable with fake accounts, and a spendable balance would make reputation vanish when its holder supports a Candidate; reputation is earned only by accepted proposals (+1) and lost by queued-proposal penalties, never by referrals.
+- **Admin approval of address changes and proposals** — rejected: self-service with algorithmic friction (increasing waits counted forever for district-changing address moves; creation delays proportional to negative reputation) replaces per-request administration.
+
+## Consequences
+
+- Approval is a distinct act from ProposalVote (which exists only on Published proposals): one switchable record per eligible non-creator, weights snapshotted at act time, publication latches once creator-plus-approver weight reaches the configurable threshold (initially 2), with a future adaptive threshold based on territory user count/activity deferred.
+- While Pending, a net Disapprove-minus-Approve count (ghost votes excluded) reaching 3 costs the author -1 reputation, latched until the net falls to 2, repeatable per excursion; Admin hard-deletion of a proposal costs a human author a further -10, moderator soft-deletion costs nothing, and fired penalties are never refunded. Admins may set any user's reputation directly (UI presets -127/1 plus free value); the seeded Admin account simply sits at 127 — reputation logic never branches on isAdmin.
+- Proposals are a Territory's, not their creator's: the creator gains no edit rights after Publication, loses them at reputation ≤ 0 even while Pending, and the proposal stays in its Territory when the creator moves. The one retained author privilege is changing a Dated proposal's end date, shared with Moderators in any state; Perpetual proposals stay open indefinitely. Scope is immutable after creation.

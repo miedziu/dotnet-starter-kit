@@ -17,13 +17,15 @@ namespace FSH.Modules.Civic.Contracts.v1.Registration;
 /// Up to ten are honoured; unknown or incomplete handles are silently ignored.
 /// </param>
 /// <param name="Origin">Request origin, used to build the email-confirmation link.</param>
+/// <param name="RequiredName">Hidden form field real users leave empty; filling it marks a bot-like registration (reputation -128).</param>
 public sealed record StartRegistrationCommand(
     string Email,
     string Password,
     string ConfirmPassword,
     string? PhoneNumber,
     string[]? ReferralUserNames,
-    string Origin) : ICommand<RegistrationStartedDto>;
+    string Origin,
+    string? RequiredName = null) : ICommand<RegistrationStartedDto>;
 
 /// <summary>Step 2: stores the chosen TERC unit and resolves the electoral district.</summary>
 public sealed record SetRegistrationTerritoryCommand(

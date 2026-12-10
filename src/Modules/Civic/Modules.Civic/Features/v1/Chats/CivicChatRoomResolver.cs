@@ -44,6 +44,7 @@ public sealed class CivicChatRoomResolver(CivicDbContext dbContext, ICurrentUser
         int? districtCode = null;
         int? communeCode = null;
         Guid? electoralDistrictId = null;
+        bool isRegistrationComplete = false;
 
         if (userId != Guid.Empty)
         {
@@ -54,6 +55,7 @@ public sealed class CivicChatRoomResolver(CivicDbContext dbContext, ICurrentUser
                 {
                     p.DisplayName,
                     p.UserName,
+                    p.IsRegistrationComplete,
                     p.VoivodeshipCode,
                     p.DistrictCode,
                     p.CommuneCode,
@@ -65,6 +67,7 @@ public sealed class CivicChatRoomResolver(CivicDbContext dbContext, ICurrentUser
             if (profile is not null)
             {
                 authorName = profile.DisplayName ?? profile.UserName;
+                isRegistrationComplete = profile.IsRegistrationComplete;
                 voivodeshipCode = profile.VoivodeshipCode;
                 districtCode = profile.DistrictCode;
                 communeCode = profile.CommuneCode;
@@ -138,7 +141,9 @@ public sealed class CivicChatRoomResolver(CivicDbContext dbContext, ICurrentUser
         }
 
         bool isAdmin = userId != Guid.Empty && currentUser.IsInRole(RoleConstants.Admin);
-        bool canPost = userId != Guid.Empty && (isAdmin || isOwnUnit);
+        // Posting is a Registered-user act: a completed registration in the
+        // room's own unit (admins bypass, as before).
+        bool canPost = userId != Guid.Empty && (isAdmin || (isRegistrationComplete && isOwnUnit));
 
         return new ChatRoomContext(key, normalizedKind, normalizedId, name, canPost, userId, authorName);
     }

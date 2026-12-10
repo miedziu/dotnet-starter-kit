@@ -4,29 +4,46 @@ using FSH.Framework.Shared.Constants;
 using FSH.Framework.Web.Modules;
 using FSH.Modules.Civic.Contracts.Authorization;
 using FSH.Modules.Civic.Data;
+using FSH.Modules.Civic.Features.v1.Candidates.CastCandidateVote;
+using FSH.Modules.Civic.Features.v1.Candidates.CreateCandidate;
+using FSH.Modules.Civic.Features.v1.Candidates.DeleteMyCandidate;
+using FSH.Modules.Civic.Features.v1.Candidates.GetCandidateById;
+using FSH.Modules.Civic.Features.v1.Candidates.GetCandidateSupport;
+using FSH.Modules.Civic.Features.v1.Candidates.GetMyCandidate;
+using FSH.Modules.Civic.Features.v1.Candidates.ReactivateMyCandidate;
+using FSH.Modules.Civic.Features.v1.Candidates.SearchCandidates;
+using FSH.Modules.Civic.Features.v1.Candidates.UpdateMyCandidate;
+using FSH.Modules.Civic.Features.v1.Candidates.WithdrawCandidateVote;
+using FSH.Modules.Civic.Features.v1.Candidates.WithdrawMyCandidate;
 using FSH.Modules.Civic.Features.v1.Chats;
 using FSH.Modules.Civic.Features.v1.Chats.GetChatMessages;
 using FSH.Modules.Civic.Features.v1.Chats.PostChatMessage;
-using FSH.Modules.Civic.Features.v1.Proposals.CreateProposal;
-using FSH.Modules.Civic.Features.v1.Proposals.GetProposalById;
-using FSH.Modules.Civic.Features.v1.Proposals.SearchProposals;
-using FSH.Modules.Civic.Features.v1.Proposals.SetProposalVote;
 using FSH.Modules.Civic.Features.v1.ElectoralDistricts.GetElectoralDistrictById;
 using FSH.Modules.Civic.Features.v1.ElectoralDistricts.GetElectoralDistricts;
 using FSH.Modules.Civic.Features.v1.Points.CastReferralValueVote;
-using FSH.Modules.Civic.Features.v1.Points.CastRepresentativeVote;
 using FSH.Modules.Civic.Features.v1.Points.GetMyPoints;
-using FSH.Modules.Civic.Features.v1.Points.GetRepresentativeSupport;
-using FSH.Modules.Civic.Features.v1.Points.WithdrawRepresentativeVote;
+using FSH.Modules.Civic.Features.v1.Profiles.ChangeTerritory;
 using FSH.Modules.Civic.Features.v1.Profiles.GetMyCivicProfile;
+using FSH.Modules.Civic.Features.v1.Profiles.SetReputation;
+using FSH.Modules.Civic.Features.v1.Proposals.ChangeProposalEndDate;
+using FSH.Modules.Civic.Features.v1.Proposals.CloseProposal;
+using FSH.Modules.Civic.Features.v1.Proposals.CreateProposal;
+using FSH.Modules.Civic.Features.v1.Proposals.GetProposalById;
+using FSH.Modules.Civic.Features.v1.Proposals.HardDeleteProposal;
+using FSH.Modules.Civic.Features.v1.Proposals.ListPendingProposals;
+using FSH.Modules.Civic.Features.v1.Proposals.ReopenProposal;
+using FSH.Modules.Civic.Features.v1.Proposals.RestoreProposal;
+using FSH.Modules.Civic.Features.v1.Proposals.SearchProposals;
+using FSH.Modules.Civic.Features.v1.Proposals.SetProposalApproval;
+using FSH.Modules.Civic.Features.v1.Proposals.SetProposalVote;
+using FSH.Modules.Civic.Features.v1.Proposals.SoftDeleteProposal;
+using FSH.Modules.Civic.Features.v1.Proposals.UpdateProposal;
 using FSH.Modules.Civic.Features.v1.Registration.CompleteRegistration;
 using FSH.Modules.Civic.Features.v1.Registration.SetRegistrationTerritory;
 using FSH.Modules.Civic.Features.v1.Registration.StartRegistration;
-using FSH.Modules.Civic.Features.v1.Representatives.CreateRepresentative;
-using FSH.Modules.Civic.Features.v1.Representatives.GetRepresentativeById;
-using FSH.Modules.Civic.Features.v1.Representatives.SearchRepresentatives;
 using FSH.Modules.Civic.Features.v1.Territories.GetCommuneByCode;
 using FSH.Modules.Civic.Features.v1.Territories.GetCommunesByDistrict;
+using FSH.Modules.Civic.Features.v1.Territories.GetCountries;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
@@ -39,9 +56,10 @@ using Microsoft.Extensions.Hosting;
 namespace FSH.Modules.Civic;
 
 /// <summary>
-/// Civic module - TERC territories, electoral districts, candidate profiles,
-/// proposals, unit chats, registration and points. All of its data is
-/// platform-wide, so the module registers no tenant-scoped entities.
+/// Civic module - one FSH module organised into Location, User, Proposal,
+/// Candidate, Points and Chat concerns over a single shared DbContext.
+/// All of its data is platform-wide, so the module registers no
+/// tenant-scoped entities.
 /// </summary>
 public sealed class CivicModule : IModule
 {
@@ -53,6 +71,7 @@ public sealed class CivicModule : IModule
 
         builder.Services.AddHeroDbContext<CivicDbContext>();
         builder.Services.AddScoped<IDbInitializer, CivicDbInitializer>();
+        builder.Services.AddScoped<Features.v1.Candidates.CandidateVoteNotifier>();
 
         // Chat is intentionally process-local: a singleton ring buffer per room.
         builder.Services.AddSingleton<ICivicChatStore, InMemoryCivicChatStore>();
@@ -84,40 +103,63 @@ public sealed class CivicModule : IModule
             .Build();
 
         // Deliberately NOT RequireAuthorization() at the group level: browsing
-        // territories, districts and candidate profiles is public. The write
-        // endpoints gate themselves with RequirePermission, which also implies
-        // authentication.
+        // territories, districts, candidates and published proposals is public.
+        // Write endpoints gate themselves (permission and/or authorisation plus
+        // handler-level Registered-user, scope and reputation checks).
         var group = endpoints
             .MapGroup("api/v{version:apiVersion}/civic")
             .WithTags("Civic")
             .WithApiVersionSet(versionSet);
 
-        // Literal routes before the {id:guid} catch-alls.
-        group.MapGetElectoralDistrictsEndpoint();
-        group.MapSearchRepresentativesEndpoint();
-        group.MapCreateRepresentativeEndpoint();
-        group.MapSearchProposalsEndpoint();
-        group.MapCreateProposalEndpoint();
-        group.MapSetProposalVoteEndpoint();
-        group.MapGetElectoralDistrictByIdEndpoint();
-        group.MapGetRepresentativeByIdEndpoint();
-        group.MapGetProposalByIdEndpoint();
-
+        // Location concern.
+        group.MapGetCountriesEndpoint();
         group.MapGetCommunesByDistrictEndpoint();
         group.MapGetCommuneByCodeEndpoint();
+        group.MapGetElectoralDistrictsEndpoint();
+        group.MapGetElectoralDistrictByIdEndpoint();
 
+        // User concern.
         group.MapStartRegistrationEndpoint();
         group.MapSetRegistrationTerritoryEndpoint();
         group.MapFinalizeRegistrationEndpoint();
         group.MapGetMyCivicProfileEndpoint();
+        group.MapChangeTerritoryEndpoint();
+        group.MapSetReputationEndpoint();
 
-        group.MapGetChatMessagesEndpoint();
-        group.MapSendChatMessageEndpoint();
+        // Proposal concern (literal /pending before {id} catch-alls).
+        group.MapSearchProposalsEndpoint();
+        group.MapListPendingProposalsEndpoint();
+        group.MapCreateProposalEndpoint();
+        group.MapGetProposalByIdEndpoint();
+        group.MapUpdateProposalEndpoint();
+        group.MapSetProposalApprovalEndpoint();
+        group.MapChangeProposalEndDateEndpoint();
+        group.MapCloseProposalEndpoint();
+        group.MapReopenProposalEndpoint();
+        group.MapDeleteProposalEndpoint();
+        group.MapRestoreProposalEndpoint();
+        group.MapDeleteProposalHardEndpoint();
+        group.MapSetProposalVoteEndpoint();
 
+        // Candidate concern.
+        group.MapSearchCandidatesEndpoint();
+        group.MapCreateCandidateEndpoint();
+        group.MapGetMyCandidateEndpoint();
+        group.MapUpdateMyCandidateEndpoint();
+        group.MapUpdateMyCandidateWithdrawEndpoint();
+        group.MapUpdateMyCandidateReactivateEndpoint();
+        group.MapDeleteMyCandidateEndpoint();
+        group.MapGetCandidateByIdEndpoint();
+        group.MapSetCandidateVoteEndpoint();
+        group.MapDeleteCandidateVoteEndpoint();
+        group.MapGetCandidateSupportEndpoint();
+
+        // Points concern.
         group.MapGetMyPointsEndpoint();
         group.MapSetReferralValueVoteEndpoint();
-        group.MapSetRepresentativeVoteEndpoint();
-        group.MapDeleteRepresentativeVoteEndpoint();
-        group.MapGetRepresentativeSupportEndpoint();
+
+        // Chat concern.
+        group.MapGetChatMessagesEndpoint();
+        group.MapSendChatMessageEndpoint();
     }
 }

@@ -2,7 +2,7 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, LayoutDashboard, MapPin, UserRound } from "lucide-react";
-import { listElectoralDistricts, searchRepresentatives } from "@/api/civic";
+import { listElectoralDistricts, searchCandidates } from "@/api/civic";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -24,8 +24,8 @@ export function AppHomePage() {
   });
 
   const candidates = useQuery({
-    queryKey: ["civic", "representatives", "latest"],
-    queryFn: () => searchRepresentatives({ pageSize: 5, sortBy: "created", sortDir: "desc" }),
+    queryKey: ["civic", "candidates", "latest"],
+    queryFn: () => searchCandidates({ pageSize: 5, sortBy: "created", sortDir: "desc" }),
     staleTime: 60_000,
   });
 
@@ -69,7 +69,7 @@ export function AppHomePage() {
               {candidates.isLoading ? "—" : candidates.data?.totalCount ?? 0}
             </p>
             <Button asChild variant="outline" size="sm" className="mt-4">
-              <Link to="/representatives">
+              <Link to="/candidates">
                 {t("account.browseCandidates")}
                 <ArrowRight className="size-4" aria-hidden />
               </Link>
@@ -87,7 +87,7 @@ export function AppHomePage() {
             candidates.data.items.map((r) => (
               <Link
                 key={r.id}
-                to={`/representatives/${r.id}`}
+                to={`/candidates/${r.id}`}
                 className="flex items-center justify-between rounded-lg border border-[var(--color-border)] bg-[var(--color-card)] px-4 py-3 transition-colors hover:border-[var(--color-primary)]"
               >
                 <span className="min-w-0">

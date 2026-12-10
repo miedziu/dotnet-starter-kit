@@ -65,11 +65,11 @@ export function ElectoralDistrictDetailPage() {
             </Badge>
             <Badge variant="outline">
               <Users className="mr-1 size-3" aria-hidden />
-              {t("districts.candidates", { count: d.representativeCount })}
+              {t("districts.candidates", { count: d.candidateCount })}
             </Badge>
           </div>
           <Button asChild size="sm" className="mt-5">
-            <Link to={`/representatives?electoralDistrictId=${d.id}`}>
+            <Link to={`/candidates?electoralDistrictId=${d.id}`}>
               {t("districts.view")}
               <ArrowRight className="size-4" aria-hidden />
             </Link>

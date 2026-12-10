@@ -52,6 +52,9 @@ export function RegisterPage() {
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [phone, setPhone] = useState("");
+  // RequiredName: a hidden field real users never see or fill. Bots that do fill
+  // it get reputation -128 on their new profile.
+  const [requiredName, setRequiredName] = useState("");
   // Referrer users accumulated from /r/{username} visits in this browser. Read once
   // on mount and submitted at step 1; deliberately never cleared afterwards,
   // so a later registration in this browser inherits the same list.
@@ -87,6 +90,7 @@ export function RegisterPage() {
         confirmPassword,
         phoneNumber: phone.trim() || null,
         referralUsernames: storedReferralUsernames.length > 0 ? storedReferralUsernames : null,
+        requiredName,
       }),
     onSuccess: (result) => {
       tokenStore.setTokens(result.accessToken, result.refreshToken);
@@ -226,6 +230,19 @@ export function RegisterPage() {
                   className="h-10"
                 />
               </Field>
+              {/* RequiredName trap field: visually hidden, never labelled for humans. */}
+              <div className="hidden" aria-hidden="true">
+                <label>
+                  <input
+                    aria-label="Required name"
+                    name="requiredName"
+                    tabIndex={-1}
+                    autoComplete="off"
+                    value={requiredName}
+                    onChange={(e) => setRequiredName(e.target.value)}
+                  />
+                </label>
+              </div>
               {referralUserName ? (
                 <p className="rounded-lg border border-[var(--color-border)] bg-[var(--color-muted)] px-3 py-2 text-xs">
                   {t("register.referredBy", { name: referralUserName })}

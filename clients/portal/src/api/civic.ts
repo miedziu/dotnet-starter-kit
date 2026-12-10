@@ -4,16 +4,17 @@ import type { PagedResponse } from "@/api/types";
 
 /**
  * Public reads that personalise their payload when the visitor is signed in
- * (`canPost`, `myContribution`). `apiFetch` without `skipAuth` throws a
- * client-side 401 when no token is stored, so anonymous visitors must opt out
- * explicitly; signed-in visitors keep the token (and the refresh-on-401 path).
+ * (`canPost`, `myContribution`, `hasVoted`). `apiFetch` without `skipAuth`
+ * throws a client-side 401 when no token is stored, so anonymous visitors
+ * must opt out explicitly; signed-in visitors keep the token (and the
+ * refresh-on-401 path).
  */
 function optionalAuth(): { skipAuth?: boolean } {
   return tokenStore.getAccessToken() ? {} : { skipAuth: true };
 }
 
 // ---------------------------------------------------------------------------
-// Electoral districts (the 41 okręgi wyborcze)
+// Electoral districts (the 41 okręgi wyborcze) and countries
 // ---------------------------------------------------------------------------
 
 export type ElectoralDistrictDto = {
@@ -22,7 +23,7 @@ export type ElectoralDistrictDto = {
   code: string;
   name: string;
   seatCity?: string | null;
-  representativeCount: number;
+  candidateCount: number;
 };
 
 /** The 41 electoral districts. Public - no auth token needed. */
@@ -39,11 +40,18 @@ export async function getElectoralDistrict(id: string): Promise<ElectoralDistric
   );
 }
 
+export type CountryDto = { id: number; name: string };
+
+/** Countries (root territory level). Public. */
+export async function listCountries(): Promise<CountryDto[]> {
+  return apiFetch<CountryDto[]>(`/api/v1/civic/territories/countries`, { skipAuth: true });
+}
+
 // ---------------------------------------------------------------------------
 // Candidate profiles
 // ---------------------------------------------------------------------------
 
-export type RepresentativeDto = {
+export type CandidateDto = {
   id: string;
   fullName: string;
   electoralDistrictId: string;
@@ -54,10 +62,13 @@ export type RepresentativeDto = {
   photoUrl?: string | null;
   email?: string | null;
   isActive: boolean;
+  electionId: string;
+  isMine: boolean;
+  isElectionEnded: boolean;
   createdAtUtc: string;
 };
 
-export type RepresentativeSearch = {
+export type CandidateSearch = {
   search?: string;
   electoralDistrictId?: string;
   pageNumber?: number;
@@ -66,10 +77,10 @@ export type RepresentativeSearch = {
   sortDir?: string;
 };
 
-/** Candidate search. Public. */
-export async function searchRepresentatives(
-  params: RepresentativeSearch = {},
-): Promise<PagedResponse<RepresentativeDto>> {
+/** Candidate search (current election). Public. */
+export async function searchCandidates(
+  params: CandidateSearch = {},
+): Promise<PagedResponse<CandidateDto>> {
   const qs = new URLSearchParams();
   if (params.search) qs.set("search", params.search);
   if (params.electoralDistrictId) qs.set("electoralDistrictId", params.electoralDistrictId);
@@ -77,16 +88,59 @@ export async function searchRepresentatives(
   qs.set("pageSize", String(params.pageSize ?? 20));
   if (params.sortBy) qs.set("sortBy", params.sortBy);
   if (params.sortDir) qs.set("sortDir", params.sortDir);
-  return apiFetch<PagedResponse<RepresentativeDto>>(`/api/v1/civic/representatives?${qs}`, {
+  return apiFetch<PagedResponse<CandidateDto>>(`/api/v1/civic/candidates?${qs}`, {
     skipAuth: true,
   });
 }
 
 /** One candidate profile. Public. */
-export async function getRepresentative(id: string): Promise<RepresentativeDto> {
-  return apiFetch<RepresentativeDto>(`/api/v1/civic/representatives/${encodeURIComponent(id)}`, {
-    skipAuth: true,
+export async function getCandidate(id: string): Promise<CandidateDto> {
+  return apiFetch<CandidateDto>(`/api/v1/civic/candidates/${encodeURIComponent(id)}`, optionalAuth());
+}
+
+export type CandidateInput = {
+  fullName: string;
+  party?: string | null;
+  bio?: string | null;
+  photoUrl?: string | null;
+  email?: string | null;
+  castVoteOnMe?: boolean;
+};
+
+/** Create the caller's own candidate profile for the current election. */
+export async function createCandidate(input: CandidateInput): Promise<string> {
+  return apiFetch<string>("/api/v1/civic/candidates", {
+    method: "POST",
+    body: JSON.stringify({ ...input, castVoteOnMe: input.castVoteOnMe ?? true }),
   });
+}
+
+/** The caller's own candidate profile for the current election, if any. */
+export async function getMyCandidate(): Promise<CandidateDto | null> {
+  return apiFetch<CandidateDto | null>("/api/v1/civic/candidates/me");
+}
+
+/** Update the caller's own candidate profile. */
+export async function updateMyCandidate(input: CandidateInput): Promise<CandidateDto> {
+  return apiFetch<CandidateDto>("/api/v1/civic/candidates/me", {
+    method: "PUT",
+    body: JSON.stringify(input),
+  });
+}
+
+/** Withdraw the caller's candidate profile (votes retained but uncounted). */
+export async function withdrawMyCandidate(): Promise<CandidateDto> {
+  return apiFetch<CandidateDto>("/api/v1/civic/candidates/me/withdraw", { method: "POST" });
+}
+
+/** Reactivate the caller's candidate profile while its election runs. */
+export async function reactivateMyCandidate(): Promise<CandidateDto> {
+  return apiFetch<CandidateDto>("/api/v1/civic/candidates/me/reactivate", { method: "POST" });
+}
+
+/** Delete the caller's candidate profile (hidden; votes retained but uncounted). */
+export async function deleteMyCandidate(): Promise<CandidateDto> {
+  return apiFetch<CandidateDto>("/api/v1/civic/candidates/me", { method: "DELETE" });
 }
 
 // ---------------------------------------------------------------------------
@@ -97,9 +151,25 @@ export type ProposalDto = {
   id: string;
   title: string;
   description: string;
+  scopeLevel: string;
+  scopeId: number;
+  scopeName: string;
+  proposalType: string;
+  endDateUtc?: string | null;
+  isPublished: boolean;
   isOpen: boolean;
   voteCount: number;
   hasVoted: boolean;
+  isAuthor: boolean;
+  canEdit: boolean;
+  canChangeEndDate: boolean;
+  canSoftDelete: boolean;
+  canHardDelete: boolean;
+  canCloseReopen: boolean;
+  approvalWeight: number;
+  approvalThreshold: number;
+  approveCount: number;
+  disapproveCount: number;
   createdAtUtc: string;
 };
 
@@ -114,9 +184,11 @@ export type ProposalSearch = {
   pageSize?: number;
   sortBy?: string;
   sortDir?: string;
+  scopeLevel?: string;
+  scopeId?: number;
 };
 
-/** Proposal listing. Public - voting still requires a session. */
+/** Published proposal listing. Public - voting still requires a session. */
 export async function searchProposals(
   params: ProposalSearch = {},
 ): Promise<PagedResponse<ProposalDto>> {
@@ -126,12 +198,95 @@ export async function searchProposals(
   qs.set("pageSize", String(params.pageSize ?? 20));
   if (params.sortBy) qs.set("sortBy", params.sortBy);
   if (params.sortDir) qs.set("sortDir", params.sortDir);
+  if (params.scopeLevel) qs.set("scopeLevel", params.scopeLevel);
+  if (params.scopeId) qs.set("scopeId", String(params.scopeId));
   return apiFetch<PagedResponse<ProposalDto>>(`/api/v1/civic/proposals?${qs}`, optionalAuth());
 }
 
-/** One proposal. Public. */
+/** Pending proposals visible to the caller for approval. */
+export async function listPendingProposals(
+  pageNumber = 1,
+  pageSize = 20,
+): Promise<PagedResponse<ProposalDto>> {
+  return apiFetch<PagedResponse<ProposalDto>>(
+    `/api/v1/civic/proposals/pending?pageNumber=${pageNumber}&pageSize=${pageSize}`,
+  );
+}
+
+/** One proposal. Public when Published; Pending only for creator/approvers. */
 export async function getProposal(id: string): Promise<ProposalDto> {
   return apiFetch<ProposalDto>(`/api/v1/civic/proposals/${encodeURIComponent(id)}`, optionalAuth());
+}
+
+export type CreateProposalInput = {
+  title: string;
+  description: string;
+  scopeLevel: string;
+  scopeId: number;
+  proposalType?: string;
+  endDateUtc?: string | null;
+};
+
+/** Create a proposal in a territory scope. */
+export async function createProposal(input: CreateProposalInput): Promise<string> {
+  return apiFetch<string>("/api/v1/civic/proposals", {
+    method: "POST",
+    body: JSON.stringify({
+      ...input,
+      proposalType: input.proposalType ?? "Perpetual",
+      endDateUtc: input.endDateUtc ?? null,
+    }),
+  });
+}
+
+/** Edit a proposal's title and description. */
+export async function updateProposal(
+  id: string,
+  input: { title: string; description: string },
+): Promise<ProposalDto> {
+  return apiFetch<ProposalDto>(`/api/v1/civic/proposals/${encodeURIComponent(id)}`, {
+    method: "PUT",
+    body: JSON.stringify(input),
+  });
+}
+
+/** Approve or Disapprove a Pending proposal with reputation weight. */
+export async function setProposalApproval(id: string, approve: boolean): Promise<ProposalDto> {
+  return apiFetch<ProposalDto>(`/api/v1/civic/proposals/${encodeURIComponent(id)}/approval`, {
+    method: "POST",
+    body: JSON.stringify({ approve }),
+  });
+}
+
+/** Change a Dated proposal's end date. */
+export async function changeProposalEndDate(id: string, endDateUtc: string): Promise<ProposalDto> {
+  return apiFetch<ProposalDto>(`/api/v1/civic/proposals/${encodeURIComponent(id)}/end-date`, {
+    method: "PUT",
+    body: JSON.stringify({ endDateUtc }),
+  });
+}
+
+/** Admin close/reopen overrides. */
+export async function closeProposal(id: string): Promise<ProposalDto> {
+  return apiFetch<ProposalDto>(`/api/v1/civic/proposals/${encodeURIComponent(id)}/close`, { method: "POST" });
+}
+export async function reopenProposal(id: string): Promise<ProposalDto> {
+  return apiFetch<ProposalDto>(`/api/v1/civic/proposals/${encodeURIComponent(id)}/reopen`, { method: "POST" });
+}
+
+/** Moderator-or-Admin soft-delete (hidden, uncounted, reversible). */
+export async function softDeleteProposal(id: string): Promise<ProposalDto> {
+  return apiFetch<ProposalDto>(`/api/v1/civic/proposals/${encodeURIComponent(id)}`, { method: "DELETE" });
+}
+
+/** Moderator-or-Admin restore of a soft-deleted proposal. */
+export async function restoreProposal(id: string): Promise<ProposalDto> {
+  return apiFetch<ProposalDto>(`/api/v1/civic/proposals/${encodeURIComponent(id)}/restore`, { method: "POST" });
+}
+
+/** Admin hard-delete (purges records, author -10 reputation). */
+export async function hardDeleteProposal(id: string): Promise<void> {
+  await apiFetch<void>(`/api/v1/civic/proposals/${encodeURIComponent(id)}/hard`, { method: "DELETE" });
 }
 
 /** Cast or withdraw the caller's vote. Requires a session. */
@@ -192,6 +347,11 @@ export type CivicProfileDto = {
   districtCode?: number | null;
   communeCode?: number | null;
   electoralDistrictId?: string | null;
+  reputation: number;
+  addressChangeCount: number;
+  lastAddressChangeDateUtc?: string | null;
+  addressChangeBlockedUntilUtc?: string | null;
+  nextProposalAllowedAtUtc?: string | null;
 };
 
 /** Step 1: create the account and start a registration. Public. */
@@ -201,6 +361,7 @@ export async function startRegistration(input: {
   confirmPassword: string;
   phoneNumber?: string | null;
   referralUsernames?: string[] | null;
+  requiredName?: string | null;
 }): Promise<RegistrationStartedDto> {
   return apiFetch<RegistrationStartedDto>("/api/v1/civic/registration/step1", {
     method: "POST",
@@ -236,6 +397,26 @@ export async function completeRegistration(
 /** The signed-in user's civic profile. */
 export async function getMyCivicProfile(): Promise<CivicProfileDto> {
   return apiFetch<CivicProfileDto>("/api/v1/civic/profile/me");
+}
+
+/** Change the Registered user's territory (district moves are throttled). */
+export async function changeMyTerritory(input: {
+  voivodeshipCode: number;
+  districtCode: number;
+  communeCode: number;
+}): Promise<CivicProfileDto> {
+  return apiFetch<CivicProfileDto>("/api/v1/civic/profile/territory", {
+    method: "PUT",
+    body: JSON.stringify(input),
+  });
+}
+
+/** Admin-only: set a user's reputation to an absolute value in [-128, 127]. */
+export async function setUserReputation(userId: string, value: number): Promise<CivicProfileDto> {
+  return apiFetch<CivicProfileDto>(`/api/v1/civic/users/${encodeURIComponent(userId)}/reputation`, {
+    method: "PUT",
+    body: JSON.stringify({ value }),
+  });
 }
 
 // ---------------------------------------------------------------------------
@@ -293,22 +474,25 @@ export async function postChatMessage(
 }
 
 // ---------------------------------------------------------------------------
-// Points, referral votes and representative votes
+// Points and referral votes (CandidateVote lives with candidates)
 // ---------------------------------------------------------------------------
 
 export type MyPointsDto = {
   balance: number;
+  basePoints: number;
+  earnedPoints: number;
   referralCount: number;
   referralPointValue: number;
   referralVoteCount: number;
   myReferralVote?: number | null;
-  representativeId?: string | null;
-  representativeName?: string | null;
+  candidateId?: string | null;
+  candidateName?: string | null;
+  candidateVoteReleased: boolean;
 };
 
-export type RepresentativeSupportDto = {
-  representativeId: string;
-  representativeName: string;
+export type CandidateSupportDto = {
+  candidateId: string;
+  candidateName: string;
   voterCount: number;
   totalPoints: number;
   myContribution: number;
@@ -327,28 +511,27 @@ export async function castReferralValueVote(value: number): Promise<MyPointsDto>
   });
 }
 
-/** Spend the whole balance on one representative. */
-export async function castRepresentativeVote(representativeId: string): Promise<MyPointsDto> {
-  return apiFetch<MyPointsDto>("/api/v1/civic/points/representative-vote", {
+/** Spend the whole balance on one candidate in the current election. */
+export async function castCandidateVote(candidateId: string): Promise<MyPointsDto> {
+  return apiFetch<MyPointsDto>(`/api/v1/civic/candidates/${encodeURIComponent(candidateId)}/vote`, {
     method: "PUT",
-    body: JSON.stringify({ representativeId }),
   });
 }
 
-/** Withdraw the representative vote and free the balance. */
-export async function withdrawRepresentativeVote(): Promise<MyPointsDto> {
-  return apiFetch<MyPointsDto>("/api/v1/civic/points/representative-vote", { method: "DELETE" });
+/** Withdraw the candidate vote and free the balance. */
+export async function withdrawCandidateVote(): Promise<MyPointsDto> {
+  return apiFetch<MyPointsDto>("/api/v1/civic/candidates/me/vote", { method: "DELETE" });
 }
 
 /**
- * Public support totals for one representative. Sent with the token when
- * present so `myContribution` reflects the viewer's own committed points.
+ * Public support totals for one candidate. Sent with the token when present
+ * so `myContribution` reflects the viewer's own committed points.
  */
-export async function getRepresentativeSupport(
-  representativeId: string,
-): Promise<RepresentativeSupportDto> {
-  return apiFetch<RepresentativeSupportDto>(
-    `/api/v1/civic/points/representatives/${encodeURIComponent(representativeId)}`,
+export async function getCandidateSupport(
+  candidateId: string,
+): Promise<CandidateSupportDto> {
+  return apiFetch<CandidateSupportDto>(
+    `/api/v1/civic/candidates/${encodeURIComponent(candidateId)}/support`,
     optionalAuth(),
   );
 }
