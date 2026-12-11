@@ -16,5 +16,9 @@ public sealed class ReferralPointVoteConfiguration : IEntityTypeConfiguration<Re
         // vote updates the same row. It is a foreign key, never generated here.
         builder.HasKey(x => x.UserIntId);
         builder.Property(x => x.UserIntId).ValueGeneratedNever();
+        builder.HasOne<CivicUserProfile>()
+            .WithMany()
+            .HasForeignKey(x => x.UserIntId)
+            .OnDelete(DeleteBehavior.Restrict);
     }
 }

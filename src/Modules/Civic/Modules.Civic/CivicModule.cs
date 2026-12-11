@@ -22,6 +22,7 @@ using FSH.Modules.Civic.Features.v1.ElectoralDistricts.GetElectoralDistrictById;
 using FSH.Modules.Civic.Features.v1.ElectoralDistricts.GetElectoralDistricts;
 using FSH.Modules.Civic.Features.v1.Points.CastReferralValueVote;
 using FSH.Modules.Civic.Features.v1.Points.GetMyPoints;
+using FSH.Modules.Civic.Features.v1.Profiles;
 using FSH.Modules.Civic.Features.v1.Profiles.ChangeTerritory;
 using FSH.Modules.Civic.Features.v1.Profiles.GetMyCivicProfile;
 using FSH.Modules.Civic.Features.v1.Profiles.SetReputation;
@@ -71,6 +72,7 @@ public sealed class CivicModule : IModule
 
         builder.Services.AddHeroDbContext<CivicDbContext>();
         builder.Services.AddScoped<IDbInitializer, CivicDbInitializer>();
+        builder.Services.AddScoped<ICivicProfileIntIdResolver, CivicProfileIntIdResolver>();
         builder.Services.AddScoped<Features.v1.Candidates.CandidateVoteNotifier>();
 
         // Chat is intentionally process-local: a singleton ring buffer per room.

@@ -6,6 +6,7 @@ using FSH.Modules.Civic.Data;
 using FSH.Modules.Civic.Domain;
 using Mediator;
 using Microsoft.EntityFrameworkCore;
+using FSH.Modules.Civic.Features.v1.Profiles;
 
 namespace FSH.Modules.Civic.Features.v1.Proposals.SoftDeleteProposal;
 
@@ -15,8 +16,8 @@ namespace FSH.Modules.Civic.Features.v1.Proposals.SoftDeleteProposal;
 /// </summary>
 public sealed class SoftDeleteProposalCommandHandler(
     CivicDbContext dbContext,
-    ICurrentUser currentUser)
-    : ICommandHandler<SoftDeleteProposalCommand, ProposalDto>
+    ICurrentUser currentUser,
+    ICivicProfileIntIdResolver profileResolver): ICommandHandler<SoftDeleteProposalCommand, ProposalDto>
 {
     public async ValueTask<ProposalDto> Handle(
         SoftDeleteProposalCommand command,
@@ -30,7 +31,7 @@ public sealed class SoftDeleteProposalCommandHandler(
             ?? throw new NotFoundException($"Proposal {command.ProposalId} not found.");
 
         CivicUserProfile? viewer = await ProposalModeration
-            .LoadViewerAsync(dbContext, currentUser, tracked: false, cancellationToken)
+            .LoadViewerAsync(dbContext, profileResolver, currentUser, tracked: false, cancellationToken)
             .ConfigureAwait(false);
         bool isAdmin = ProposalDtoFactory.IsAdmin(currentUser);
 

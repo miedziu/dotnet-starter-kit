@@ -14,6 +14,7 @@ namespace FSH.Modules.Civic.Features.v1.Registration.StartRegistration;
 
 public sealed class StartRegistrationCommandHandler(
     IUserRegistrationService registrationService,
+    IUserIntIdResolver identityIntIds,
     CivicDbContext dbContext,
     IMediator mediator)
     : ICommandHandler<StartRegistrationCommand, RegistrationStartedDto>
@@ -50,6 +51,10 @@ public sealed class StartRegistrationCommandHandler(
             throw new CustomException("Registration returned an unrecognised user id.");
         }
 
+        int userIntId = await identityIntIds
+            .GetIntIdAsync(userIdText, cancellationToken)
+            .ConfigureAwait(false);
+
         // The Civic wizard signs the user in during step 1 (steps 2-3 are JWT +
         // registration-token authorised), but Identity's token generation rejects
         // accounts whose email is not confirmed yet - RegisterAsync only queues a
@@ -61,20 +66,19 @@ public sealed class StartRegistrationCommandHandler(
 
         List<int> referrerUserIntIds = await ResolveReferrerUserIdsAsync(
                 command.ReferralUserNames,
-                userId,
+                userIntId,
                 cancellationToken)
             .ConfigureAwait(false);
 
         string token = CreateToken();
         CivicUserProfile profile = CivicUserProfile.StartRegistration(
-            userId,
+            userIntId,
             token,
             DateTime.UtcNow.Add(TokenLifetime),
             requiredNameFilled: !string.IsNullOrWhiteSpace(command.RequiredName));
 
-        // The profile must be saved first so the database generates its IntId,
-        // which the referral rows reference internally. One transaction keeps
-        // profile + referrals atomic.
+        // The profile row must exist before referral rows reference its PK
+        // (FK). One transaction keeps profile + referrals atomic.
         await using var transaction = await dbContext.Database
             .BeginTransactionAsync(cancellationToken)
             .ConfigureAwait(false);
@@ -84,7 +88,7 @@ public sealed class StartRegistrationCommandHandler(
 
         foreach (int referrerUserIntId in referrerUserIntIds)
         {
-            dbContext.Referrals.Add(CivicReferral.Create(referrerUserIntId, profile.IntId));
+            dbContext.Referrals.Add(CivicReferral.Create(referrerUserIntId, profile.Id));
         }
 
         await dbContext.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
@@ -112,7 +116,7 @@ public sealed class StartRegistrationCommandHandler(
     /// </summary>
     private async Task<List<int>> ResolveReferrerUserIdsAsync(
         string[]? referralUserNames,
-        Guid newUserId,
+        int newUserIntId,
         CancellationToken cancellationToken)
     {
         var referrerUserIntIds = new List<int>();
@@ -142,20 +146,20 @@ public sealed class StartRegistrationCommandHandler(
                 .Replace("\\", "\\\\", StringComparison.Ordinal)
                 .Replace("%", "\\%", StringComparison.Ordinal)
                 .Replace("_", "\\_", StringComparison.Ordinal);
-            var referrerUserProfile = await dbContext.UserProfiles
+            int? referrerUserIntId = await dbContext.UserProfiles
                 .AsNoTracking()
                 .Where(p => p.IsRegistrationComplete
                     && p.UserName != null
                     && EF.Functions.ILike(p.UserName, pattern))
-                .Select(p => new { p.Id, p.IntId })
+                .Select(p => (int?)p.Id)
                 .FirstOrDefaultAsync(cancellationToken)
                 .ConfigureAwait(false);
 
-            if (referrerUserProfile is not null
-                && referrerUserProfile.Id != newUserId
-                && seen.Add(referrerUserProfile.IntId))
+            if (referrerUserIntId is not null
+                && referrerUserIntId.Value != newUserIntId
+                && seen.Add(referrerUserIntId.Value))
             {
-                referrerUserIntIds.Add(referrerUserProfile.IntId);
+                referrerUserIntIds.Add(referrerUserIntId.Value);
             }
         }
 

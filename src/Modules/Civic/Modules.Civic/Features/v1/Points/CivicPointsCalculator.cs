@@ -52,11 +52,12 @@ internal static class CivicPointsCalculator
 
     public static async Task<int> GetReferralCountAsync(
         CivicDbContext dbContext,
+        ICivicProfileIntIdResolver profileResolver,
         Guid userId,
         CancellationToken cancellationToken)
     {
-        int? userIntId = await CivicProfileIntIdResolver
-            .ResolveAsync(dbContext, userId, cancellationToken)
+        int? userIntId = await profileResolver
+            .ResolveAsync(userId, cancellationToken)
             .ConfigureAwait(false);
 
         return userIntId is null
@@ -74,11 +75,12 @@ internal static class CivicPointsCalculator
     /// <summary>Referral-derived points only (excludes Base points).</summary>
     public static async Task<int> GetEarnedPointsAsync(
         CivicDbContext dbContext,
+        ICivicProfileIntIdResolver profileResolver,
         Guid userId,
         CancellationToken cancellationToken)
     {
         int value = await GetReferralPointValueAsync(dbContext, cancellationToken).ConfigureAwait(false);
-        int referrals = await GetReferralCountAsync(dbContext, userId, cancellationToken).ConfigureAwait(false);
+        int referrals = await GetReferralCountAsync(dbContext, profileResolver, userId, cancellationToken).ConfigureAwait(false);
         return referrals * value;
     }
 
@@ -96,14 +98,15 @@ internal static class CivicPointsCalculator
 
     public static async Task<MyPointsDto> BuildMyPointsAsync(
         CivicDbContext dbContext,
+        ICivicProfileIntIdResolver profileResolver,
         Guid userId,
         CancellationToken cancellationToken)
     {
-        CivicUserProfile? profile = await CivicProfileIntIdResolver
-            .LoadProfileAsync(dbContext, userId, cancellationToken)
+        CivicUserProfile? profile = await profileResolver
+            .LoadProfileAsync(userId, cancellationToken)
             .ConfigureAwait(false);
 
-        int? userIntId = profile?.IntId;
+        int? userIntId = profile?.Id;
         int basePoints = profile is { IsRegistrationComplete: true } ? BasePoints : 0;
 
         int value = await GetReferralPointValueAsync(dbContext, cancellationToken).ConfigureAwait(false);

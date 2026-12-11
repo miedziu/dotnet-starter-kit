@@ -15,8 +15,8 @@ namespace FSH.Modules.Civic.Features.v1.Registration.CompleteRegistration;
 public sealed class CompleteRegistrationCommandHandler(
     CivicDbContext dbContext,
     ICurrentUser currentUser,
-    IUserProfileService profileService)
-    : ICommandHandler<CompleteRegistrationCommand, CivicProfileDto>
+    IUserProfileService profileService,
+    ICivicProfileIntIdResolver profileResolver): ICommandHandler<CompleteRegistrationCommand, CivicProfileDto>
 {
     public async ValueTask<CivicProfileDto> Handle(
         CompleteRegistrationCommand command,
@@ -25,7 +25,7 @@ public sealed class CompleteRegistrationCommandHandler(
         ArgumentNullException.ThrowIfNull(command);
 
         CivicUserProfile profile = await RegistrationGuard
-            .LoadAsync(dbContext, currentUser, command.RegistrationToken, cancellationToken)
+            .LoadAsync(profileResolver, currentUser, command.RegistrationToken, cancellationToken)
             .ConfigureAwait(false);
 
         if (profile.DistrictCode is null || profile.CommuneCode is null)
@@ -53,7 +53,7 @@ public sealed class CompleteRegistrationCommandHandler(
         profile.CompleteRegistration(handle, command.FirstName, command.LastName);
 
         await profileService.UpdateAsync(
-                profile.Id.ToString(),
+                currentUser.GetUserId().ToString(),
                 profile.FirstName!,
                 profile.LastName!,
                 command.PhoneNumber?.Trim() ?? string.Empty,
@@ -66,6 +66,6 @@ public sealed class CompleteRegistrationCommandHandler(
 
         await dbContext.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
 
-        return CivicProfileMapper.ToDto(profile);
+        return CivicProfileMapper.ToDto(profile, currentUser.GetUserId());
     }
 }

@@ -19,8 +19,8 @@ namespace FSH.Modules.Civic.Features.v1.Candidates.CreateCandidate;
 /// </summary>
 public sealed class CreateCandidateCommandHandler(
     CivicDbContext dbContext,
-    ICurrentUser currentUser)
-    : ICommandHandler<CreateCandidateCommand, Guid>
+    ICurrentUser currentUser,
+    ICivicProfileIntIdResolver profileResolver): ICommandHandler<CreateCandidateCommand, Guid>
 {
     public async ValueTask<Guid> Handle(
         CreateCandidateCommand command,
@@ -29,8 +29,8 @@ public sealed class CreateCandidateCommandHandler(
         ArgumentNullException.ThrowIfNull(command);
 
         Guid userId = currentUser.GetUserId();
-        CivicUserProfile profile = await CivicProfileIntIdResolver
-            .LoadTrackedProfileAsync(dbContext, userId, cancellationToken)
+        CivicUserProfile profile = await profileResolver
+            .LoadTrackedProfileAsync(userId, cancellationToken)
             .ConfigureAwait(false)
             ?? throw new CustomException(
                 "Complete registration before continuing.",
@@ -55,7 +55,7 @@ public sealed class CreateCandidateCommandHandler(
             .AsNoTracking()
             .IgnoreQueryFilters()
             .AnyAsync(
-                c => c.UserIntId == profile.IntId && c.ElectionId == currentElection.Id,
+                c => c.UserIntId == profile.Id && c.ElectionId == currentElection.Id,
                 cancellationToken)
             .ConfigureAwait(false);
         if (alreadyExists)
@@ -77,7 +77,6 @@ public sealed class CreateCandidateCommandHandler(
             electoralDistrictId,
             currentElection.Id,
             profile.Id,
-            profile.IntId,
             command.Party,
             command.Bio,
             command.PhotoUrl,
@@ -89,14 +88,14 @@ public sealed class CreateCandidateCommandHandler(
         {
             CandidateVote? existingVote = await dbContext.CandidateVotes
                 .FirstOrDefaultAsync(
-                    v => v.ElectionId == currentElection.Id && v.UserIntId == profile.IntId,
+                    v => v.ElectionId == currentElection.Id && v.UserIntId == profile.Id,
                     cancellationToken)
                 .ConfigureAwait(false);
 
             if (existingVote is null)
             {
                 dbContext.CandidateVotes.Add(
-                    CandidateVote.Cast(currentElection.Id, profile.IntId, candidate.Id));
+                    CandidateVote.Cast(currentElection.Id, profile.Id, candidate.Id));
             }
             else
             {

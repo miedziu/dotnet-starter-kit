@@ -6,6 +6,7 @@ using FSH.Modules.Civic.Data;
 using FSH.Modules.Civic.Domain;
 using Mediator;
 using Microsoft.EntityFrameworkCore;
+using FSH.Modules.Civic.Features.v1.Profiles;
 
 namespace FSH.Modules.Civic.Features.v1.Proposals.UpdateProposal;
 
@@ -17,8 +18,8 @@ namespace FSH.Modules.Civic.Features.v1.Proposals.UpdateProposal;
 /// </summary>
 public sealed class UpdateProposalCommandHandler(
     CivicDbContext dbContext,
-    ICurrentUser currentUser)
-    : ICommandHandler<UpdateProposalCommand, ProposalDto>
+    ICurrentUser currentUser,
+    ICivicProfileIntIdResolver profileResolver): ICommandHandler<UpdateProposalCommand, ProposalDto>
 {
     public async ValueTask<ProposalDto> Handle(
         UpdateProposalCommand command,
@@ -32,7 +33,7 @@ public sealed class UpdateProposalCommandHandler(
             ?? throw new NotFoundException($"Proposal {command.ProposalId} not found.");
 
         CivicUserProfile? viewer = await ProposalModeration
-            .LoadViewerAsync(dbContext, currentUser, tracked: false, cancellationToken)
+            .LoadViewerAsync(dbContext, profileResolver, currentUser, tracked: false, cancellationToken)
             .ConfigureAwait(false);
         bool isAdmin = ProposalDtoFactory.IsAdmin(currentUser);
 

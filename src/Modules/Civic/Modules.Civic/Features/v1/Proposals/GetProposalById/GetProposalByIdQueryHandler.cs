@@ -6,11 +6,11 @@ using FSH.Modules.Civic.Data;
 using FSH.Modules.Civic.Domain;
 using Mediator;
 using Microsoft.EntityFrameworkCore;
+using FSH.Modules.Civic.Features.v1.Profiles;
 
 namespace FSH.Modules.Civic.Features.v1.Proposals.GetProposalById;
 
-public sealed class GetProposalByIdQueryHandler(CivicDbContext dbContext, ICurrentUser currentUser)
-    : IQueryHandler<GetProposalByIdQuery, ProposalDto>
+public sealed class GetProposalByIdQueryHandler(CivicDbContext dbContext, ICurrentUser currentUser, ICivicProfileIntIdResolver profileResolver): IQueryHandler<GetProposalByIdQuery, ProposalDto>
 {
     public async ValueTask<ProposalDto> Handle(
         GetProposalByIdQuery query,
@@ -25,7 +25,7 @@ public sealed class GetProposalByIdQueryHandler(CivicDbContext dbContext, ICurre
             ?? throw new NotFoundException($"Proposal {query.ProposalId} not found.");
 
         CivicUserProfile? viewerProfile = await ProposalModeration
-            .LoadViewerAsync(dbContext, currentUser, tracked: false, cancellationToken)
+            .LoadViewerAsync(dbContext, profileResolver, currentUser, tracked: false, cancellationToken)
             .ConfigureAwait(false);
         bool isAdmin = ProposalDtoFactory.IsAdmin(currentUser);
 
@@ -52,7 +52,7 @@ public sealed class GetProposalByIdQueryHandler(CivicDbContext dbContext, ICurre
             return false;
         }
 
-        return proposal.AuthorUserIntId == viewer.IntId
-            || (proposal.AuthorUserIntId != viewer.IntId && ProposalScope.Includes(proposal, viewer));
+        return proposal.AuthorUserIntId == viewer.Id
+            || (proposal.AuthorUserIntId != viewer.Id && ProposalScope.Includes(proposal, viewer));
     }
 }

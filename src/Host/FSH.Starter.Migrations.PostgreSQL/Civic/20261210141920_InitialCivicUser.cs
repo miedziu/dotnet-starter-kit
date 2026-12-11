@@ -1,6 +1,5 @@
 ﻿using System;
 using Microsoft.EntityFrameworkCore.Migrations;
-using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 
 #nullable disable
 
@@ -17,7 +16,7 @@ namespace FSH.Starter.Migrations.PostgreSQL.Civic
                 schema: "civic",
                 columns: table => new
                 {
-                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    Id = table.Column<int>(type: "integer", nullable: false),
                     RegistrationToken = table.Column<string>(type: "character varying(128)", maxLength: 128, nullable: true),
                     RegistrationTokenExpiresAtUtc = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
                     IsRegistrationComplete = table.Column<bool>(type: "boolean", nullable: false),
@@ -34,8 +33,6 @@ namespace FSH.Starter.Migrations.PostgreSQL.Civic
                     LastAdminReputationChangeAtUtc = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
                     AddressChangeCount = table.Column<byte>(type: "smallint", nullable: false),
                     LastAddressChangeDateUtc = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
-                    IntId = table.Column<int>(type: "integer", nullable: false)
-                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
                     CreatedAtUtc = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
                     UpdatedAtUtc = table.Column<DateTime>(type: "timestamp with time zone", nullable: true)
                 },
@@ -43,13 +40,6 @@ namespace FSH.Starter.Migrations.PostgreSQL.Civic
                 {
                     table.PrimaryKey("PK_UserProfiles", x => x.Id);
                 });
-
-            migrationBuilder.CreateIndex(
-                name: "IX_UserProfiles_IntId",
-                schema: "civic",
-                table: "UserProfiles",
-                column: "IntId",
-                unique: true);
 
             migrationBuilder.CreateIndex(
                 name: "IX_UserProfiles_RegistrationToken",

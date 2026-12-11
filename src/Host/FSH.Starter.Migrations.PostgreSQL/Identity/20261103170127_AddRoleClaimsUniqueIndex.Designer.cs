@@ -124,6 +124,12 @@ namespace FSH.Starter.Migrations.PostgreSQL.Identity
                     b.Property<string>("ImageUrl")
                         .HasColumnType("text");
 
+                    b.Property<int>("IntId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("IntId"));
+
                     b.Property<bool>("IsActive")
                         .HasColumnType("boolean");
 
@@ -185,6 +191,9 @@ namespace FSH.Starter.Migrations.PostgreSQL.Identity
                         .HasColumnType("character varying(256)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("IntId")
+                        .IsUnique();
 
                     b.HasIndex("NormalizedEmail")
                         .HasDatabaseName("EmailIndex");

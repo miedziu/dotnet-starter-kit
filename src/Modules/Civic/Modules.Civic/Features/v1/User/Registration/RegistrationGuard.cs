@@ -1,8 +1,7 @@
 using FSH.Framework.Core.Context;
 using FSH.Framework.Core.Exceptions;
-using FSH.Modules.Civic.Data;
 using FSH.Modules.Civic.Domain;
-using Microsoft.EntityFrameworkCore;
+using FSH.Modules.Civic.Features.v1.Profiles;
 
 namespace FSH.Modules.Civic.Features.v1.Registration;
 
@@ -13,7 +12,7 @@ namespace FSH.Modules.Civic.Features.v1.Registration;
 internal static class RegistrationGuard
 {
     public static async Task<CivicUserProfile> LoadAsync(
-        CivicDbContext dbContext,
+        ICivicProfileIntIdResolver profileResolver,
         ICurrentUser currentUser,
         string registrationToken,
         CancellationToken cancellationToken)
@@ -24,8 +23,8 @@ internal static class RegistrationGuard
             throw new UnauthorizedException("Registration requires a signed-in account.");
         }
 
-        CivicUserProfile profile = await dbContext.UserProfiles
-            .FirstOrDefaultAsync(p => p.Id == userId, cancellationToken)
+        CivicUserProfile profile = await profileResolver
+            .LoadTrackedProfileAsync(userId, cancellationToken)
             .ConfigureAwait(false)
             ?? throw new NotFoundException("Registration has not been started for this account.");
 

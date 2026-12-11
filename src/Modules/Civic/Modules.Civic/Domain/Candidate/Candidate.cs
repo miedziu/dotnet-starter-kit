@@ -20,10 +20,7 @@ public sealed class Candidate : AggregateRoot<Guid>, IGlobalEntity, ISoftDeletab
     /// <summary>Code-record election this candidacy belongs to (see <c>CivicElections</c>).</summary>
     public string ElectionId { get; private set; } = default!;
 
-    /// <summary>Owner Registered user's external (Identity) id.</summary>
-    public Guid UserId { get; private set; }
-
-    /// <summary>Owner Registered user's internal id; unique per Election together with <see cref="ElectionId"/>.</summary>
+    /// <summary>Owner Registered user's internal id (the profile's PK); unique per Election together with <see cref="ElectionId"/>.</summary>
     public int UserIntId { get; private set; }
 
     public string? Party { get; private set; }
@@ -54,7 +51,6 @@ public sealed class Candidate : AggregateRoot<Guid>, IGlobalEntity, ISoftDeletab
         string fullName,
         Guid electoralDistrictId,
         string electionId,
-        Guid userId,
         int userIntId,
         string? party,
         string? bio,
@@ -64,7 +60,6 @@ public sealed class Candidate : AggregateRoot<Guid>, IGlobalEntity, ISoftDeletab
         ArgumentException.ThrowIfNullOrWhiteSpace(fullName);
         ArgumentException.ThrowIfNullOrWhiteSpace(electionId);
         ArgumentOutOfRangeException.ThrowIfEqual(electoralDistrictId, Guid.Empty);
-        ArgumentOutOfRangeException.ThrowIfEqual(userId, Guid.Empty);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(userIntId);
 
         return new Candidate
@@ -73,7 +68,6 @@ public sealed class Candidate : AggregateRoot<Guid>, IGlobalEntity, ISoftDeletab
             FullName = fullName.Trim(),
             ElectoralDistrictId = electoralDistrictId,
             ElectionId = electionId,
-            UserId = userId,
             UserIntId = userIntId,
             Party = party?.Trim(),
             Bio = bio?.Trim(),

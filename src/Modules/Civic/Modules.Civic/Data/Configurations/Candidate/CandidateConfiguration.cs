@@ -26,6 +26,10 @@ public sealed class CandidateConfiguration : IEntityTypeConfiguration<Candidate>
         // At most one candidate profile per registered user per election,
         // including soft-deleted rows (reactivation restores the same row).
         builder.HasIndex(x => new { x.UserIntId, x.ElectionId }).IsUnique();
+        builder.HasOne<CivicUserProfile>()
+            .WithMany()
+            .HasForeignKey(x => x.UserIntId)
+            .OnDelete(DeleteBehavior.Restrict);
         builder.Ignore(x => x.DomainEvents);
     }
 }

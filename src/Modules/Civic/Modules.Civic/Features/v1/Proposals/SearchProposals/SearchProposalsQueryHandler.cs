@@ -9,11 +9,11 @@ using FSH.Modules.Civic.Data;
 using FSH.Modules.Civic.Domain;
 using Mediator;
 using Microsoft.EntityFrameworkCore;
+using FSH.Modules.Civic.Features.v1.Profiles;
 
 namespace FSH.Modules.Civic.Features.v1.Proposals.SearchProposals;
 
-public sealed class SearchProposalsQueryHandler(CivicDbContext dbContext, ICurrentUser currentUser)
-    : IQueryHandler<SearchProposalsQuery, PagedResponse<ProposalDto>>
+public sealed class SearchProposalsQueryHandler(CivicDbContext dbContext, ICurrentUser currentUser, ICivicProfileIntIdResolver profileResolver): IQueryHandler<SearchProposalsQuery, PagedResponse<ProposalDto>>
 {
     public async ValueTask<PagedResponse<ProposalDto>> Handle(
         SearchProposalsQuery query,
@@ -25,7 +25,7 @@ public sealed class SearchProposalsQueryHandler(CivicDbContext dbContext, ICurre
         int size = query.PageSize is < 1 or > 100 ? 20 : query.PageSize;
 
         CivicUserProfile? viewerProfile = await ProposalModeration
-            .LoadViewerAsync(dbContext, currentUser, tracked: false, cancellationToken)
+            .LoadViewerAsync(dbContext, profileResolver, currentUser, tracked: false, cancellationToken)
             .ConfigureAwait(false);
 
         // Only Published proposals are listed publicly; Pending ones live in

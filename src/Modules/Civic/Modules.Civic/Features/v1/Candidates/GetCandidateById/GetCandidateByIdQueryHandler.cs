@@ -12,8 +12,8 @@ namespace FSH.Modules.Civic.Features.v1.Candidates.GetCandidateById;
 
 public sealed class GetCandidateByIdQueryHandler(
     CivicDbContext dbContext,
-    ICurrentUser currentUser)
-    : IQueryHandler<GetCandidateByIdQuery, CandidateDto>
+    ICurrentUser currentUser,
+    ICivicProfileIntIdResolver profileResolver): IQueryHandler<GetCandidateByIdQuery, CandidateDto>
 {
     public async ValueTask<CandidateDto> Handle(
         GetCandidateByIdQuery query,
@@ -28,8 +28,7 @@ public sealed class GetCandidateByIdQueryHandler(
             ?? throw new NotFoundException($"Candidate {query.CandidateId} not found.");
 
         int? viewerUserIntId = currentUser.IsAuthenticated()
-            ? await CivicProfileIntIdResolver.ResolveAsync(
-                    dbContext,
+            ? await profileResolver.ResolveAsync(
                     currentUser.GetUserId(),
                     cancellationToken)
                 .ConfigureAwait(false)

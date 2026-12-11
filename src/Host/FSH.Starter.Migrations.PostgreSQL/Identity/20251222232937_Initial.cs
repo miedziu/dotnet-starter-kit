@@ -82,6 +82,8 @@ namespace FSH.Starter.Migrations.PostgreSQL.Identity
                     RefreshToken = table.Column<string>(type: "text", nullable: true),
                     RefreshTokenExpiryTime = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
                     ObjectId = table.Column<string>(type: "character varying(256)", maxLength: 256, nullable: true),
+                    IntId = table.Column<int>(type: "integer", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
                     LastPasswordChangeDate = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
                     TenantId = table.Column<string>(type: "text", nullable: false),
                     UserName = table.Column<string>(type: "character varying(256)", maxLength: 256, nullable: true),
@@ -305,6 +307,13 @@ namespace FSH.Starter.Migrations.PostgreSQL.Identity
                 schema: "identity",
                 table: "Users",
                 columns: new[] { "NormalizedUserName", "TenantId" },
+                unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Users_IntId",
+                schema: "identity",
+                table: "Users",
+                column: "IntId",
                 unique: true);
         }
 

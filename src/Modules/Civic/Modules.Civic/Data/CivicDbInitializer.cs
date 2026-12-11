@@ -11,6 +11,7 @@ namespace FSH.Modules.Civic.Data;
 public sealed class CivicDbInitializer(
     CivicDbContext dbContext,
     IUserService userService,
+    IUserIntIdResolver identityIntIds,
     ILogger<CivicDbInitializer> logger) : IDbInitializer
 {
     public async Task MigrateAsync(CancellationToken cancellationToken)
@@ -46,6 +47,10 @@ public sealed class CivicDbInitializer(
                 continue;
             }
 
+            int userIntId = await identityIntIds
+                .GetIntIdAsync(user.Id, cancellationToken)
+                .ConfigureAwait(false);
+
             List<UserRoleDto> roles = await userService
                 .GetUserRolesAsync(user.Id, cancellationToken)
                 .ConfigureAwait(false);
@@ -56,7 +61,7 @@ public sealed class CivicDbInitializer(
 
             bool exists = await dbContext.UserProfiles
                 .AsNoTracking()
-                .AnyAsync(p => p.Id == userId, cancellationToken)
+                .AnyAsync(p => p.Id == userIntId, cancellationToken)
                 .ConfigureAwait(false);
             if (exists)
             {
@@ -87,7 +92,7 @@ public sealed class CivicDbInitializer(
 
             string handle = await UniqueAdminHandleAsync(cancellationToken).ConfigureAwait(false);
             var profile = CivicUserProfile.StartRegistration(
-                userId,
+                userIntId,
                 $"seed-{userId:N}",
                 DateTime.UtcNow.AddYears(10));
             profile.SetTerritory(district.VoivodeshipCode, district.Id, commune.Id, district.ElectoralDistrictId);

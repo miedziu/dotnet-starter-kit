@@ -13,10 +13,14 @@ public sealed class CandidateVoteConfiguration : IEntityTypeConfiguration<Candid
         builder.ToTable("CandidateVotes");
 
         // One vote per user per election; moving the vote updates the same row.
-        // UserIntId is a foreign key by convention, never generated here.
+        // UserIntId references the profile PK, never generated here.
         builder.HasKey(x => new { x.ElectionId, x.UserIntId });
         builder.Property(x => x.ElectionId).IsRequired().HasMaxLength(64);
         builder.Property(x => x.UserIntId).ValueGeneratedNever();
         builder.HasIndex(x => x.CandidateId);
+        builder.HasOne<CivicUserProfile>()
+            .WithMany()
+            .HasForeignKey(x => x.UserIntId)
+            .OnDelete(DeleteBehavior.Restrict);
     }
 }

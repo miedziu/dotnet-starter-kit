@@ -28,8 +28,8 @@ namespace FSH.Starter.Migrations.PostgreSQL.Civic
 
             modelBuilder.Entity("FSH.Modules.Civic.Domain.CivicUserProfile", b =>
                 {
-                    b.Property<Guid>("Id")
-                        .HasColumnType("uuid");
+                    b.Property<int>("Id")
+                        .HasColumnType("integer");
 
                     b.Property<byte>("AddressChangeCount")
                         .HasColumnType("smallint");
@@ -53,12 +53,6 @@ namespace FSH.Starter.Migrations.PostgreSQL.Civic
                     b.Property<string>("FirstName")
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
-
-                    b.Property<int>("IntId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("integer");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("IntId"));
 
                     b.Property<bool>("IsRegistrationComplete")
                         .HasColumnType("boolean");
@@ -98,9 +92,6 @@ namespace FSH.Starter.Migrations.PostgreSQL.Civic
 
                     b.HasKey("Id");
 
-                    b.HasIndex("IntId")
-                        .IsUnique();
-
                     b.HasIndex("RegistrationToken")
                         .IsUnique();
 
@@ -109,7 +100,6 @@ namespace FSH.Starter.Migrations.PostgreSQL.Civic
 
                     b.ToTable("UserProfiles", "civic");
                 });
-
             modelBuilder.Entity("FSH.Modules.Civic.Domain.Commune", b =>
                 {
                     b.Property<int>("Id")

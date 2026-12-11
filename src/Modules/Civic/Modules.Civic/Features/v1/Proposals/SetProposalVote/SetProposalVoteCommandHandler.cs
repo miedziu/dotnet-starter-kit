@@ -11,8 +11,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace FSH.Modules.Civic.Features.v1.Proposals.SetProposalVote;
 
-public sealed class SetProposalVoteCommandHandler(CivicDbContext dbContext, ICurrentUser currentUser)
-    : ICommandHandler<SetProposalVoteCommand, ProposalVoteResultDto>
+public sealed class SetProposalVoteCommandHandler(CivicDbContext dbContext, ICurrentUser currentUser, ICivicProfileIntIdResolver profileResolver): ICommandHandler<SetProposalVoteCommand, ProposalVoteResultDto>
 {
     public async ValueTask<ProposalVoteResultDto> Handle(
         SetProposalVoteCommand command,
@@ -42,8 +41,8 @@ public sealed class SetProposalVoteCommandHandler(CivicDbContext dbContext, ICur
                 HttpStatusCode.Conflict);
         }
 
-        CivicUserProfile profile = await CivicProfileIntIdResolver
-            .LoadTrackedProfileAsync(dbContext, userId, cancellationToken)
+        CivicUserProfile profile = await profileResolver
+            .LoadTrackedProfileAsync(userId, cancellationToken)
             .ConfigureAwait(false)
             ?? throw new CustomException(
                 "Complete registration before continuing.",
@@ -63,7 +62,7 @@ public sealed class SetProposalVoteCommandHandler(CivicDbContext dbContext, ICur
             throw new ForbiddenException("You can only vote on proposals in your own territory scope.");
         }
 
-        int userIntId = profile.IntId;
+        int userIntId = profile.Id;
         ProposalVote? existing = await dbContext.ProposalVotes
             .FirstOrDefaultAsync(
                 v => v.ProposalId == command.ProposalId && v.UserIntId == userIntId,

@@ -3,11 +3,11 @@ using FSH.Modules.Civic.Contracts.Dtos;
 using FSH.Modules.Civic.Contracts.v1.Points;
 using FSH.Modules.Civic.Data;
 using Mediator;
+using FSH.Modules.Civic.Features.v1.Profiles;
 
 namespace FSH.Modules.Civic.Features.v1.Points.GetMyPoints;
 
-public sealed class GetMyPointsQueryHandler(CivicDbContext dbContext, ICurrentUser currentUser)
-    : IQueryHandler<GetMyPointsQuery, MyPointsDto>
+public sealed class GetMyPointsQueryHandler(CivicDbContext dbContext, ICurrentUser currentUser, ICivicProfileIntIdResolver profileResolver): IQueryHandler<GetMyPointsQuery, MyPointsDto>
 {
     public async ValueTask<MyPointsDto> Handle(
         GetMyPointsQuery query,
@@ -16,7 +16,7 @@ public sealed class GetMyPointsQueryHandler(CivicDbContext dbContext, ICurrentUs
         ArgumentNullException.ThrowIfNull(query);
 
         return await CivicPointsCalculator
-            .BuildMyPointsAsync(dbContext, currentUser.GetUserId(), cancellationToken)
+            .BuildMyPointsAsync(dbContext, profileResolver, currentUser.GetUserId(), cancellationToken)
             .ConfigureAwait(false);
     }
 }

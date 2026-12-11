@@ -11,6 +11,7 @@ internal static class ProposalModeration
 {
     public static async Task<CivicUserProfile?> LoadViewerAsync(
         CivicDbContext dbContext,
+        ICivicProfileIntIdResolver profileResolver,
         ICurrentUser currentUser,
         bool tracked,
         CancellationToken cancellationToken)
@@ -22,9 +23,9 @@ internal static class ProposalModeration
         }
 
         return tracked
-            ? await CivicProfileIntIdResolver.LoadTrackedProfileAsync(dbContext, userId, cancellationToken)
+            ? await profileResolver.LoadTrackedProfileAsync(userId, cancellationToken)
                 .ConfigureAwait(false)
-            : await CivicProfileIntIdResolver.LoadProfileAsync(dbContext, userId, cancellationToken)
+            : await profileResolver.LoadProfileAsync(userId, cancellationToken)
                 .ConfigureAwait(false);
     }
 
@@ -43,7 +44,7 @@ internal static class ProposalModeration
         }
 
         CivicUserProfile? author = await dbContext.UserProfiles
-            .FirstOrDefaultAsync(p => p.IntId == proposal.AuthorUserIntId.Value, cancellationToken)
+            .FirstOrDefaultAsync(p => p.Id == proposal.AuthorUserIntId.Value, cancellationToken)
             .ConfigureAwait(false);
         author?.AdjustReputation(+1);
     }

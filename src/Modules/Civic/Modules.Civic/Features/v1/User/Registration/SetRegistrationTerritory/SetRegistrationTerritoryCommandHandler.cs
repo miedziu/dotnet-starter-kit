@@ -13,8 +13,8 @@ namespace FSH.Modules.Civic.Features.v1.Registration.SetRegistrationTerritory;
 
 public sealed class SetRegistrationTerritoryCommandHandler(
     CivicDbContext dbContext,
-    ICurrentUser currentUser)
-    : ICommandHandler<SetRegistrationTerritoryCommand, CivicProfileDto>
+    ICurrentUser currentUser,
+    ICivicProfileIntIdResolver profileResolver): ICommandHandler<SetRegistrationTerritoryCommand, CivicProfileDto>
 {
     public async ValueTask<CivicProfileDto> Handle(
         SetRegistrationTerritoryCommand command,
@@ -23,7 +23,7 @@ public sealed class SetRegistrationTerritoryCommandHandler(
         ArgumentNullException.ThrowIfNull(command);
 
         CivicUserProfile profile = await RegistrationGuard
-            .LoadAsync(dbContext, currentUser, command.RegistrationToken, cancellationToken)
+            .LoadAsync(profileResolver, currentUser, command.RegistrationToken, cancellationToken)
             .ConfigureAwait(false);
 
         bool voivodeshipExists = await dbContext.Voivodeships
@@ -59,6 +59,6 @@ public sealed class SetRegistrationTerritoryCommandHandler(
 
         await dbContext.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
 
-        return CivicProfileMapper.ToDto(profile);
+        return CivicProfileMapper.ToDto(profile, currentUser.GetUserId());
     }
 }

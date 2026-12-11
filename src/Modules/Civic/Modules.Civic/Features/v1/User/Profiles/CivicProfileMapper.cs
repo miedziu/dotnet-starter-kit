@@ -5,13 +5,13 @@ namespace FSH.Modules.Civic.Features.v1.Profiles;
 
 internal static class CivicProfileMapper
 {
-    public static CivicProfileDto ToDto(CivicUserProfile profile, DateTime? lastProposalCreatedAtUtc = null)
+    public static CivicProfileDto ToDto(CivicUserProfile profile, Guid userId, DateTime? lastProposalCreatedAtUtc = null)
     {
         ArgumentNullException.ThrowIfNull(profile);
 
         DateTime now = DateTime.UtcNow;
         return new CivicProfileDto(
-            profile.Id,
+            userId,
             profile.UserName,
             profile.DisplayName,
             profile.FirstName,

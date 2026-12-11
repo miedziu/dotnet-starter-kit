@@ -22,12 +22,13 @@ internal static class CandidateMine
 
     public static async Task<CivicUserProfile> LoadRegisteredProfileAsync(
         CivicDbContext dbContext,
+        ICivicProfileIntIdResolver profileResolver,
         ICurrentUser currentUser,
         CancellationToken cancellationToken)
     {
         Guid userId = currentUser.GetUserId();
-        CivicUserProfile profile = await CivicProfileIntIdResolver
-            .LoadTrackedProfileAsync(dbContext, userId, cancellationToken)
+        CivicUserProfile profile = await profileResolver
+            .LoadTrackedProfileAsync(userId, cancellationToken)
             .ConfigureAwait(false)
             ?? throw new CustomException(
                 "Complete registration before continuing.",
@@ -53,7 +54,7 @@ internal static class CandidateMine
         CancellationToken cancellationToken)
     {
         IQueryable<Candidate> query = dbContext.Candidates
-            .Where(c => c.UserIntId == profile.IntId && c.ElectionId == electionId);
+            .Where(c => c.UserIntId == profile.Id && c.ElectionId == electionId);
 
         if (includeDeleted)
         {

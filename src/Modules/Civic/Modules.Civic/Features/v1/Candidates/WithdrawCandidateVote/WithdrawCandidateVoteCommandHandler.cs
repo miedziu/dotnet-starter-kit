@@ -12,8 +12,8 @@ namespace FSH.Modules.Civic.Features.v1.Candidates.WithdrawCandidateVote;
 
 public sealed class WithdrawCandidateVoteCommandHandler(
     CivicDbContext dbContext,
-    ICurrentUser currentUser)
-    : ICommandHandler<WithdrawCandidateVoteCommand, MyPointsDto>
+    ICurrentUser currentUser,
+    ICivicProfileIntIdResolver profileResolver): ICommandHandler<WithdrawCandidateVoteCommand, MyPointsDto>
 {
     public async ValueTask<MyPointsDto> Handle(
         WithdrawCandidateVoteCommand command,
@@ -22,8 +22,8 @@ public sealed class WithdrawCandidateVoteCommandHandler(
         ArgumentNullException.ThrowIfNull(command);
 
         Guid userId = currentUser.GetUserId();
-        int? userIntId = await CivicProfileIntIdResolver
-            .ResolveAsync(dbContext, userId, cancellationToken)
+        int? userIntId = await profileResolver
+            .ResolveAsync(userId, cancellationToken)
             .ConfigureAwait(false);
 
         ElectionDefinition? currentElection = CivicElections.CurrentAt(DateTimeOffset.UtcNow);
@@ -43,7 +43,7 @@ public sealed class WithdrawCandidateVoteCommandHandler(
         }
 
         return await CivicPointsCalculator
-            .BuildMyPointsAsync(dbContext, userId, cancellationToken)
+            .BuildMyPointsAsync(dbContext, profileResolver, userId, cancellationToken)
             .ConfigureAwait(false);
     }
 }

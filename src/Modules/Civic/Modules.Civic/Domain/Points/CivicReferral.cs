@@ -7,7 +7,7 @@ namespace FSH.Modules.Civic.Domain;
 /// <see cref="ReferrerUserIntId"/>. Only the referrer user earns points, and referrals
 /// never recurse. The pair itself is the key — there is intentionally no
 /// surrogate id or timestamp, both int ids reference
-/// <see cref="CivicUserProfile.IntId"/> internally.
+/// <c>CivicUserProfile.Id</c> internally.
 /// </summary>
 public sealed class CivicReferral : IGlobalEntity
 {

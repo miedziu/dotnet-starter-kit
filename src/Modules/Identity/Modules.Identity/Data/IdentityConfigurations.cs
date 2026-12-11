@@ -16,6 +16,15 @@ public class ApplicationUserConfig : IEntityTypeConfiguration<FshUser>
             .ToTable("Users", IdentityModuleConstants.SchemaName)
             .IsMultiTenant();
 
+        // Internal surrogate key for cross-module references. The string Id
+        // stays the primary/external key; IntId is DB-generated and unique.
+        builder
+            .Property(u => u.IntId)
+            .ValueGeneratedOnAdd();
+        builder
+            .HasIndex(u => u.IntId)
+            .IsUnique();
+
         builder
             .Property(u => u.ObjectId)
                 .HasMaxLength(256);

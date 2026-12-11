@@ -13,8 +13,8 @@ namespace FSH.Modules.Civic.Features.v1.Candidates.GetCandidateSupport;
 
 public sealed class GetCandidateSupportQueryHandler(
     CivicDbContext dbContext,
-    ICurrentUser currentUser)
-    : IQueryHandler<GetCandidateSupportQuery, CandidateSupportDto>
+    ICurrentUser currentUser,
+    ICivicProfileIntIdResolver profileResolver): IQueryHandler<GetCandidateSupportQuery, CandidateSupportDto>
 {
     public async ValueTask<CandidateSupportDto> Handle(
         GetCandidateSupportQuery query,
@@ -62,8 +62,8 @@ public sealed class GetCandidateSupportQueryHandler(
         int myContribution = 0;
         if (currentUser.IsAuthenticated())
         {
-            int? currentIntId = await CivicProfileIntIdResolver
-                .ResolveAsync(dbContext, currentUser.GetUserId(), cancellationToken)
+            int? currentIntId = await profileResolver
+                .ResolveAsync(currentUser.GetUserId(), cancellationToken)
                 .ConfigureAwait(false);
 
             if (currentIntId is not null && voterIntIds.Contains(currentIntId.Value))

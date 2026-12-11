@@ -6,14 +6,15 @@ using FSH.Modules.Civic.Data;
 using FSH.Modules.Civic.Domain;
 using Mediator;
 using Microsoft.EntityFrameworkCore;
+using FSH.Modules.Civic.Features.v1.Profiles;
 
 namespace FSH.Modules.Civic.Features.v1.Proposals.RestoreProposal;
 
 /// <summary>Moderator-or-Admin restore of a soft-deleted proposal.</summary>
 public sealed class RestoreProposalCommandHandler(
     CivicDbContext dbContext,
-    ICurrentUser currentUser)
-    : ICommandHandler<RestoreProposalCommand, ProposalDto>
+    ICurrentUser currentUser,
+    ICivicProfileIntIdResolver profileResolver): ICommandHandler<RestoreProposalCommand, ProposalDto>
 {
     public async ValueTask<ProposalDto> Handle(
         RestoreProposalCommand command,
@@ -28,7 +29,7 @@ public sealed class RestoreProposalCommandHandler(
             ?? throw new NotFoundException($"Proposal {command.ProposalId} not found.");
 
         CivicUserProfile? viewer = await ProposalModeration
-            .LoadViewerAsync(dbContext, currentUser, tracked: false, cancellationToken)
+            .LoadViewerAsync(dbContext, profileResolver, currentUser, tracked: false, cancellationToken)
             .ConfigureAwait(false);
         bool isAdmin = ProposalDtoFactory.IsAdmin(currentUser);
 

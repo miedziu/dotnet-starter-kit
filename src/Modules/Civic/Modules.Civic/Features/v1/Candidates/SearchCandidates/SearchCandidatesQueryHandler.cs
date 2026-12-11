@@ -13,8 +13,8 @@ namespace FSH.Modules.Civic.Features.v1.Candidates.SearchCandidates;
 
 public sealed class SearchCandidatesQueryHandler(
     CivicDbContext dbContext,
-    ICurrentUser currentUser)
-    : IQueryHandler<SearchCandidatesQuery, PagedResponse<CandidateDto>>
+    ICurrentUser currentUser,
+    ICivicProfileIntIdResolver profileResolver): IQueryHandler<SearchCandidatesQuery, PagedResponse<CandidateDto>>
 {
     public async ValueTask<PagedResponse<CandidateDto>> Handle(
         SearchCandidatesQuery query,
@@ -29,8 +29,7 @@ public sealed class SearchCandidatesQueryHandler(
         string? currentElectionId = currentElection?.Id;
 
         int? viewerUserIntId = currentUser.IsAuthenticated()
-            ? await CivicProfileIntIdResolver.ResolveAsync(
-                    dbContext,
+            ? await profileResolver.ResolveAsync(
                     currentUser.GetUserId(),
                     cancellationToken)
                 .ConfigureAwait(false)

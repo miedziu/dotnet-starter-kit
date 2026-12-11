@@ -10,6 +10,7 @@ using FSH.Modules.Civic.Features.v1.Proposals;
 using FSH.Modules.Civic.Features.v1.Territories;
 using Mediator;
 using Microsoft.EntityFrameworkCore;
+using FSH.Modules.Civic.Features.v1.Profiles;
 
 namespace FSH.Modules.Civic.Features.v1.Profiles.ChangeTerritory;
 
@@ -23,8 +24,8 @@ namespace FSH.Modules.Civic.Features.v1.Profiles.ChangeTerritory;
 /// </summary>
 public sealed class ChangeTerritoryCommandHandler(
     CivicDbContext dbContext,
-    ICurrentUser currentUser)
-    : ICommandHandler<ChangeTerritoryCommand, CivicProfileDto>
+    ICurrentUser currentUser,
+    ICivicProfileIntIdResolver profileResolver): ICommandHandler<ChangeTerritoryCommand, CivicProfileDto>
 {
     public async ValueTask<CivicProfileDto> Handle(
         ChangeTerritoryCommand command,
@@ -38,8 +39,8 @@ public sealed class ChangeTerritoryCommandHandler(
             throw new UnauthorizedException("Changing your territory requires a signed-in account.");
         }
 
-        CivicUserProfile profile = await CivicProfileIntIdResolver
-            .LoadTrackedProfileAsync(dbContext, userId, cancellationToken)
+        CivicUserProfile profile = await profileResolver
+            .LoadTrackedProfileAsync(userId, cancellationToken)
             .ConfigureAwait(false)
             ?? throw new NotFoundException("Civic profile not found.");
 
@@ -58,7 +59,7 @@ public sealed class ChangeTerritoryCommandHandler(
             && profile.CommuneCode == command.CommuneCode;
         if (unchanged)
         {
-            return await ToDtoAsync(profile, cancellationToken).ConfigureAwait(false);
+            return await ToDtoAsync(profile, userId, cancellationToken).ConfigureAwait(false);
         }
 
         District district = await TerritoryValidator
@@ -96,7 +97,7 @@ public sealed class ChangeTerritoryCommandHandler(
 
         await dbContext.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
 
-        return await ToDtoAsync(profile, cancellationToken).ConfigureAwait(false);
+        return await ToDtoAsync(profile, userId, cancellationToken).ConfigureAwait(false);
     }
 
     private async Task DeleteOutOfScopeOpenVotesAsync(
@@ -105,7 +106,7 @@ public sealed class ChangeTerritoryCommandHandler(
         CancellationToken cancellationToken)
     {
         List<ProposalVote> votes = await dbContext.ProposalVotes
-            .Where(v => v.UserIntId == profile.IntId)
+            .Where(v => v.UserIntId == profile.Id)
             .ToListAsync(cancellationToken)
             .ConfigureAwait(false);
         if (votes.Count == 0)
@@ -153,7 +154,7 @@ public sealed class ChangeTerritoryCommandHandler(
 
         Candidate? candidate = await dbContext.Candidates
             .FirstOrDefaultAsync(
-                c => c.UserIntId == profile.IntId && c.ElectionId == currentElection.Id,
+                c => c.UserIntId == profile.Id && c.ElectionId == currentElection.Id,
                 cancellationToken)
             .ConfigureAwait(false);
 
@@ -165,17 +166,18 @@ public sealed class ChangeTerritoryCommandHandler(
 
     private async Task<CivicProfileDto> ToDtoAsync(
         CivicUserProfile profile,
+        Guid userId,
         CancellationToken cancellationToken)
     {
         DateTime? lastProposalCreatedAtUtc = await dbContext.Proposals
             .AsNoTracking()
             .IgnoreQueryFilters()
-            .Where(p => p.AuthorUserIntId == profile.IntId)
+            .Where(p => p.AuthorUserIntId == profile.Id)
             .OrderByDescending(p => p.CreatedAtUtc)
             .Select(p => (DateTime?)p.CreatedAtUtc)
             .FirstOrDefaultAsync(cancellationToken)
             .ConfigureAwait(false);
 
-        return CivicProfileMapper.ToDto(profile, lastProposalCreatedAtUtc);
+        return CivicProfileMapper.ToDto(profile, userId, lastProposalCreatedAtUtc);
     }
 }

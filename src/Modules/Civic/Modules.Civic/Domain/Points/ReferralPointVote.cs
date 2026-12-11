@@ -7,7 +7,7 @@ namespace FSH.Modules.Civic.Domain;
 /// platform value starts at <see cref="MinimumValue"/>; once more than
 /// <see cref="VoteThreshold"/> votes exist the value becomes the rounded
 /// average, clamped to the 10-20 range. Keyed by the voter's internal
-/// <see cref="CivicUserProfile.IntId"/> — one row per user is the key itself.
+/// <c>CivicUserProfile.Id</c> — one row per user is the key itself.
 /// </summary>
 public sealed class ReferralPointVote : IGlobalEntity
 {

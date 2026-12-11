@@ -14,8 +14,8 @@ namespace FSH.Modules.Civic.Features.v1.Candidates.CastCandidateVote;
 
 public sealed class CastCandidateVoteCommandHandler(
     CivicDbContext dbContext,
-    ICurrentUser currentUser)
-    : ICommandHandler<CastCandidateVoteCommand, MyPointsDto>
+    ICurrentUser currentUser,
+    ICivicProfileIntIdResolver profileResolver): ICommandHandler<CastCandidateVoteCommand, MyPointsDto>
 {
     public async ValueTask<MyPointsDto> Handle(
         CastCandidateVoteCommand command,
@@ -41,8 +41,8 @@ public sealed class CastCandidateVoteCommandHandler(
             throw new NotFoundException($"Candidate {command.CandidateId} was not found.");
         }
 
-        int userIntId = await CivicProfileIntIdResolver
-            .ResolveRequiredAsync(dbContext, userId, cancellationToken)
+        int userIntId = await profileResolver
+            .ResolveRequiredAsync(userId, cancellationToken)
             .ConfigureAwait(false);
 
         CandidateVote? existing = await dbContext.CandidateVotes
@@ -64,7 +64,7 @@ public sealed class CastCandidateVoteCommandHandler(
         await dbContext.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
 
         return await CivicPointsCalculator
-            .BuildMyPointsAsync(dbContext, userId, cancellationToken)
+            .BuildMyPointsAsync(dbContext, profileResolver, userId, cancellationToken)
             .ConfigureAwait(false);
     }
 }

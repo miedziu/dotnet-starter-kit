@@ -19,6 +19,10 @@ public sealed class ProposalConfiguration : IEntityTypeConfiguration<Proposal>
         builder.HasIndex(x => x.IsPublished);
         builder.HasIndex(x => new { x.ScopeLevel, x.ScopeId });
         builder.HasIndex(x => x.AuthorUserIntId);
+        builder.HasOne<CivicUserProfile>()
+            .WithMany()
+            .HasForeignKey(x => x.AuthorUserIntId)
+            .OnDelete(DeleteBehavior.Restrict);
         builder.HasIndex(x => x.CreatedAtUtc);
         builder.Ignore(x => x.DomainEvents);
     }

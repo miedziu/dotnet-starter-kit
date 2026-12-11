@@ -11,8 +11,8 @@ namespace FSH.Modules.Civic.Features.v1.Candidates.GetMyCandidate;
 
 public sealed class GetMyCandidateQueryHandler(
     CivicDbContext dbContext,
-    ICurrentUser currentUser)
-    : IQueryHandler<GetMyCandidateQuery, CandidateDto?>
+    ICurrentUser currentUser,
+    ICivicProfileIntIdResolver profileResolver): IQueryHandler<GetMyCandidateQuery, CandidateDto?>
 {
     public async ValueTask<CandidateDto?> Handle(
         GetMyCandidateQuery query,
@@ -21,8 +21,7 @@ public sealed class GetMyCandidateQueryHandler(
         ArgumentNullException.ThrowIfNull(query);
 
         Guid userId = currentUser.GetUserId();
-        int? userIntId = await CivicProfileIntIdResolver.ResolveAsync(
-                dbContext,
+        int? userIntId = await profileResolver.ResolveAsync(
                 userId,
                 cancellationToken)
             .ConfigureAwait(false);

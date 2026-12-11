@@ -7,6 +7,7 @@ using FSH.Modules.Civic.Data;
 using FSH.Modules.Civic.Domain;
 using Mediator;
 using Microsoft.EntityFrameworkCore;
+using FSH.Modules.Civic.Features.v1.Profiles;
 
 namespace FSH.Modules.Civic.Features.v1.Proposals.ChangeProposalEndDate;
 
@@ -17,8 +18,8 @@ namespace FSH.Modules.Civic.Features.v1.Proposals.ChangeProposalEndDate;
 /// </summary>
 public sealed class ChangeProposalEndDateCommandHandler(
     CivicDbContext dbContext,
-    ICurrentUser currentUser)
-    : ICommandHandler<ChangeProposalEndDateCommand, ProposalDto>
+    ICurrentUser currentUser,
+    ICivicProfileIntIdResolver profileResolver): ICommandHandler<ChangeProposalEndDateCommand, ProposalDto>
 {
     public async ValueTask<ProposalDto> Handle(
         ChangeProposalEndDateCommand command,
@@ -40,10 +41,10 @@ public sealed class ChangeProposalEndDateCommandHandler(
         }
 
         CivicUserProfile? viewer = await ProposalModeration
-            .LoadViewerAsync(dbContext, currentUser, tracked: false, cancellationToken)
+            .LoadViewerAsync(dbContext, profileResolver, currentUser, tracked: false, cancellationToken)
             .ConfigureAwait(false);
         bool isAdmin = ProposalDtoFactory.IsAdmin(currentUser);
-        bool isAuthor = viewer is not null && proposal.AuthorUserIntId == viewer.IntId;
+        bool isAuthor = viewer is not null && proposal.AuthorUserIntId == viewer.Id;
 
         if (!isAdmin && !isAuthor && !ProposalModeration.IsModerator(viewer))
         {

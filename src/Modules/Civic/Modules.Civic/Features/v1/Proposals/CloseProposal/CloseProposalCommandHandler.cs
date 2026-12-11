@@ -6,14 +6,15 @@ using FSH.Modules.Civic.Data;
 using FSH.Modules.Civic.Domain;
 using Mediator;
 using Microsoft.EntityFrameworkCore;
+using FSH.Modules.Civic.Features.v1.Profiles;
 
 namespace FSH.Modules.Civic.Features.v1.Proposals.CloseProposal;
 
 /// <summary>Admin override close (endpoint permission-gated to Admins via Proposals.Manage).</summary>
 public sealed class CloseProposalCommandHandler(
     CivicDbContext dbContext,
-    ICurrentUser currentUser)
-    : ICommandHandler<CloseProposalCommand, ProposalDto>
+    ICurrentUser currentUser,
+    ICivicProfileIntIdResolver profileResolver): ICommandHandler<CloseProposalCommand, ProposalDto>
 {
     public async ValueTask<ProposalDto> Handle(
         CloseProposalCommand command,
@@ -30,7 +31,7 @@ public sealed class CloseProposalCommandHandler(
         await dbContext.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
 
         CivicUserProfile? viewer = await ProposalModeration
-            .LoadViewerAsync(dbContext, currentUser, tracked: false, cancellationToken)
+            .LoadViewerAsync(dbContext, profileResolver, currentUser, tracked: false, cancellationToken)
             .ConfigureAwait(false);
         return await ProposalDtoFactory
             .ToDtoAsync(dbContext, proposal, viewer, isAdmin: true, cancellationToken)

@@ -63,7 +63,7 @@ internal static class ProposalDtoFactory
             ? []
             : [.. await dbContext.ProposalVotes
                 .AsNoTracking()
-                .Where(v => v.UserIntId == viewerProfile.IntId && proposalIds.Contains(v.ProposalId))
+                .Where(v => v.UserIntId == viewerProfile.Id && proposalIds.Contains(v.ProposalId))
                 .Select(v => v.ProposalId)
                 .ToListAsync(cancellationToken)
                 .ConfigureAwait(false)];
@@ -88,7 +88,7 @@ internal static class ProposalDtoFactory
             int approveWeight = own.Where(a => a.IsApprove).Sum(a => a.Weight);
             int approveCount = own.Count(a => a.IsApprove && a.Weight > 0);
             int disapproveCount = own.Count(a => !a.IsApprove && a.Weight > 0);
-            bool isAuthor = viewerProfile is not null && proposal.AuthorUserIntId == viewerProfile.IntId;
+            bool isAuthor = viewerProfile is not null && proposal.AuthorUserIntId == viewerProfile.Id;
             bool inScope = ProposalScope.Includes(proposal, viewerProfile);
 
             bool canEdit = isAdmin

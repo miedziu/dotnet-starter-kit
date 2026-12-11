@@ -20,7 +20,6 @@ namespace FSH.Starter.Migrations.PostgreSQL.Civic
                     FullName = table.Column<string>(type: "character varying(160)", maxLength: 160, nullable: false),
                     ElectoralDistrictId = table.Column<Guid>(type: "uuid", nullable: false),
                     ElectionId = table.Column<string>(type: "character varying(64)", maxLength: 64, nullable: false),
-                    UserId = table.Column<Guid>(type: "uuid", nullable: false),
                     UserIntId = table.Column<int>(type: "integer", nullable: false),
                     Party = table.Column<string>(type: "character varying(160)", maxLength: 160, nullable: true),
                     Bio = table.Column<string>(type: "character varying(2000)", maxLength: 2000, nullable: true),
@@ -36,6 +35,13 @@ namespace FSH.Starter.Migrations.PostgreSQL.Civic
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_Candidates", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_Candidates_UserProfiles_UserIntId",
+                        column: x => x.UserIntId,
+                        principalSchema: "civic",
+                        principalTable: "UserProfiles",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
                 });
 
             migrationBuilder.CreateTable(
@@ -52,6 +58,13 @@ namespace FSH.Starter.Migrations.PostgreSQL.Civic
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_CandidateVotes", x => new { x.ElectionId, x.UserIntId });
+                    table.ForeignKey(
+                        name: "FK_CandidateVotes_UserProfiles_UserIntId",
+                        column: x => x.UserIntId,
+                        principalSchema: "civic",
+                        principalTable: "UserProfiles",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
                 });
 
             migrationBuilder.CreateIndex(
@@ -84,6 +97,12 @@ namespace FSH.Starter.Migrations.PostgreSQL.Civic
                 schema: "civic",
                 table: "CandidateVotes",
                 column: "CandidateId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_CandidateVotes_UserIntId",
+                schema: "civic",
+                table: "CandidateVotes",
+                column: "UserIntId");
         }
 
         /// <inheritdoc />

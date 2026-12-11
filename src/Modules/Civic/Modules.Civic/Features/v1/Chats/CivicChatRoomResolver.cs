@@ -1,6 +1,7 @@
 using FSH.Framework.Core.Context;
 using FSH.Framework.Shared.Constants;
 using FSH.Modules.Civic.Data;
+using FSH.Modules.Civic.Features.v1.Profiles;
 using Microsoft.EntityFrameworkCore;
 
 namespace FSH.Modules.Civic.Features.v1.Chats;
@@ -20,7 +21,10 @@ public sealed record ChatRoomContext(
 /// posting is limited to admins and to the caller's own voivodeship, powiat,
 /// commune and electoral district.
 /// </summary>
-public sealed class CivicChatRoomResolver(CivicDbContext dbContext, ICurrentUser currentUser)
+public sealed class CivicChatRoomResolver(
+    CivicDbContext dbContext,
+    ICurrentUser currentUser,
+    ICivicProfileIntIdResolver profileResolver)
 {
     public static readonly string[] Kinds = ["voivodeship", "district", "commune", "electoral"];
 
@@ -48,20 +52,8 @@ public sealed class CivicChatRoomResolver(CivicDbContext dbContext, ICurrentUser
 
         if (userId != Guid.Empty)
         {
-            var profile = await dbContext.UserProfiles
-                .AsNoTracking()
-                .Where(p => p.Id == userId)
-                .Select(p => new
-                {
-                    p.DisplayName,
-                    p.UserName,
-                    p.IsRegistrationComplete,
-                    p.VoivodeshipCode,
-                    p.DistrictCode,
-                    p.CommuneCode,
-                    p.ElectoralDistrictId,
-                })
-                .FirstOrDefaultAsync(cancellationToken)
+            var profile = await profileResolver
+                .LoadProfileAsync(userId, cancellationToken)
                 .ConfigureAwait(false);
 
             if (profile is not null)

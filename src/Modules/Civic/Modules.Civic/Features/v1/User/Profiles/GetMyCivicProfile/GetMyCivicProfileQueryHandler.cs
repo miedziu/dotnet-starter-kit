@@ -2,12 +2,16 @@ using FSH.Framework.Core.Context;
 using FSH.Modules.Civic.Contracts.Dtos;
 using FSH.Modules.Civic.Contracts.v1.Profiles;
 using FSH.Modules.Civic.Data;
+using FSH.Modules.Civic.Features.v1.Profiles;
 using Mediator;
 using Microsoft.EntityFrameworkCore;
 
 namespace FSH.Modules.Civic.Features.v1.Profiles.GetMyCivicProfile;
 
-public sealed class GetMyCivicProfileQueryHandler(CivicDbContext dbContext, ICurrentUser currentUser)
+public sealed class GetMyCivicProfileQueryHandler(
+    CivicDbContext dbContext,
+    ICurrentUser currentUser,
+    ICivicProfileIntIdResolver profileResolver)
     : IQueryHandler<GetMyCivicProfileQuery, CivicProfileDto>
 {
     public async ValueTask<CivicProfileDto> Handle(
@@ -17,9 +21,8 @@ public sealed class GetMyCivicProfileQueryHandler(CivicDbContext dbContext, ICur
         ArgumentNullException.ThrowIfNull(query);
 
         Guid userId = currentUser.GetUserId();
-        var profile = await dbContext.UserProfiles
-            .AsNoTracking()
-            .FirstOrDefaultAsync(p => p.Id == userId, cancellationToken)
+        var profile = await profileResolver
+            .LoadProfileAsync(userId, cancellationToken)
             .ConfigureAwait(false);
 
         if (profile is null)
@@ -40,12 +43,12 @@ public sealed class GetMyCivicProfileQueryHandler(CivicDbContext dbContext, ICur
         DateTime? lastProposalCreatedAtUtc = await dbContext.Proposals
             .AsNoTracking()
             .IgnoreQueryFilters()
-            .Where(p => p.AuthorUserIntId == profile.IntId)
+            .Where(p => p.AuthorUserIntId == profile.Id)
             .OrderByDescending(p => p.CreatedAtUtc)
             .Select(p => (DateTime?)p.CreatedAtUtc)
             .FirstOrDefaultAsync(cancellationToken)
             .ConfigureAwait(false);
 
-        return CivicProfileMapper.ToDto(profile, lastProposalCreatedAtUtc);
+        return CivicProfileMapper.ToDto(profile, userId, lastProposalCreatedAtUtc);
     }
 }

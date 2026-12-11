@@ -10,6 +10,7 @@ Auth (JWT + ASP.NET Identity), users, roles, permissions, sessions, impersonatio
 |---|---|
 | `IUserRegistrationService` | register, external-principal create, email/phone confirm |
 | `IUserProfileService` | get/list/count, update profile, image, existence checks |
+| `IUserIntIdResolver` | bidirectional string↔`IntId` resolution for cross-module internal references (see ADR-0004); `IntId` is never exposed in tokens/DTOs/routes |
 | `IUserStatusService` | activate/deactivate (`DeleteAsync` == deactivate), audited toggles |
 | `IUserRoleService` | role assignment, admin-role guards |
 | `IUserPasswordService` | forgot/reset/change password, history + expiry |

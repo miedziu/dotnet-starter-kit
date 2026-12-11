@@ -24,6 +24,13 @@ namespace FSH.Starter.Migrations.PostgreSQL.Civic
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_ReferralPointVotes", x => x.UserIntId);
+                    table.ForeignKey(
+                        name: "FK_ReferralPointVotes_UserProfiles_UserIntId",
+                        column: x => x.UserIntId,
+                        principalSchema: "civic",
+                        principalTable: "UserProfiles",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
                 });
 
             migrationBuilder.CreateTable(
@@ -37,6 +44,20 @@ namespace FSH.Starter.Migrations.PostgreSQL.Civic
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_Referrals", x => new { x.ReferrerUserIntId, x.NewReferredUserIntId });
+                    table.ForeignKey(
+                        name: "FK_Referrals_UserProfiles_NewReferredUserIntId",
+                        column: x => x.NewReferredUserIntId,
+                        principalSchema: "civic",
+                        principalTable: "UserProfiles",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_Referrals_UserProfiles_ReferrerUserIntId",
+                        column: x => x.ReferrerUserIntId,
+                        principalSchema: "civic",
+                        principalTable: "UserProfiles",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
                 });
 
             migrationBuilder.CreateIndex(

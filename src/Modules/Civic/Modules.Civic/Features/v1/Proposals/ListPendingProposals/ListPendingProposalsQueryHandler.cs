@@ -19,8 +19,8 @@ namespace FSH.Modules.Civic.Features.v1.Proposals.ListPendingProposals;
 /// </summary>
 public sealed class ListPendingProposalsQueryHandler(
     CivicDbContext dbContext,
-    ICurrentUser currentUser)
-    : IQueryHandler<ListPendingProposalsQuery, PagedResponse<ProposalDto>>
+    ICurrentUser currentUser,
+    ICivicProfileIntIdResolver profileResolver): IQueryHandler<ListPendingProposalsQuery, PagedResponse<ProposalDto>>
 {
     public async ValueTask<PagedResponse<ProposalDto>> Handle(
         ListPendingProposalsQuery query,
@@ -37,7 +37,7 @@ public sealed class ListPendingProposalsQueryHandler(
         }
 
         CivicUserProfile? viewer = await ProposalModeration
-            .LoadViewerAsync(dbContext, currentUser, tracked: false, cancellationToken)
+            .LoadViewerAsync(dbContext, profileResolver, currentUser, tracked: false, cancellationToken)
             .ConfigureAwait(false);
         bool isAdmin = ProposalDtoFactory.IsAdmin(currentUser);
         bool isModerator = ProposalModeration.IsModerator(viewer);
@@ -53,7 +53,7 @@ public sealed class ListPendingProposalsQueryHandler(
                 return Empty(page, size);
             }
 
-            int viewerIntId = viewer.IntId;
+            int viewerIntId = viewer.Id;
             int voivodeshipCode = viewer.VoivodeshipCode ?? -1;
             int districtCode = viewer.DistrictCode ?? -1;
             int communeCode = viewer.CommuneCode ?? -1;

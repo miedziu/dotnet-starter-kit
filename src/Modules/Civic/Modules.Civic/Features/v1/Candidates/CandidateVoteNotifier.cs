@@ -19,6 +19,7 @@ namespace FSH.Modules.Civic.Features.v1.Candidates;
 public sealed class CandidateVoteNotifier(
     CivicDbContext dbContext,
     IUserService userService,
+    IUserIntIdResolver identityIntIds,
     IMailService mailService,
     ILogger<CandidateVoteNotifier> logger)
 {
@@ -41,13 +42,6 @@ public sealed class CandidateVoteNotifier(
             return;
         }
 
-        List<Guid> voterUserIds = await dbContext.UserProfiles
-            .AsNoTracking()
-            .Where(p => voterIntIds.Contains(p.IntId))
-            .Select(p => p.Id)
-            .ToListAsync(cancellationToken)
-            .ConfigureAwait(false);
-
         string subject = "Your candidate vote was released";
         string textBody =
             $"The candidate you supported ({candidate.FullName}) is no longer available: {reason}. " +
@@ -56,10 +50,12 @@ public sealed class CandidateVoteNotifier(
             $"<p>{System.Net.WebUtility.HtmlEncode($"The candidate you supported ({candidate.FullName}) is no longer available: {reason}.")}</p>" +
             "<p>Your vote for them is no longer counted. You may now cast your points for another candidate.</p>";
 
-        foreach (Guid voterUserId in voterUserIds)
+        foreach (int voterIntId in voterIntIds)
         {
             try
             {
+                Guid voterUserId = await identityIntIds.GetGuidAsync(voterIntId, cancellationToken)
+                    .ConfigureAwait(false);
                 var user = await userService.GetAsync(voterUserId.ToString(), cancellationToken)
                     .ConfigureAwait(false);
                 if (string.IsNullOrWhiteSpace(user.Email))
@@ -80,8 +76,8 @@ public sealed class CandidateVoteNotifier(
             {
                 logger.LogWarning(
                     ex,
-                    "[Civic] could not email voter {VoterUserId} about released candidate vote for {CandidateId}",
-                    voterUserId,
+                    "[Civic] could not email voter {VoterIntId} about released candidate vote for {CandidateId}",
+                    voterIntId,
                     candidate.Id);
             }
         }

@@ -2,6 +2,7 @@ using Finbuckle.MultiTenant;
 using Finbuckle.MultiTenant.Abstractions;
 using FSH.Framework.Shared.Multitenancy;
 using FSH.Modules.Civic.Data;
+using FSH.Modules.Identity.Contracts.Services;
 using Integration.Tests.Infrastructure;
 using Integration.Tests.Infrastructure.Extensions;
 
@@ -56,11 +57,18 @@ public sealed class CivicRegistrationReferralTests
             .MultiTenantContext = new MultiTenantContext<AppTenantInfo>(assertTenant);
 
         var db = assertScope.ServiceProvider.GetRequiredService<CivicDbContext>();
-        var profileIntIds = await db.UserProfiles
+        var identityIntIds = assertScope.ServiceProvider.GetRequiredService<IUserIntIdResolver>();
+        var profileIntIds = new Dictionary<Guid, int>();
+        foreach (Guid userId in new[] { referrerUserAId, referrerUserBId, newReferredUserId })
+        {
+            profileIntIds[userId] = await identityIntIds.GetIntIdAsync(userId.ToString());
+        }
+
+        var existingProfiles = await db.UserProfiles
             .AsNoTracking()
-            .Where(p => p.Id == referrerUserAId || p.Id == referrerUserBId || p.Id == newReferredUserId)
-            .Select(p => new { p.Id, p.IntId })
-            .ToDictionaryAsync(p => p.Id, p => p.IntId);
+            .Where(p => profileIntIds.Values.Contains(p.Id))
+            .CountAsync();
+        existingProfiles.ShouldBe(3);
 
         profileIntIds.Values.ShouldAllBe(i => i > 0);
 

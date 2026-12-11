@@ -19,8 +19,8 @@ namespace FSH.Modules.Civic.Features.v1.Proposals.SetProposalApproval;
 /// </summary>
 public sealed class SetProposalApprovalCommandHandler(
     CivicDbContext dbContext,
-    ICurrentUser currentUser)
-    : ICommandHandler<SetProposalApprovalCommand, ProposalDto>
+    ICurrentUser currentUser,
+    ICivicProfileIntIdResolver profileResolver): ICommandHandler<SetProposalApprovalCommand, ProposalDto>
 {
     public async ValueTask<ProposalDto> Handle(
         SetProposalApprovalCommand command,
@@ -43,7 +43,7 @@ public sealed class SetProposalApprovalCommandHandler(
 
         bool isAdmin = ProposalDtoFactory.IsAdmin(currentUser);
         CivicUserProfile? viewer = await ProposalModeration
-            .LoadViewerAsync(dbContext, currentUser, tracked: false, cancellationToken)
+            .LoadViewerAsync(dbContext, profileResolver, currentUser, tracked: false, cancellationToken)
             .ConfigureAwait(false);
 
         if (isAdmin)
@@ -58,8 +58,8 @@ public sealed class SetProposalApprovalCommandHandler(
         }
 
         Guid userId = currentUser.GetUserId();
-        CivicUserProfile profile = await CivicProfileIntIdResolver
-            .LoadTrackedProfileAsync(dbContext, userId, cancellationToken)
+        CivicUserProfile profile = await profileResolver
+            .LoadTrackedProfileAsync(userId, cancellationToken)
             .ConfigureAwait(false)
             ?? throw new CustomException(
                 "Complete registration before continuing.",
@@ -74,7 +74,7 @@ public sealed class SetProposalApprovalCommandHandler(
                 HttpStatusCode.BadRequest);
         }
 
-        if (proposal.AuthorUserIntId == profile.IntId)
+        if (proposal.AuthorUserIntId == profile.Id)
         {
             throw new ForbiddenException("You cannot approve your own proposal.");
         }
@@ -87,14 +87,14 @@ public sealed class SetProposalApprovalCommandHandler(
         int weight = Math.Max(0, (int)profile.Reputation);
         ProposalApproval? existing = await dbContext.ProposalApprovals
             .FirstOrDefaultAsync(
-                a => a.ProposalId == proposal.Id && a.UserIntId == profile.IntId,
+                a => a.ProposalId == proposal.Id && a.UserIntId == profile.Id,
                 cancellationToken)
             .ConfigureAwait(false);
 
         if (existing is null)
         {
             dbContext.ProposalApprovals.Add(
-                ProposalApproval.Cast(proposal.Id, profile.IntId, command.Approve, weight));
+                ProposalApproval.Cast(proposal.Id, profile.Id, command.Approve, weight));
         }
         else
         {
@@ -116,7 +116,7 @@ public sealed class SetProposalApprovalCommandHandler(
 
         CivicUserProfile? author = proposal.AuthorUserIntId is { } authorIntId
             ? await dbContext.UserProfiles
-                .FirstOrDefaultAsync(p => p.IntId == authorIntId, cancellationToken)
+                .FirstOrDefaultAsync(p => p.Id == authorIntId, cancellationToken)
                 .ConfigureAwait(false)
             : null;
 

@@ -5,14 +5,15 @@ using FSH.Modules.Civic.Data;
 using FSH.Modules.Civic.Domain;
 using Mediator;
 using Microsoft.EntityFrameworkCore;
+using FSH.Modules.Civic.Features.v1.Profiles;
 
 namespace FSH.Modules.Civic.Features.v1.Candidates.DeleteMyCandidate;
 
 public sealed class DeleteMyCandidateCommandHandler(
     CivicDbContext dbContext,
     ICurrentUser currentUser,
-    CandidateVoteNotifier notifier)
-    : ICommandHandler<DeleteMyCandidateCommand, CandidateDto>
+    CandidateVoteNotifier notifier,
+    ICivicProfileIntIdResolver profileResolver): ICommandHandler<DeleteMyCandidateCommand, CandidateDto>
 {
     public async ValueTask<CandidateDto> Handle(
         DeleteMyCandidateCommand command,
@@ -21,7 +22,7 @@ public sealed class DeleteMyCandidateCommandHandler(
         ArgumentNullException.ThrowIfNull(command);
 
         CivicUserProfile profile = await CandidateMine
-            .LoadRegisteredProfileAsync(dbContext, currentUser, cancellationToken)
+            .LoadRegisteredProfileAsync(dbContext, profileResolver, currentUser, cancellationToken)
             .ConfigureAwait(false);
         ElectionDefinition election = CandidateMine.CurrentElectionOrThrow();
         CandidateMine.ThrowIfElectionEnded(election.Id);
@@ -41,7 +42,7 @@ public sealed class DeleteMyCandidateCommandHandler(
             .ConfigureAwait(false);
 
         return await CandidateDtoFactory
-            .ToDtoAsync(dbContext, candidate, profile.IntId, cancellationToken)
+            .ToDtoAsync(dbContext, candidate, profile.Id, cancellationToken)
             .ConfigureAwait(false);
     }
 }

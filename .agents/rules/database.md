@@ -41,7 +41,7 @@ dotnet ef migrations add {Name} \
 <!-- - **`migrations remove` operates on the snapshot** — run a full build *before* `migrations add` so the snapshot is current, or you can lose the previous migration. -->
 - The DB is **not** migrated at API startup. The `DbMigrator` host is a separate step: `apply` (default), `seed`, `seed-demo` (dev only), `list-pending`; flags `--tenant <id>`, `--catalog-only`, `--seed`. It migrates the tenant catalog first, then each tenant's per-module schema, serialized by a Postgres advisory lock.
 - `dotnet-ef` is pinned in `.config/dotnet-tools.json` — run `dotnet tool restore` first.
-- always update existing migrations OR recreate it with same filename
+- **never create a new migration** — always update existing migrations or recreate them under the same filename; databases in this repo are recreated from seed, applied-migration history is not carried between environments
 
 ## Tests + EF
 

@@ -11,8 +11,8 @@ namespace FSH.Modules.Civic.Features.v1.Points.CastReferralValueVote;
 
 public sealed class CastReferralValueVoteCommandHandler(
     CivicDbContext dbContext,
-    ICurrentUser currentUser)
-    : ICommandHandler<CastReferralValueVoteCommand, MyPointsDto>
+    ICurrentUser currentUser,
+    ICivicProfileIntIdResolver profileResolver): ICommandHandler<CastReferralValueVoteCommand, MyPointsDto>
 {
     public async ValueTask<MyPointsDto> Handle(
         CastReferralValueVoteCommand command,
@@ -21,8 +21,8 @@ public sealed class CastReferralValueVoteCommandHandler(
         ArgumentNullException.ThrowIfNull(command);
 
         Guid userId = currentUser.GetUserId();
-        int userIntId = await CivicProfileIntIdResolver
-            .ResolveRequiredAsync(dbContext, userId, cancellationToken)
+        int userIntId = await profileResolver
+            .ResolveRequiredAsync(userId, cancellationToken)
             .ConfigureAwait(false);
         ReferralPointVote? existing = await dbContext.ReferralPointVotes
             .FirstOrDefaultAsync(v => v.UserIntId == userIntId, cancellationToken)
@@ -40,7 +40,7 @@ public sealed class CastReferralValueVoteCommandHandler(
         await dbContext.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
 
         return await CivicPointsCalculator
-            .BuildMyPointsAsync(dbContext, userId, cancellationToken)
+            .BuildMyPointsAsync(dbContext, profileResolver, userId, cancellationToken)
             .ConfigureAwait(false);
     }
 }

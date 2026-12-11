@@ -3,6 +3,7 @@ using FSH.Modules.Civic.Contracts.Dtos;
 using FSH.Modules.Civic.Contracts.v1.Profiles;
 using FSH.Modules.Civic.Data;
 using FSH.Modules.Civic.Domain;
+using FSH.Modules.Civic.Features.v1.Profiles;
 using Mediator;
 using Microsoft.EntityFrameworkCore;
 
@@ -13,7 +14,9 @@ namespace FSH.Modules.Civic.Features.v1.Profiles.SetReputation;
 /// restore). Forward effects only: past approval snapshots are unchanged and
 /// the target user is not notified.
 /// </summary>
-public sealed class SetReputationCommandHandler(CivicDbContext dbContext)
+public sealed class SetReputationCommandHandler(
+    CivicDbContext dbContext,
+    ICivicProfileIntIdResolver profileResolver)
     : ICommandHandler<SetReputationCommand, CivicProfileDto>
 {
     public async ValueTask<CivicProfileDto> Handle(
@@ -22,8 +25,8 @@ public sealed class SetReputationCommandHandler(CivicDbContext dbContext)
     {
         ArgumentNullException.ThrowIfNull(command);
 
-        CivicUserProfile profile = await dbContext.UserProfiles
-            .FirstOrDefaultAsync(p => p.Id == command.UserId, cancellationToken)
+        CivicUserProfile profile = await profileResolver
+            .LoadTrackedProfileAsync(command.UserId, cancellationToken)
             .ConfigureAwait(false)
             ?? throw new NotFoundException($"Civic profile for user {command.UserId} was not found.");
 
@@ -33,12 +36,12 @@ public sealed class SetReputationCommandHandler(CivicDbContext dbContext)
         DateTime? lastProposalCreatedAtUtc = await dbContext.Proposals
             .AsNoTracking()
             .IgnoreQueryFilters()
-            .Where(p => p.AuthorUserIntId == profile.IntId)
+            .Where(p => p.AuthorUserIntId == profile.Id)
             .OrderByDescending(p => p.CreatedAtUtc)
             .Select(p => (DateTime?)p.CreatedAtUtc)
             .FirstOrDefaultAsync(cancellationToken)
             .ConfigureAwait(false);
 
-        return CivicProfileMapper.ToDto(profile, lastProposalCreatedAtUtc);
+        return CivicProfileMapper.ToDto(profile, command.UserId, lastProposalCreatedAtUtc);
     }
 }

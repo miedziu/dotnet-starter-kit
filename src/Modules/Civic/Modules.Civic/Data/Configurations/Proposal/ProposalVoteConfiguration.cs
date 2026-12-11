@@ -16,5 +16,9 @@ public sealed class ProposalVoteConfiguration : IEntityTypeConfiguration<Proposa
         // friendly response; this key wins any concurrent race.
         builder.HasKey(x => new { x.ProposalId, x.UserIntId });
         builder.HasIndex(x => x.UserIntId);
+        builder.HasOne<CivicUserProfile>()
+            .WithMany()
+            .HasForeignKey(x => x.UserIntId)
+            .OnDelete(DeleteBehavior.Restrict);
     }
 }

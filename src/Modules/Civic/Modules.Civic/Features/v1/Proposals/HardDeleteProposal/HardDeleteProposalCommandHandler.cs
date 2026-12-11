@@ -46,7 +46,7 @@ public sealed class HardDeleteProposalCommandHandler(CivicDbContext dbContext)
         if (proposal.AuthorUserIntId is { } authorIntId)
         {
             CivicUserProfile? author = await dbContext.UserProfiles
-                .FirstOrDefaultAsync(p => p.IntId == authorIntId, cancellationToken)
+                .FirstOrDefaultAsync(p => p.Id == authorIntId, cancellationToken)
                 .ConfigureAwait(false);
             author?.AdjustReputation(-10);
             await dbContext.SaveChangesAsync(cancellationToken).ConfigureAwait(false);

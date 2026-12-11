@@ -6,7 +6,7 @@ namespace FSH.Modules.Civic.Domain;
 /// One user's vote on one proposal. The composite key (ProposalId, UserIntId) is
 /// the source of truth for "one person, one vote" - the handler checks first
 /// for a friendly response, the key wins any race. The voter is referenced by
-/// internal <see cref="CivicUserProfile.IntId"/>; the proposal keeps its public
+/// internal <c>CivicUserProfile.Id</c>; the proposal keeps its public
 /// Guid id.
 /// </summary>
 public sealed class ProposalVote : IGlobalEntity

@@ -13,8 +13,8 @@ namespace FSH.Modules.Civic.Features.v1.Proposals.CreateProposal;
 
 public sealed class CreateProposalCommandHandler(
     CivicDbContext dbContext,
-    ICurrentUser currentUser)
-    : ICommandHandler<CreateProposalCommand, Guid>
+    ICurrentUser currentUser,
+    ICivicProfileIntIdResolver profileResolver): ICommandHandler<CreateProposalCommand, Guid>
 {
     public async ValueTask<Guid> Handle(
         CreateProposalCommand command,
@@ -102,8 +102,8 @@ public sealed class CreateProposalCommandHandler(
         else
         {
             Guid userId = currentUser.GetUserId();
-            CivicUserProfile profile = await CivicProfileIntIdResolver
-                .LoadTrackedProfileAsync(dbContext, userId, cancellationToken)
+            CivicUserProfile profile = await profileResolver
+                .LoadTrackedProfileAsync(userId, cancellationToken)
                 .ConfigureAwait(false)
                 ?? throw new CustomException(
                     "Complete registration before continuing.",
@@ -131,7 +131,7 @@ public sealed class CreateProposalCommandHandler(
             DateTime? lastProposalCreatedAtUtc = await dbContext.Proposals
                 .AsNoTracking()
                 .IgnoreQueryFilters()
-                .Where(p => p.AuthorUserIntId == profile.IntId)
+                .Where(p => p.AuthorUserIntId == profile.Id)
                 .OrderByDescending(p => p.CreatedAtUtc)
                 .Select(p => (DateTime?)p.CreatedAtUtc)
                 .FirstOrDefaultAsync(cancellationToken)
@@ -156,7 +156,7 @@ public sealed class CreateProposalCommandHandler(
                 command.ScopeId,
                 proposalType,
                 proposalType == ProposalType.Dated ? command.EndDateUtc : null,
-                authorUserIntId: profile.IntId,
+                authorUserIntId: profile.Id,
                 creatorReputationWeight: Math.Max(0, (int)profile.Reputation),
                 isPublished: isModeratorSolo);
 

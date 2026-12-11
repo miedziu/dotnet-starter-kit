@@ -8,7 +8,7 @@ public sealed class ReputationAddressCandidateTests
     private static CivicUserProfile CompletedProfile(sbyte? reputation = null)
     {
         CivicUserProfile profile = CivicUserProfile.StartRegistration(
-            Guid.NewGuid(),
+            42,
             "token",
             DateTime.UtcNow.AddHours(1));
         profile.CompleteRegistration("jan.nowak", "Jan", "Nowak");
@@ -24,9 +24,9 @@ public sealed class ReputationAddressCandidateTests
     public void StartRegistration_Reputation_StartsAtOne_AndRequiredNameStartsAtMinus128()
     {
         CivicUserProfile normal = CivicUserProfile.StartRegistration(
-            Guid.NewGuid(), "token", DateTime.UtcNow.AddHours(1));
+            42, "token", DateTime.UtcNow.AddHours(1));
         CivicUserProfile bot = CivicUserProfile.StartRegistration(
-            Guid.NewGuid(), "token", DateTime.UtcNow.AddHours(1), requiredNameFilled: true);
+            43, "token", DateTime.UtcNow.AddHours(1), requiredNameFilled: true);
 
         normal.Reputation.ShouldBe((sbyte)1);
         bot.Reputation.ShouldBe(CivicUserProfile.MinimumReputation);
@@ -113,21 +113,18 @@ public sealed class ReputationAddressCandidateTests
     [Fact]
     public void Candidate_Register_StoresOwnerAndElection()
     {
-        Guid userId = Guid.NewGuid();
         Guid districtId = Guid.NewGuid();
 
         Candidate candidate = Candidate.Register(
             "Jan Nowak",
             districtId,
             "2027-parliamentary",
-            userId,
             userIntId: 42,
             party: null,
             bio: null,
             photoUrl: null,
             email: null);
 
-        candidate.UserId.ShouldBe(userId);
         candidate.UserIntId.ShouldBe(42);
         candidate.ElectionId.ShouldBe("2027-parliamentary");
         candidate.IsActive.ShouldBeTrue();
