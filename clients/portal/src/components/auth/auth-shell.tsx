@@ -45,7 +45,12 @@ export function AuthShell({
 }) {
   const { t } = useTranslation("auth");
   return (
-    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[var(--color-background)] px-5 py-8 sm:py-12">
+    // flex-1 (not min-h-screen): AuthShell renders inside PublicShell's
+    // flex-column <main>, so it grows to fill the space between the
+    // sticky header and the footer and the card stays vertically
+    // centered — a full-screen minimum would stack header + 100vh +
+    // footer and force a scroll on every auth page.
+    <div className="relative flex flex-1 items-center justify-center overflow-hidden bg-[var(--color-background)] px-5 py-8 sm:py-12">
       {/* Atmospheric background — three rose/saffron blur orbs at
           descending opacities. No parallax, no animation — calm. */}
       <div className="pointer-events-none absolute inset-0" aria-hidden>

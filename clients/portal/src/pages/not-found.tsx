@@ -9,8 +9,8 @@ import { Button } from "@/components/ui/button";
  * Mirrors the dentalOS empty-state vocabulary established in
  * entity-shell.tsx's EntityEmpty: a single muted-tile icon, an Outfit
  * headline, a soft body line, and the two primary affordances. Mounted
- * at the root via `path: "*"`, but still inside CommandPaletteProvider —
- * so we can offer "Open command palette" as a second action.
+ * as the `path: "*"` child of PublicShell, so the 404 keeps the main
+ * menu and footer like every other public page.
  */
 export function NotFoundPage() {
   const { t } = useTranslation("common");
@@ -19,7 +19,7 @@ export function NotFoundPage() {
   const requested = location.pathname + location.search;
 
   return (
-    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[var(--color-background)] px-5 py-8 sm:py-12">
+    <div className="relative flex flex-1 items-center justify-center overflow-hidden bg-[var(--color-background)] px-5 py-8 sm:py-12">
       {/* Atmospheric background — same rose/saffron orbs as the auth pages */}
       <div className="pointer-events-none absolute inset-0" aria-hidden>
         <div

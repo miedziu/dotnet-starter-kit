@@ -95,36 +95,23 @@ export const router = createBrowserRouter([
       { path: "about", element: <AboutPage /> },
       { path: "privacy-policy", element: <PrivacyPolicyPage /> },
       { path: "terms", element: <TermsPage /> },
+      // The whole auth flow (register, login, password reset, e-mail
+      // confirmation) lives inside PublicShell too, so the main menu and
+      // footer stay put on every public page — AuthShell only supplies
+      // the centered card, not the chrome.
+      { path: "register", element: withSuspense(<RegisterPage />) },
+      { path: "login", element: withSuspense(<LoginPage />) },
+      { path: "forgot-password", element: withSuspense(<ForgotPasswordPage />) },
+      { path: "reset-password", element: withSuspense(<ResetPasswordPage />) },
+      { path: "confirm-email", element: withSuspense(<ConfirmEmailPage />) },
+      { path: "*", element: withSuspense(<NotFoundPage />) },
     ],
   },
   {
-    path: "/register",
-    element: withSuspense(<RegisterPage />),
-    errorElement: <RouteError />,
-  },
-  {
+    // Referral entry point only records the referrer and forwards to
+    // /register (renders null) — no visible page, so no chrome needed.
     path: "/r/:username",
     element: withSuspense(<ReferralPage />),
-    errorElement: <RouteError />,
-  },
-  {
-    path: "/login",
-    element: withSuspense(<LoginPage />),
-    errorElement: <RouteError />,
-  },
-  {
-    path: "/forgot-password",
-    element: withSuspense(<ForgotPasswordPage />),
-    errorElement: <RouteError />,
-  },
-  {
-    path: "/reset-password",
-    element: withSuspense(<ResetPasswordPage />),
-    errorElement: <RouteError />,
-  },
-  {
-    path: "/confirm-email",
-    element: withSuspense(<ConfirmEmailPage />),
     errorElement: <RouteError />,
   },
   {
@@ -177,5 +164,4 @@ export const router = createBrowserRouter([
   { path: "/app/ustawienia/bezpieczenstwo", element: <LegacyRedirect pattern="/app/settings/security" /> },
   { path: "/app/ustawienia/wyglad", element: <LegacyRedirect pattern="/app/settings/appearance" /> },
   { path: "/app/ustawienia/prywatnosc", element: <LegacyRedirect pattern="/app/settings/privacy" /> },
-  { path: "*", element: withSuspense(<NotFoundPage />) },
 ]);

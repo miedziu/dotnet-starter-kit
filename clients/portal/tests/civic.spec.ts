@@ -185,6 +185,67 @@ test("registration wizard starts on the account step", async ({ page }) => {
   await expect(page.getByLabel("E-mail")).toBeVisible();
 });
 
+test("registration keeps the main menu", async ({ page }) => {
+  await mockCivicApi(page);
+  await page.goto("/register");
+
+  // Regression: /register used to sit outside PublicShell, so clicking
+  // "Zarejestruj się" dropped the whole chrome.
+  await expect(page.getByRole("navigation", { name: "Główna" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Strona główna" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Kandydaci" })).toBeVisible();
+});
+
+test("login, password reset, e-mail confirmation and 404 keep the main menu", async ({ page }) => {
+  await mockCivicApi(page);
+  await page.setViewportSize({ width: 1440, height: 1000 });
+
+  // Regression audit: every public page — not just /register — renders
+  // inside PublicShell. AuthShell supplies only the centered card.
+  const headings: Array<[string, string]> = [
+    ["/login", "Witamy ponownie"],
+    ["/forgot-password", "Zresetuj swoje hasło"],
+    ["/reset-password", "Ten link jest niekompletny"],
+    ["/confirm-email", "Nie udało się potwierdzić adresu e-mail"],
+    ["/nieistnieje-xyz", "Nie znaleziono strony"],
+  ];
+  for (const [path, heading] of headings) {
+    await page.goto(path);
+    await expect(page.getByRole("navigation", { name: "Główna" }), path).toBeVisible();
+    await expect(page.getByRole("heading", { name: heading }), path).toBeVisible();
+  }
+
+  // The auth card fills the <main> between header and footer instead of
+  // stacking its own 100vh on top of the chrome (no forced scroll).
+  await page.goto("/login");
+  await expect(page.getByRole("heading", { name: "Witamy ponownie" })).toBeVisible();
+  const layout = await page.evaluate(() => {
+    const main = document.querySelector("main");
+    const card = main?.firstElementChild;
+    return {
+      mainHeight: main?.getBoundingClientRect().height ?? 0,
+      cardHeight: card?.getBoundingClientRect().height ?? 0,
+      overflow: document.documentElement.scrollHeight - window.innerHeight,
+    };
+  });
+  expect(Math.abs(layout.cardHeight - layout.mainHeight)).toBeLessThan(2);
+  expect(layout.overflow).toBeLessThanOrEqual(0);
+});
+
+test("root scrollbar gutter is stable so the centered menu does not shift between pages", async ({
+  page,
+}) => {
+  await mockCivicApi(page);
+  await page.goto("/");
+
+  // Regression: the root scrollbar appearing/disappearing with page height
+  // changed the viewport width and nudged the centered header sideways.
+  const gutter = await page.evaluate(
+    () => getComputedStyle(document.documentElement).scrollbarGutter,
+  );
+  expect(gutter).toContain("stable");
+});
+
 function fakeJwt(): string {
   const encode = (value: unknown) => Buffer.from(JSON.stringify(value)).toString("base64url");
   return [

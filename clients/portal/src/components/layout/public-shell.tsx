@@ -67,7 +67,12 @@ export function PublicShell() {
         </div>
       </header>
 
-      <main className="flex-1">
+      {/* flex-col so full-height pages (AuthShell card, 404) can claim the
+          space between header and footer with flex-1 instead of stacking
+          their own 100vh. Page roots are single block containers
+          (mx-auto max-w-* or full-width), which stretch/center in a flex
+          column exactly as they did in block flow. */}
+      <main className="flex flex-1 flex-col">
         <Outlet />
       </main>
 
