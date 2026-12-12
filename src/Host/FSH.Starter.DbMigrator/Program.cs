@@ -1,7 +1,9 @@
 using System.Globalization;
 using System.Reflection;
 using FSH.Framework.Eventing;
+using FSH.Framework.Mailing.Services;
 using FSH.Framework.Shared.Multitenancy;
+using FSH.Framework.Storage.Services;
 using FSH.Framework.Web;
 using FSH.Framework.Web.Modules;
 using FSH.Framework.Web.Observability.Logging.Serilog;
@@ -43,7 +45,8 @@ if (cli.Help)
 var builder = Host.CreateApplicationBuilder(args);
 
 // Disable build-time DI validation: auto-on in Development, it walks ALL descriptors incl. handlers this
-// reduced-graph process never invokes (Chat→IHubContext, Identity→IMailService) and throws — false positive.
+// reduced-graph process never invokes (Chat→IHubContext) and throws — false positive. IMailService is
+// stubbed below so mail-dependent services construct; realtime is not, which is why this stays off.
 builder.ConfigureContainer(new DefaultServiceProviderFactory(
     new ServiceProviderOptions { ValidateOnBuild = false, ValidateScopes = false }));
 
@@ -152,6 +155,17 @@ builder.AddModules(moduleAssemblies);
 // TenantProvisioningService needs IJobService, but Hangfire's is gated behind EnableJobs (off here).
 // Provide a throwing no-op so the DI graph resolves; the migration code paths don't enqueue jobs.
 builder.Services.AddSingleton<FSH.Framework.Jobs.Services.IJobService, NoOpJobService>();
+
+// Identity/Civic mail consumers (UserRegistrationService via the IUserService facade) sit in this reduced
+// graph, but mailing is off above (EnableMailing=false) and the migrator never sends email. Provide a
+// throwing no-op so those services construct during initializer enumeration; no migrator path sends mail.
+builder.Services.AddSingleton<IMailService, NoOpMailService>();
+
+// UserProfileService (via the IUserService facade) needs IStorageService, but the default Local provider
+// requires IWebHostEnvironment, which this generic-host process never registers. Replace it with a throwing
+// no-op so the facade constructs during initializer enumeration; no migrator path uses storage.
+builder.Services.RemoveAll<IStorageService>();
+builder.Services.AddSingleton<IStorageService, NoOpStorageService>();
 
 // Strip every BackgroundService (+ TenantStoreInitializerHostedService) before StartAsync: left running they
 // poll/write tables BEFORE Step 1/2 create them (42P01). StartupValidator + Serilog flush IHostedServices stay.
