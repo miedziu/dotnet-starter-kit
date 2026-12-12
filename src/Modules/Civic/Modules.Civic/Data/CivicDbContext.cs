@@ -51,6 +51,14 @@ public sealed class CivicDbContext : BaseDbContext
 
     public DbSet<CandidateVote> CandidateVotes => Set<CandidateVote>();
 
+    public DbSet<Tag> Tags => Set<Tag>();
+
+    public DbSet<ProposalTag> ProposalTags => Set<ProposalTag>();
+
+    public DbSet<CandidateTag> CandidateTags => Set<CandidateTag>();
+
+    public DbSet<CandidateSentimentVote> CandidateSentimentVotes => Set<CandidateSentimentVote>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         ArgumentNullException.ThrowIfNull(modelBuilder);

@@ -50,9 +50,9 @@ const REPRESENTATIVES = {
 
 const PROPOSAL = {
   id: "44444444-4444-4444-4444-444444444444",
-  title: "Publish council voting records",
+  title: "Publikowanie protokołów głosowań rad",
   description:
-    "Require every district council to publish searchable, per-vote records within 30 days of each session.",
+    "Wymagać, aby każda rada powiatu publikowała przeszukiwalne protokoły głosowań imiennych w ciągu 30 dni od każdej sesji.",
   scopeLevel: "Country",
   scopeId: 1,
   scopeName: "Polska",
@@ -73,6 +73,9 @@ const PROPOSAL = {
   approveCount: 0,
   disapproveCount: 0,
   createdAtUtc: "2026-01-01T00:00:00Z",
+  bodyMarkdown: null,
+  tags: [],
+  myVoteIsPublic: false,
 };
 
 async function mockCivicApi(page: Page) {
@@ -87,7 +90,10 @@ async function mockCivicApi(page: Page) {
   await page.route("**/api/v1/civic/proposals**", (route) => {
     const path = new URL(route.request().url()).pathname;
     if (path.endsWith("/vote")) {
-      return route.fulfill({ json: { voteCount: 13, hasVoted: true } });
+      return route.fulfill({ json: { voteCount: 13, hasVoted: true, isPublic: false } });
+    }
+    if (path.endsWith("/voters")) {
+      return route.fulfill({ json: [] });
     }
     if (path.endsWith(`/${PROPOSAL.id}`)) {
       return route.fulfill({ json: PROPOSAL });
@@ -116,30 +122,31 @@ async function mockCivicApi(page: Page) {
   );
 }
 
-test("home page renders the public landing copy and district preview", async ({ page }) => {
+test("home page renders the Polish landing copy and top proposals", async ({ page }) => {
   await mockCivicApi(page);
   await page.goto("/");
 
   await expect(
     page.getByRole("heading", {
-      name: "Choose your candidate. Shape the proposals that matter.",
+      name: "Czas zjednoczyć dobrych ludzi wobec patologii obecnego systemu!",
     }),
   ).toBeVisible();
-  await expect(page.getByText("PL-01")).toBeVisible();
+  await expect(page.getByText("Publikowanie protokołów głosowań rad")).toBeVisible();
+  await expect(page.getByText("Anna Kowalska")).toBeVisible();
 });
 
 test("district list links to a district detail page", async ({ page }) => {
   await mockCivicApi(page);
   await page.goto("/electoral-districts");
 
-  await expect(page.getByRole("heading", { name: "Electoral districts" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Okręgi wyborcze" }).first()).toBeVisible();
   await expect(page.getByText("Okręg wyborczy nr 2")).toBeVisible();
 
   await page.getByText("Okręg wyborczy nr 1").click();
   await expect(page).toHaveURL(/\/electoral-districts\/11111111/);
   // Anonymous visitors must be able to read the unit chat (regression guard:
   // the public read sends no token, so it must not fail client-side).
-  await expect(page.getByText("No messages yet. Be the first to write.")).toBeVisible();
+  await expect(page.getByText("Brak wiadomości. Napisz pierwszy.")).toBeVisible();
 });
 
 test("candidate search shows profiles returned by the public API", async ({ page }) => {
@@ -148,16 +155,16 @@ test("candidate search shows profiles returned by the public API", async ({ page
 
   await expect(page.getByText("Anna Kowalska")).toBeVisible();
   await expect(page.getByText("Partia Przykładowa")).toBeVisible();
-  await expect(page.getByRole("link", { name: "View profile" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Zobacz profil" })).toBeVisible();
 });
 
 test("proposals page lists the public proposals with their vote counts", async ({ page }) => {
   await mockCivicApi(page);
   await page.goto("/proposals");
 
-  await expect(page.getByRole("heading", { name: "Civic proposals" })).toBeVisible();
-  await expect(page.getByText("Publish council voting records")).toBeVisible();
-  await expect(page.getByText("12 votes")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Propozycje obywatelskie" })).toBeVisible();
+  await expect(page.getByText("Publikowanie protokołów głosowań rad")).toBeVisible();
+  await expect(page.getByText("12 głosów")).toBeVisible();
 });
 
 test("proposal detail asks anonymous visitors to sign in before voting", async ({ page }) => {
@@ -165,17 +172,17 @@ test("proposal detail asks anonymous visitors to sign in before voting", async (
   await page.goto(`/proposals/${PROPOSAL.id}`);
 
   await expect(
-    page.getByRole("heading", { name: "Publish council voting records" }),
+    page.getByRole("heading", { name: "Publikowanie protokołów głosowań rad" }),
   ).toBeVisible();
-  await expect(page.getByRole("link", { name: "Sign in to vote" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Zaloguj się, aby głosować" })).toBeVisible();
 });
 
 test("registration wizard starts on the account step", async ({ page }) => {
   await mockCivicApi(page);
   await page.goto("/register");
 
-  await expect(page.getByRole("heading", { name: "Create your account" })).toBeVisible();
-  await expect(page.getByLabel("Email")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Utwórz swoje konto" })).toBeVisible();
+  await expect(page.getByLabel("E-mail")).toBeVisible();
 });
 
 function fakeJwt(): string {
@@ -215,26 +222,26 @@ test("referral links accumulate in the browser, banner names the most recent ref
 
   await page.goto("/r/alice");
   await expect(page).toHaveURL(/\/register$/);
-  await expect(page.getByRole("heading", { name: "Create your account" })).toBeVisible();
-  await expect(page.getByText("You were invited by alice.")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Utwórz swoje konto" })).toBeVisible();
+  await expect(page.getByText("Zaprosił Cię użytkownik alice.")).toBeVisible();
   expect(await page.evaluate(() => localStorage.getItem("fsh.portal.referralUsernames"))).toBe(
     JSON.stringify(["alice"]),
   );
 
   await page.goto("/r/bob");
   await expect(page).toHaveURL(/\/register$/);
-  await expect(page.getByText("You were invited by bob.")).toBeVisible();
+  await expect(page.getByText("Zaprosił Cię użytkownik bob.")).toBeVisible();
   expect(await page.evaluate(() => localStorage.getItem("fsh.portal.referralUsernames"))).toBe(
     JSON.stringify(["alice", "bob"]),
   );
 
-  await page.getByLabel("Email").fill("carol@example.com");
-  await page.getByLabel("Password", { exact: true }).fill("password-123");
-  await page.getByLabel("Confirm password").fill("password-123");
-  await page.getByRole("button", { name: "Continue" }).click();
+  await page.getByLabel("E-mail").fill("carol@example.com");
+  await page.getByLabel("Hasło", { exact: true }).fill("password-123");
+  await page.getByLabel("Potwierdź hasło").fill("password-123");
+  await page.getByRole("button", { name: "Dalej" }).click();
 
   // Step 1 submission advances the wizard to the territory step.
-  await expect(page.getByLabel("Voivodeship")).toBeVisible();
+  await expect(page.getByLabel("Województwo")).toBeVisible();
   expect(submittedBody).toMatchObject({ referralUsernames: ["alice", "bob"] });
 
   // The stored list is never cleared, so a later registration in this browser
@@ -292,6 +299,8 @@ test("profile highlights the last stored referrer user, decrements once, and off
         lastAddressChangeDateUtc: null,
         addressChangeBlockedUntilUtc: null,
         nextProposalAllowedAtUtc: null,
+        proposalVotesPublicByDefault: false,
+        candidateVotesPublicByDefault: false,
       },
     }),
   );
@@ -313,18 +322,19 @@ test("profile highlights the last stored referrer user, decrements once, and off
         candidateId: null,
         candidateName: null,
         candidateVoteReleased: false,
+        candidateVoteIsPublic: false,
       },
     }),
   );
 
   await page.goto("/app/settings/profile");
 
-  await expect(page.getByText("You were referred by bob! Welcome!")).toBeVisible();
-  await expect(page.getByRole("button", { name: "Share link" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Copy link" })).toBeVisible();
+  await expect(page.getByText("Polecił Cię użytkownik bob! Witamy!")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Udostępnij link" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Kopiuj link" })).toBeVisible();
 
   const section = page
-    .getByRole("heading", { name: "Points and votes" })
+    .getByRole("heading", { name: "Punkty i głosy" })
     .locator("xpath=ancestor::section[1]");
   await expect(section).toHaveClass(/ring-2/);
 

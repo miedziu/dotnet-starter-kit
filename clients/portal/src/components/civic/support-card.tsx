@@ -89,6 +89,25 @@ export function CandidateSupportCard({ candidateId }: { candidateId: string }) {
           {t("points.supportBody")}
         </p>
 
+        {support.data?.publicVoters && support.data.publicVoters.length > 0 ? (
+          <div className="mt-4">
+            <h3 className="text-sm font-medium">Publiczne poparcie</h3>
+            <ul className="mt-2 space-y-1.5">
+              {support.data.publicVoters.map((voter, index) => (
+                <li
+                  key={`${voter.name}-${index}`}
+                  className="flex items-center justify-between gap-2 text-sm"
+                >
+                  <span>{voter.name}</span>
+                  <span className="tabular-nums text-[var(--color-muted-foreground)]">
+                    {voter.points} pkt
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
+
         {isAuthenticated ? (
           supporting ? (
             <div className="mt-4 flex flex-wrap items-center gap-2">

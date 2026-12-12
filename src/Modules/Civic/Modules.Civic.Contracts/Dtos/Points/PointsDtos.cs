@@ -16,6 +16,7 @@ namespace FSH.Modules.Civic.Contracts.Dtos;
 /// <param name="CandidateId">Candidate of the caller's current-election vote row, when one exists.</param>
 /// <param name="CandidateName">Display name of that candidate.</param>
 /// <param name="CandidateVoteReleased">Whether that vote's candidate is withdrawn/deleted, so the vote is released but retained.</param>
+/// <param name="CandidateVoteIsPublic">Whether the caller's vote is publicly attributed.</param>
 public sealed record MyPointsDto(
     int Balance,
     int BasePoints,
@@ -26,7 +27,8 @@ public sealed record MyPointsDto(
     int? MyReferralVote,
     Guid? CandidateId,
     string? CandidateName,
-    bool CandidateVoteReleased);
+    bool CandidateVoteReleased,
+    bool CandidateVoteIsPublic = false);
 
 /// <summary>Public support totals for one candidate. Uncounted (withdrawn) candidates report zeros.</summary>
 public sealed record CandidateSupportDto(
@@ -34,4 +36,9 @@ public sealed record CandidateSupportDto(
     string CandidateName,
     int VoterCount,
     int TotalPoints,
-    int MyContribution);
+    int MyContribution,
+    IReadOnlyList<CandidatePublicVoterDto>? PublicVoters = null,
+    bool MyVoteIsPublic = false);
+
+/// <summary>One publicly attributed CandidateVote with its derived points contribution.</summary>
+public sealed record CandidatePublicVoterDto(string Name, int Points);

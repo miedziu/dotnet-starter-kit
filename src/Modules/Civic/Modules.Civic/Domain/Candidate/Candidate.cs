@@ -27,6 +27,9 @@ public sealed class Candidate : AggregateRoot<Guid>, IGlobalEntity, ISoftDeletab
 
     public string? Bio { get; private set; }
 
+    /// <summary>Optional long-form markdown body, rendered sanitized.</summary>
+    public string? BodyMarkdown { get; private set; }
+
     public string? PhotoUrl { get; private set; }
 
     public string? Email { get; private set; }
@@ -55,7 +58,8 @@ public sealed class Candidate : AggregateRoot<Guid>, IGlobalEntity, ISoftDeletab
         string? party,
         string? bio,
         string? photoUrl,
-        string? email)
+        string? email,
+        string? bodyMarkdown = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(fullName);
         ArgumentException.ThrowIfNullOrWhiteSpace(electionId);
@@ -71,6 +75,7 @@ public sealed class Candidate : AggregateRoot<Guid>, IGlobalEntity, ISoftDeletab
             UserIntId = userIntId,
             Party = party?.Trim(),
             Bio = bio?.Trim(),
+            BodyMarkdown = NormalizeBodyMarkdown(bodyMarkdown),
             PhotoUrl = photoUrl?.Trim(),
             Email = email?.Trim(),
             CreatedAtUtc = DateTime.UtcNow,
@@ -83,17 +88,22 @@ public sealed class Candidate : AggregateRoot<Guid>, IGlobalEntity, ISoftDeletab
         string? party,
         string? bio,
         string? photoUrl,
-        string? email)
+        string? email,
+        string? bodyMarkdown = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(fullName);
 
         FullName = fullName.Trim();
         Party = party?.Trim();
         Bio = bio?.Trim();
+        BodyMarkdown = NormalizeBodyMarkdown(bodyMarkdown);
         PhotoUrl = photoUrl?.Trim();
         Email = email?.Trim();
         UpdatedAtUtc = DateTime.UtcNow;
     }
+
+    internal static string? NormalizeBodyMarkdown(string? bodyMarkdown) =>
+        string.IsNullOrWhiteSpace(bodyMarkdown) ? null : bodyMarkdown.Trim();
 
     /// <summary>Moves the candidacy to a new electoral district after an approved address change.</summary>
     public void MoveElectoralDistrict(Guid electoralDistrictId)

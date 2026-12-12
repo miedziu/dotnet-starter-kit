@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -6,7 +7,9 @@ import { toast } from "sonner";
 import {
   changeProposalEndDate,
   closeProposal,
+  getMyCivicProfile,
   getProposal,
+  getProposalPublicVoters,
   hardDeleteProposal,
   reopenProposal,
   setProposalApproval,
@@ -22,6 +25,15 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Switch } from "@/components/ui/switch";
+import { MarkdownBody } from "@/components/civic/markdown-body";
+
+function parseTags(value: string): string[] {
+  return value
+    .split(",")
+    .map((tag) => tag.trim())
+    .filter(Boolean);
+}
 
 export function ProposalDetailPage() {
   const { t } = useTranslation("civic");
@@ -51,8 +63,12 @@ export function ProposalDetailPage() {
     onError: mutationError,
   });
   const edit = useMutation({
-    mutationFn: (input: { title: string; description: string }) =>
-      updateProposal(proposalId, input),
+    mutationFn: (input: {
+      title: string;
+      description: string;
+      bodyMarkdown?: string | null;
+      tags?: string[] | null;
+    }) => updateProposal(proposalId, input),
     onSuccess: (next) => {
       toast.success(t("proposal.saved"));
       applyProposal(next);
@@ -107,15 +123,72 @@ export function ProposalDetailPage() {
     enabled: Boolean(proposalId),
   });
 
+  const profile = useQuery({
+    queryKey: ["civic", "profile", "me"],
+    queryFn: getMyCivicProfile,
+    enabled: isAuthenticated,
+  });
+
+  const publicVoters = useQuery({
+    queryKey: ["civic", "proposal", proposalId, "public-voters"],
+    queryFn: () => getProposalPublicVoters(proposalId),
+    enabled: Boolean(proposalId),
+  });
+
+  // Seed the public-vote switch once per proposal/viewer/voted state: the
+  // server value when voted, otherwise the profile default (false until known).
+  const [voteIsPublic, setVoteIsPublic] = useState(false);
+  const [voteSeedKey, setVoteSeedKey] = useState<string | null>(null);
+  const loadedProposal = proposal.data;
+  const seedKey = loadedProposal
+    ? `${proposalId}:${user?.id ?? "anonymous"}:${loadedProposal.hasVoted ? "voted" : "idle"}`
+    : null;
+  if (
+    loadedProposal &&
+    seedKey &&
+    voteSeedKey !== seedKey &&
+    !(!loadedProposal.hasVoted && isAuthenticated && profile.isLoading)
+  ) {
+    setVoteSeedKey(seedKey);
+    setVoteIsPublic(
+      loadedProposal.hasVoted
+        ? loadedProposal.myVoteIsPublic
+        : (profile.data?.proposalVotesPublicByDefault ?? false),
+    );
+  }
+
   const vote = useMutation({
-    mutationFn: (voted: boolean) => setProposalVote(proposalId, voted),
+    mutationFn: (input: { voted: boolean; isPublic: boolean }) =>
+      setProposalVote(proposalId, input.voted, input.isPublic),
     onSuccess: (result) => {
-      queryClient.setQueryData<ProposalDto>(["civic", "proposal", proposalId, user?.id ?? "anonymous"], (current) =>
-        current
-          ? { ...current, voteCount: result.voteCount, hasVoted: result.hasVoted }
-          : current,
+      queryClient.setQueryData<ProposalDto>(
+        ["civic", "proposal", proposalId, user?.id ?? "anonymous"],
+        (current) =>
+          current
+            ? {
+                ...current,
+                voteCount: result.voteCount,
+                hasVoted: result.hasVoted,
+                myVoteIsPublic: result.isPublic,
+              }
+            : current,
       );
+      void queryClient.invalidateQueries({
+        queryKey: ["civic", "proposal", proposalId],
+      });
       void queryClient.invalidateQueries({ queryKey: ["civic", "proposals"] });
+    },
+    onError: () => {
+      // Revert a failed visibility toggle to the server-known value.
+      const current = queryClient.getQueryData<ProposalDto>([
+        "civic",
+        "proposal",
+        proposalId,
+        user?.id ?? "anonymous",
+      ]);
+      if (current?.hasVoted) {
+        setVoteIsPublic(current.myVoteIsPublic);
+      }
     },
   });
 
@@ -176,6 +249,25 @@ export function ProposalDetailPage() {
           <h1 className="mt-4 font-display text-2xl font-semibold tracking-tight">{d.title}</h1>
           <p className="mt-3 whitespace-pre-line text-sm leading-relaxed">{d.description}</p>
 
+          {d.tags?.length ? (
+            <ul className="mt-3 flex flex-wrap gap-1" aria-label="Etykiety">
+              {d.tags.map((tag) => (
+                <li
+                  key={tag}
+                  className="rounded-full bg-[var(--color-primary-soft)] px-2 py-0.5 text-[11px] font-medium text-[var(--color-primary)]"
+                >
+                  {tag}
+                </li>
+              ))}
+            </ul>
+          ) : null}
+
+          {d.bodyMarkdown ? (
+            <div className="mt-4">
+              <MarkdownBody markdown={d.bodyMarkdown} />
+            </div>
+          ) : null}
+
           {!d.isPublished ? (
             <div className="mt-5 rounded-lg border border-[var(--color-border)] bg-[var(--color-muted)] p-4">
               <p className="text-sm font-medium">
@@ -222,6 +314,9 @@ export function ProposalDetailPage() {
                 edit.mutate({
                   title: String(form.get("title") ?? "").trim(),
                   description: String(form.get("description") ?? "").trim(),
+                  bodyMarkdown:
+                    String(form.get("bodyMarkdown") ?? "").trim() || null,
+                  tags: parseTags(String(form.get("tags") ?? "")),
                 });
               }}
             >
@@ -234,6 +329,31 @@ export function ProposalDetailPage() {
                 defaultValue={d.description}
                 className="h-28 w-full rounded-md border border-[var(--color-input)] bg-[var(--color-card)] px-3 py-2 text-sm"
               />
+              <label className="grid gap-1 text-sm">
+                <span className="text-[var(--color-muted-foreground)]">
+                  Treść szczegółowa (Markdown, opcjonalnie)
+                </span>
+                <textarea
+                  name="bodyMarkdown"
+                  maxLength={20000}
+                  defaultValue={d.bodyMarkdown ?? ""}
+                  className="h-32 w-full rounded-md border border-[var(--color-input)] bg-[var(--color-card)] px-3 py-2 text-sm"
+                />
+              </label>
+              <label className="grid gap-1 text-sm">
+                <span className="text-[var(--color-muted-foreground)]">
+                  Etykiety (po przecinku)
+                </span>
+                <Input
+                  name="tags"
+                  defaultValue={(d.tags ?? []).join(", ")}
+                  aria-label="Etykiety (po przecinku)"
+                  className="h-10"
+                />
+                <span className="text-xs text-[var(--color-muted-foreground)]">
+                  np. drogi, oświetlenie
+                </span>
+              </label>
               <Button type="submit" size="sm" disabled={moderationBusy}>
                 {edit.isPending ? <Loader2 className="size-4 animate-spin" aria-hidden /> : null}
                 {t("proposal.saveCta")}
@@ -310,6 +430,23 @@ export function ProposalDetailPage() {
             </div>
           ) : null}
 
+          {isAuthenticated ? (
+            <div className="mt-6 flex items-center justify-between gap-4 border-t border-[var(--color-border)] pt-5">
+              <span className="text-sm font-medium">Publiczny głos</span>
+              <Switch
+                aria-label="Publiczny głos"
+                checked={voteIsPublic}
+                disabled={vote.isPending || !d.isOpen}
+                onCheckedChange={(next) => {
+                  setVoteIsPublic(next);
+                  if (d.hasVoted) {
+                    vote.mutate({ voted: true, isPublic: next });
+                  }
+                }}
+              />
+            </div>
+          ) : null}
+
           <div className="mt-6 flex flex-col gap-2 border-t border-[var(--color-border)] pt-5 sm:flex-row sm:items-center sm:justify-between">
             <p className="text-xs text-[var(--color-muted-foreground)]">
               {signedOut ? t("proposal.signInToVote") : t("proposal.oneVote")}
@@ -327,7 +464,9 @@ export function ProposalDetailPage() {
                 type="button"
                 variant={d.hasVoted ? "outline" : "default"}
                 disabled={vote.isPending || !d.isOpen}
-                onClick={() => vote.mutate(!d.hasVoted)}
+                onClick={() =>
+                  vote.mutate({ voted: !d.hasVoted, isPublic: voteIsPublic })
+                }
               >
                 {d.hasVoted ? (
                   <Check className="size-4" aria-hidden />
@@ -343,6 +482,22 @@ export function ProposalDetailPage() {
             <p role="alert" className="mt-3 text-xs text-[var(--color-destructive)]">
               {t("proposal.voteError")}
             </p>
+          ) : null}
+
+          {publicVoters.data?.length ? (
+            <div className="mt-5 border-t border-[var(--color-border)] pt-5">
+              <h2 className="text-sm font-medium">Głosy publiczne</h2>
+              <ul className="mt-2 flex flex-wrap gap-1.5">
+                {publicVoters.data.map((voter, index) => (
+                  <li
+                    key={`${voter.name}-${index}`}
+                    className="rounded-full bg-[var(--color-primary-soft)] px-2.5 py-1 text-xs font-medium text-[var(--color-primary)]"
+                  >
+                    {voter.name}
+                  </li>
+                ))}
+              </ul>
+            </div>
           ) : null}
         </CardContent>
       </Card>

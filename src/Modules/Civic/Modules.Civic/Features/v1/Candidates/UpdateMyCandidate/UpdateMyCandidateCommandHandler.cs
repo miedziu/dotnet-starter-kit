@@ -27,7 +27,15 @@ public sealed class UpdateMyCandidateCommandHandler(
             .LoadMineAsync(dbContext, profile, election.Id, includeDeleted: false, cancellationToken)
             .ConfigureAwait(false);
 
-        candidate.Update(command.FullName, command.Party, command.Bio, command.PhotoUrl, command.Email);
+        candidate.Update(
+            command.FullName,
+            command.Party,
+            command.Bio,
+            command.PhotoUrl,
+            command.Email,
+            command.BodyMarkdown);
+        await Proposals.TagSync.SyncCandidateTagsAsync(dbContext, candidate.Id, command.Tags, cancellationToken)
+            .ConfigureAwait(false);
         await dbContext.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
 
         return await CandidateDtoFactory

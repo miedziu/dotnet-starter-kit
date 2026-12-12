@@ -14,13 +14,15 @@ namespace FSH.Modules.Civic.Contracts.v1.Candidates;
 /// <param name="PageSize">Page size (max 100).</param>
 /// <param name="SortBy">One of: name | district | created.</param>
 /// <param name="SortDir">One of: asc | desc.</param>
+/// <param name="Tag">Normalized tag filter, when set.</param>
 public sealed record SearchCandidatesQuery(
     string? Search = null,
     Guid? ElectoralDistrictId = null,
     int PageNumber = 1,
     int PageSize = 20,
     string? SortBy = null,
-    string? SortDir = null) : IQuery<PagedResponse<CandidateDto>>;
+    string? SortDir = null,
+    string? Tag = null) : IQuery<PagedResponse<CandidateDto>>;
 
 /// <summary>Fetch one candidate profile. Public.</summary>
 /// <param name="CandidateId">Profile identifier.</param>
@@ -40,13 +42,17 @@ public sealed record GetMyCandidateQuery : IQuery<CandidateDto?>;
 /// <param name="PhotoUrl">Profile photo URL.</param>
 /// <param name="Email">Public contact email.</param>
 /// <param name="CastVoteOnMe">When true (default), the caller's CandidateVote moves to this new profile.</param>
+/// <param name="BodyMarkdown">Optional long-form markdown body.</param>
+/// <param name="Tags">Tags to attach (normalized server-side, max 10).</param>
 public sealed record CreateCandidateCommand(
     string FullName,
     string? Party = null,
     string? Bio = null,
     string? PhotoUrl = null,
     string? Email = null,
-    bool CastVoteOnMe = true) : ICommand<Guid>;
+    bool CastVoteOnMe = true,
+    string? BodyMarkdown = null,
+    IReadOnlyList<string>? Tags = null) : ICommand<Guid>;
 
 /// <summary>Update the caller's own candidate profile fields.</summary>
 public sealed record UpdateMyCandidateCommand(
@@ -54,7 +60,9 @@ public sealed record UpdateMyCandidateCommand(
     string? Party = null,
     string? Bio = null,
     string? PhotoUrl = null,
-    string? Email = null) : ICommand<CandidateDto>;
+    string? Email = null,
+    string? BodyMarkdown = null,
+    IReadOnlyList<string>? Tags = null) : ICommand<CandidateDto>;
 
 /// <summary>Withdraw the caller's candidate profile (inactive; votes retained but uncounted).</summary>
 public sealed record WithdrawMyCandidateCommand : ICommand<CandidateDto>;
@@ -67,7 +75,10 @@ public sealed record DeleteMyCandidateCommand : ICommand<CandidateDto>;
 
 /// <summary>Commit the caller's whole points balance to one candidate in the current election.</summary>
 /// <param name="CandidateId">Chosen candidate.</param>
-public sealed record CastCandidateVoteCommand(Guid CandidateId) : ICommand<MyPointsDto>;
+/// <param name="IsPublic">Public attribution override; null uses the caller's setting.</param>
+public sealed record CastCandidateVoteCommand(
+    Guid CandidateId,
+    bool? IsPublic = null) : ICommand<MyPointsDto>;
 
 /// <summary>Withdraw the caller's CandidateVote in the current election and free the balance.</summary>
 public sealed record WithdrawCandidateVoteCommand : ICommand<MyPointsDto>;

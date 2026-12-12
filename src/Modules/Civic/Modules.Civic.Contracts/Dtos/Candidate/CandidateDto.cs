@@ -17,6 +17,8 @@ namespace FSH.Modules.Civic.Contracts.Dtos;
 /// <param name="IsMine">Whether the caller owns this candidate profile.</param>
 /// <param name="IsElectionEnded">Whether this candidacy's election has ended (frozen for retrospection).</param>
 /// <param name="CreatedAtUtc">When the profile was registered.</param>
+/// <param name="BodyMarkdown">Optional long-form markdown body, rendered sanitized.</param>
+/// <param name="Tags">Normalized tags attached to the candidate.</param>
 public sealed record CandidateDto(
     Guid Id,
     string FullName,
@@ -31,4 +33,6 @@ public sealed record CandidateDto(
     string ElectionId,
     bool IsMine,
     bool IsElectionEnded,
-    DateTime CreatedAtUtc);
+    DateTime CreatedAtUtc,
+    string? BodyMarkdown = null,
+    IReadOnlyList<string>? Tags = null);

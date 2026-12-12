@@ -15,6 +15,14 @@ using FSH.Modules.Civic.Features.v1.Candidates.SearchCandidates;
 using FSH.Modules.Civic.Features.v1.Candidates.UpdateMyCandidate;
 using FSH.Modules.Civic.Features.v1.Candidates.WithdrawCandidateVote;
 using FSH.Modules.Civic.Features.v1.Candidates.WithdrawMyCandidate;
+using FSH.Modules.Civic.Features.v1.Candidates.CastCandidateSentiment;
+using FSH.Modules.Civic.Features.v1.Candidates.DeleteAdminCandidateSentiment;
+using FSH.Modules.Civic.Features.v1.Candidates.DeleteAdminCandidateSentimentNote;
+using FSH.Modules.Civic.Features.v1.Candidates.GetCandidateSentiment;
+using FSH.Modules.Civic.Features.v1.Candidates.ListAdminCandidateSentiment;
+using FSH.Modules.Civic.Features.v1.Candidates.ListCandidateSentimentNotes;
+using FSH.Modules.Civic.Features.v1.Candidates.UpdateAdminCandidateSentimentNote;
+using FSH.Modules.Civic.Features.v1.Candidates.WithdrawCandidateSentiment;
 using FSH.Modules.Civic.Features.v1.Chats;
 using FSH.Modules.Civic.Features.v1.Chats.GetChatMessages;
 using FSH.Modules.Civic.Features.v1.Chats.PostChatMessage;
@@ -26,10 +34,12 @@ using FSH.Modules.Civic.Features.v1.Profiles;
 using FSH.Modules.Civic.Features.v1.Profiles.ChangeTerritory;
 using FSH.Modules.Civic.Features.v1.Profiles.GetMyCivicProfile;
 using FSH.Modules.Civic.Features.v1.Profiles.SetReputation;
+using FSH.Modules.Civic.Features.v1.Profiles.SetVoteVisibilityDefaults;
 using FSH.Modules.Civic.Features.v1.Proposals.ChangeProposalEndDate;
 using FSH.Modules.Civic.Features.v1.Proposals.CloseProposal;
 using FSH.Modules.Civic.Features.v1.Proposals.CreateProposal;
 using FSH.Modules.Civic.Features.v1.Proposals.GetProposalById;
+using FSH.Modules.Civic.Features.v1.Proposals.GetProposalPublicVoters;
 using FSH.Modules.Civic.Features.v1.Proposals.HardDeleteProposal;
 using FSH.Modules.Civic.Features.v1.Proposals.ListPendingProposals;
 using FSH.Modules.Civic.Features.v1.Proposals.ReopenProposal;
@@ -48,6 +58,7 @@ using FSH.Modules.Civic.Features.v1.Territories.GetCountries;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Hosting;
@@ -75,8 +86,11 @@ public sealed class CivicModule : IModule
         builder.Services.AddScoped<ICivicProfileIntIdResolver, CivicProfileIntIdResolver>();
         builder.Services.AddScoped<Features.v1.Candidates.CandidateVoteNotifier>();
 
-        // Chat is intentionally process-local: a singleton ring buffer per room.
-        builder.Services.AddSingleton<ICivicChatStore, InMemoryCivicChatStore>();
+        // Chat is process-local: ephemeral rooms stay in memory, powiat/gmina
+        // rooms persist to CSV files under Civic:ChatDirectory (ADR-0007).
+        builder.Services.AddSingleton<ICivicChatStore>(sp => new InMemoryCivicChatStore(
+            sp.GetService<IConfiguration>()?["Civic:ChatDirectory"]
+            ?? Path.Combine(sp.GetRequiredService<IHostEnvironment>().ContentRootPath, "data", "chat")));
         builder.Services.AddScoped<CivicChatRoomResolver>();
 
         builder.Services.AddHealthChecks()
@@ -126,6 +140,7 @@ public sealed class CivicModule : IModule
         group.MapFinalizeRegistrationEndpoint();
         group.MapGetMyCivicProfileEndpoint();
         group.MapChangeTerritoryEndpoint();
+        group.MapSetVoteVisibilityDefaultsEndpoint();
         group.MapSetReputationEndpoint();
 
         // Proposal concern (literal /pending before {id} catch-alls).
@@ -142,6 +157,7 @@ public sealed class CivicModule : IModule
         group.MapRestoreProposalEndpoint();
         group.MapDeleteProposalHardEndpoint();
         group.MapSetProposalVoteEndpoint();
+        group.MapGetProposalPublicVotersEndpoint();
 
         // Candidate concern.
         group.MapSearchCandidatesEndpoint();
@@ -155,6 +171,14 @@ public sealed class CivicModule : IModule
         group.MapSetCandidateVoteEndpoint();
         group.MapDeleteCandidateVoteEndpoint();
         group.MapGetCandidateSupportEndpoint();
+        group.MapGetCandidateSentimentEndpoint();
+        group.MapSetCandidateSentimentEndpoint();
+        group.MapDeleteCandidateSentimentEndpoint();
+        group.MapListCandidateSentimentNotesEndpoint();
+        group.MapListAdminCandidateSentimentEndpoint();
+        group.MapUpdateAdminCandidateSentimentNoteEndpoint();
+        group.MapDeleteAdminCandidateSentimentNoteEndpoint();
+        group.MapDeleteAdminCandidateSentimentEndpoint();
 
         // Points concern.
         group.MapGetMyPointsEndpoint();

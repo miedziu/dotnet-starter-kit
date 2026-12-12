@@ -3,6 +3,7 @@ import type { ParseKeys } from "i18next";
 import { useTranslation } from "react-i18next";
 import {
   ChevronRight,
+  Eye,
   Palette,
   Settings as SettingsIcon,
   Shield,
@@ -28,9 +29,10 @@ type Tab = {
 };
 
 const TABS: Tab[] = [
-  { to: "/settings/profile", labelKey: "tab.profile.label", hintKey: "tab.profile.hint", icon: UserRound },
-  { to: "/settings/security", labelKey: "tab.security.label", hintKey: "tab.security.hint", icon: Shield },
-  { to: "/settings/appearance", labelKey: "tab.appearance.label", hintKey: "tab.appearance.hint", icon: Palette },
+  { to: "/app/settings/profile", labelKey: "tab.profile.label", hintKey: "tab.profile.hint", icon: UserRound },
+  { to: "/app/settings/privacy", labelKey: "tab.privacy.label", hintKey: "tab.privacy.hint", icon: Eye },
+  { to: "/app/settings/security", labelKey: "tab.security.label", hintKey: "tab.security.hint", icon: Shield },
+  { to: "/app/settings/appearance", labelKey: "tab.appearance.label", hintKey: "tab.appearance.hint", icon: Palette },
 ];
 
 const pad2 = (n: number) => n.toString().padStart(2, "0");

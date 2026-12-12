@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Coins, Gift, Link2, Minus, Plus, Share2, Vote } from "lucide-react";
 import { toast } from "sonner";
 import {
+  castCandidateVote,
   castReferralValueVote,
   getMyCivicProfile,
   getMyPoints,
@@ -12,6 +13,7 @@ import {
 import { ApiRequestError } from "@/lib/api-client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Switch } from "@/components/ui/switch";
 import { SettingsSection } from "@/pages/settings/settings-layout";
 import {
   checkReferralHighlight,
@@ -82,7 +84,18 @@ export function PointsPanel() {
     onError: (e) => toast.error(message(e, t("points.withdrawError"))),
   });
 
+  const candidateVisibility = useMutation({
+    mutationFn: (arg: { candidateId: string; isPublic: boolean }) =>
+      castCandidateVote(arg.candidateId, arg.isPublic),
+    onSuccess: () => {
+      toast.success("Zapisano");
+      refresh();
+    },
+    onError: (e) => toast.error(message(e, t("points.supportError"))),
+  });
+
   const data = points.data;
+  const candidateId = data?.candidateId ?? null;
   const value = proposed ?? data?.myReferralVote ?? MIN_VALUE;
   const referralLink =
     typeof window !== "undefined" && profile.data?.userName
@@ -242,21 +255,38 @@ export function PointsPanel() {
         <div className="mt-4 rounded-lg border border-[var(--color-border)] p-4">
           <p className="text-sm font-medium">{t("points.candidateTitle")}</p>
           {data?.candidateId ? (
-            <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
-              <p className="text-sm">
-                {data.candidateVoteReleased
-                  ? t("points.candidateReleased", { name: data.candidateName ?? "" })
-                  : t("points.supporting", { name: data.candidateName ?? "" })}
-              </p>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                disabled={withdraw.isPending}
-                onClick={() => withdraw.mutate()}
-              >
-                {withdraw.isPending ? t("points.saving") : t("points.withdraw")}
-              </Button>
+            <div>
+              <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+                <p className="text-sm">
+                  {data.candidateVoteReleased
+                    ? t("points.candidateReleased", { name: data.candidateName ?? "" })
+                    : t("points.supporting", { name: data.candidateName ?? "" })}
+                </p>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={withdraw.isPending}
+                  onClick={() => withdraw.mutate()}
+                >
+                  {withdraw.isPending ? t("points.saving") : t("points.withdraw")}
+                </Button>
+              </div>
+              <div className="mt-3 flex items-center justify-between gap-3">
+                <span className="text-sm" id="candidate-vote-public-label">
+                  Publiczny głos punktowy
+                </span>
+                <Switch
+                  checked={data.candidateVoteIsPublic}
+                  disabled={candidateVisibility.isPending}
+                  aria-labelledby="candidate-vote-public-label"
+                  onCheckedChange={(checked) => {
+                    if (candidateId) {
+                      candidateVisibility.mutate({ candidateId, isPublic: checked });
+                    }
+                  }}
+                />
+              </div>
             </div>
           ) : (
             <p className="mt-1 text-xs text-[var(--color-muted-foreground)]">

@@ -24,6 +24,22 @@ public sealed class CastCandidateVoteCommandHandler(
         ArgumentNullException.ThrowIfNull(command);
 
         Guid userId = currentUser.GetUserId();
+        CivicUserProfile profile = await profileResolver
+            .LoadTrackedProfileAsync(userId, cancellationToken)
+            .ConfigureAwait(false)
+            ?? throw new CustomException(
+                "Complete registration before continuing.",
+                (IEnumerable<string>?)null,
+                HttpStatusCode.BadRequest);
+
+        if (!profile.IsRegistrationComplete)
+        {
+            throw new CustomException(
+                "Complete registration before continuing.",
+                (IEnumerable<string>?)null,
+                HttpStatusCode.BadRequest);
+        }
+
         ElectionDefinition currentElection = CivicElections.CurrentAt(DateTimeOffset.UtcNow)
             ?? throw new CustomException(
                 "No election is currently scheduled.",
@@ -41,24 +57,33 @@ public sealed class CastCandidateVoteCommandHandler(
             throw new NotFoundException($"Candidate {command.CandidateId} was not found.");
         }
 
-        int userIntId = await profileResolver
-            .ResolveRequiredAsync(userId, cancellationToken)
-            .ConfigureAwait(false);
+        if (profile.ElectoralDistrictId is null
+            || candidate.ElectoralDistrictId != profile.ElectoralDistrictId.Value)
+        {
+            throw new ForbiddenException(
+                "Punkty możesz oddać tylko na kandydata z własnego okręgu wyborczego.");
+        }
 
+        int userIntId = profile.Id;
         CandidateVote? existing = await dbContext.CandidateVotes
             .FirstOrDefaultAsync(
                 v => v.ElectionId == currentElection.Id && v.UserIntId == userIntId,
                 cancellationToken)
             .ConfigureAwait(false);
 
+        bool wantsPublic = command.IsPublic ?? profile.CandidateVotesPublicByDefault;
+
         if (existing is null)
         {
             dbContext.CandidateVotes.Add(
-                CandidateVote.Cast(currentElection.Id, userIntId, command.CandidateId));
+                CandidateVote.Cast(currentElection.Id, userIntId, command.CandidateId, wantsPublic));
         }
-        else
+        else if (existing.CandidateId != command.CandidateId || existing.IsPublic != wantsPublic)
         {
-            existing.MoveTo(command.CandidateId);
+            VoteCooldown.EnsureCanChange(
+                existing.UpdatedAtUtc ?? existing.CreatedAtUtc,
+                DateTime.UtcNow);
+            existing.MoveTo(command.CandidateId, wantsPublic);
         }
 
         await dbContext.SaveChangesAsync(cancellationToken).ConfigureAwait(false);

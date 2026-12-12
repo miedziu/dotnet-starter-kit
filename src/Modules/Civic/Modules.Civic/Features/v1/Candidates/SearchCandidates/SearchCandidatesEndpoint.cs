@@ -13,7 +13,7 @@ public static class SearchCandidatesEndpoint
     {
         return endpoints.MapGet("/candidates",
                 (string? search, Guid? electoralDistrictId, int pageNumber, int pageSize,
-                 string? sortBy, string? sortDir, IMediator mediator, CancellationToken ct) =>
+                 string? sortBy, string? sortDir, string? tag, IMediator mediator, CancellationToken ct) =>
                     mediator.Send(
                         new SearchCandidatesQuery(
                             search,
@@ -21,7 +21,8 @@ public static class SearchCandidatesEndpoint
                             pageNumber == 0 ? 1 : pageNumber,
                             pageSize == 0 ? 20 : pageSize,
                             sortBy,
-                            sortDir),
+                            sortDir,
+                            tag),
                         ct))
             .WithName("SearchCandidates")
             .WithSummary("Search candidate profiles (public, paged)")

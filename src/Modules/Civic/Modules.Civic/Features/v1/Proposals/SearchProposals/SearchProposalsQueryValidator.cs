@@ -12,5 +12,7 @@ public sealed class SearchProposalsQueryValidator : AbstractValidator<SearchProp
         RuleFor(x => x.Search).MaximumLength(200);
         RuleFor(x => x.ScopeLevel).MaximumLength(20);
         RuleFor(x => x.ScopeId).GreaterThan(0).When(x => x.ScopeId is not null);
+        RuleFor(x => x.ScopeMode).MaximumLength(20);
+        RuleFor(x => x.Tag).MaximumLength(30);
     }
 }

@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowRight, LayoutDashboard, MapPin, UserRound } from "lucide-react";
+import { ArrowRight, MapPin, Megaphone, UserRound } from "lucide-react";
 import { listElectoralDistricts, searchCandidates } from "@/api/civic";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -107,10 +107,28 @@ export function AppHomePage() {
 
       <section className="rounded-xl border border-[var(--color-border)] bg-[var(--color-muted)]/40 p-5">
         <div className="flex items-center gap-2">
-          <LayoutDashboard className="size-4 text-[var(--color-muted-foreground)]" aria-hidden />
-          <h2 className="font-display text-sm font-semibold">{t("account.votingTitle")}</h2>
+          <Megaphone className="size-4 text-[var(--color-muted-foreground)]" aria-hidden />
+          <h2 className="font-display text-sm font-semibold">Postulaty i reprezentanci</h2>
         </div>
-        <p className="mt-1 text-sm text-[var(--color-muted-foreground)]">{t("account.votingBody")}</p>
+        <p className="mt-1 text-sm text-[var(--color-muted-foreground)]">
+          Przeglądanie jest publiczne, a głosowanie wymaga konta. Na listach postulatów i
+          reprezentantów możesz zawęzić widok do swojego terytorium za pomocą paska zakresu
+          przeglądania.
+        </p>
+        <div className="mt-4 flex flex-wrap gap-2">
+          <Button asChild variant="outline" size="sm">
+            <Link to="/proposals">
+              Postulaty
+              <ArrowRight className="size-4" aria-hidden />
+            </Link>
+          </Button>
+          <Button asChild variant="outline" size="sm">
+            <Link to="/candidates">
+              Reprezentanci
+              <ArrowRight className="size-4" aria-hidden />
+            </Link>
+          </Button>
+        </div>
       </section>
     </div>
   );

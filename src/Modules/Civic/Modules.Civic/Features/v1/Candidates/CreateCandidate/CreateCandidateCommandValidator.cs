@@ -10,6 +10,13 @@ public sealed class CreateCandidateCommandValidator : AbstractValidator<CreateCa
         RuleFor(x => x.FullName).NotEmpty().MaximumLength(160);
         RuleFor(x => x.Party).MaximumLength(160);
         RuleFor(x => x.Bio).MaximumLength(2000);
+        RuleFor(x => x.BodyMarkdown).MaximumLength(20000);
+        RuleFor(x => x.Tags)
+            .Must(tags => tags is null || tags.Count <= FSH.Modules.Civic.Domain.Tag.MaxTagsPerEntity)
+            .WithMessage("A candidate may have at most 10 tags.");
+        RuleForEach(x => x.Tags)
+            .MaximumLength(FSH.Modules.Civic.Domain.Tag.MaxNameLength)
+            .When(x => x.Tags is not null);
         RuleFor(x => x.PhotoUrl).MaximumLength(512);
         RuleFor(x => x.Email).MaximumLength(256).EmailAddress().When(x => !string.IsNullOrWhiteSpace(x.Email));
     }

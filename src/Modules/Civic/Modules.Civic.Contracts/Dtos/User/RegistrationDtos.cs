@@ -33,4 +33,6 @@ public sealed record CivicProfileDto(
     byte AddressChangeCount = 0,
     DateTime? LastAddressChangeDateUtc = null,
     DateTime? AddressChangeBlockedUntilUtc = null,
-    DateTime? NextProposalAllowedAtUtc = null);
+    DateTime? NextProposalAllowedAtUtc = null,
+    bool ProposalVotesPublicByDefault = false,
+    bool CandidateVotesPublicByDefault = false);

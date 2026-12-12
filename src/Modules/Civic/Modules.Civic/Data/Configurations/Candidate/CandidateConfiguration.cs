@@ -16,6 +16,7 @@ public sealed class CandidateConfiguration : IEntityTypeConfiguration<Candidate>
         builder.Property(x => x.ElectionId).IsRequired().HasMaxLength(64);
         builder.Property(x => x.Party).HasMaxLength(160);
         builder.Property(x => x.Bio).HasMaxLength(2000);
+        builder.Property(x => x.BodyMarkdown).HasMaxLength(20000);
         builder.Property(x => x.PhotoUrl).HasMaxLength(512);
         builder.Property(x => x.Email).HasMaxLength(256);
         builder.Property(x => x.DeletedBy).HasMaxLength(64);

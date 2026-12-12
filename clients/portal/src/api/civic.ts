@@ -59,6 +59,8 @@ export type CandidateDto = {
   electoralDistrictName: string;
   party?: string | null;
   bio?: string | null;
+  bodyMarkdown?: string | null;
+  tags?: string[];
   photoUrl?: string | null;
   email?: string | null;
   isActive: boolean;
@@ -75,6 +77,7 @@ export type CandidateSearch = {
   pageSize?: number;
   sortBy?: string;
   sortDir?: string;
+  tag?: string;
 };
 
 /** Candidate search (current election). Public. */
@@ -88,6 +91,7 @@ export async function searchCandidates(
   qs.set("pageSize", String(params.pageSize ?? 20));
   if (params.sortBy) qs.set("sortBy", params.sortBy);
   if (params.sortDir) qs.set("sortDir", params.sortDir);
+  if (params.tag) qs.set("tag", params.tag);
   return apiFetch<PagedResponse<CandidateDto>>(`/api/v1/civic/candidates?${qs}`, {
     skipAuth: true,
   });
@@ -102,6 +106,8 @@ export type CandidateInput = {
   fullName: string;
   party?: string | null;
   bio?: string | null;
+  bodyMarkdown?: string | null;
+  tags?: string[] | null;
   photoUrl?: string | null;
   email?: string | null;
   castVoteOnMe?: boolean;
@@ -171,11 +177,19 @@ export type ProposalDto = {
   approveCount: number;
   disapproveCount: number;
   createdAtUtc: string;
+  bodyMarkdown?: string | null;
+  tags?: string[];
+  myVoteIsPublic: boolean;
 };
 
 export type ProposalVoteResult = {
   voteCount: number;
   hasVoted: boolean;
+  isPublic: boolean;
+};
+
+export type ProposalPublicVoterDto = {
+  name: string;
 };
 
 export type ProposalSearch = {
@@ -186,6 +200,8 @@ export type ProposalSearch = {
   sortDir?: string;
   scopeLevel?: string;
   scopeId?: number;
+  scopeMode?: string;
+  tag?: string;
 };
 
 /** Published proposal listing. Public - voting still requires a session. */
@@ -200,6 +216,8 @@ export async function searchProposals(
   if (params.sortDir) qs.set("sortDir", params.sortDir);
   if (params.scopeLevel) qs.set("scopeLevel", params.scopeLevel);
   if (params.scopeId) qs.set("scopeId", String(params.scopeId));
+  if (params.scopeMode) qs.set("scopeMode", params.scopeMode);
+  if (params.tag) qs.set("tag", params.tag);
   return apiFetch<PagedResponse<ProposalDto>>(`/api/v1/civic/proposals?${qs}`, optionalAuth());
 }
 
@@ -225,6 +243,8 @@ export type CreateProposalInput = {
   scopeId: number;
   proposalType?: string;
   endDateUtc?: string | null;
+  bodyMarkdown?: string | null;
+  tags?: string[] | null;
 };
 
 /** Create a proposal in a territory scope. */
@@ -239,10 +259,15 @@ export async function createProposal(input: CreateProposalInput): Promise<string
   });
 }
 
-/** Edit a proposal's title and description. */
+/** Edit a proposal's title, description, markdown body, and tags. */
 export async function updateProposal(
   id: string,
-  input: { title: string; description: string },
+  input: {
+    title: string;
+    description: string;
+    bodyMarkdown?: string | null;
+    tags?: string[] | null;
+  },
 ): Promise<ProposalDto> {
   return apiFetch<ProposalDto>(`/api/v1/civic/proposals/${encodeURIComponent(id)}`, {
     method: "PUT",
@@ -290,11 +315,25 @@ export async function hardDeleteProposal(id: string): Promise<void> {
 }
 
 /** Cast or withdraw the caller's vote. Requires a session. */
-export async function setProposalVote(id: string, voted: boolean): Promise<ProposalVoteResult> {
+export async function setProposalVote(
+  id: string,
+  voted: boolean,
+  isPublic?: boolean,
+): Promise<ProposalVoteResult> {
   return apiFetch<ProposalVoteResult>(`/api/v1/civic/proposals/${encodeURIComponent(id)}/vote`, {
     method: "POST",
-    body: JSON.stringify({ voted }),
+    body: JSON.stringify(isPublic === undefined ? { voted } : { voted, isPublic }),
   });
+}
+
+/** Publicly attributed voters of a published proposal. Public. */
+export async function getProposalPublicVoters(
+  id: string,
+): Promise<ProposalPublicVoterDto[]> {
+  return apiFetch<ProposalPublicVoterDto[]>(
+    `/api/v1/civic/proposals/${encodeURIComponent(id)}/voters`,
+    { skipAuth: true },
+  );
 }
 
 // ---------------------------------------------------------------------------
@@ -352,6 +391,8 @@ export type CivicProfileDto = {
   lastAddressChangeDateUtc?: string | null;
   addressChangeBlockedUntilUtc?: string | null;
   nextProposalAllowedAtUtc?: string | null;
+  proposalVotesPublicByDefault: boolean;
+  candidateVotesPublicByDefault: boolean;
 };
 
 /** Step 1: create the account and start a registration. Public. */
@@ -406,6 +447,17 @@ export async function changeMyTerritory(input: {
   communeCode: number;
 }): Promise<CivicProfileDto> {
   return apiFetch<CivicProfileDto>("/api/v1/civic/profile/territory", {
+    method: "PUT",
+    body: JSON.stringify(input),
+  });
+}
+
+/** Set the caller's per-type vote-visibility defaults (future votes only). */
+export async function setVoteVisibilityDefaults(input: {
+  proposalVotesPublicByDefault: boolean;
+  candidateVotesPublicByDefault: boolean;
+}): Promise<CivicProfileDto> {
+  return apiFetch<CivicProfileDto>("/api/v1/civic/profile/vote-visibility", {
     method: "PUT",
     body: JSON.stringify(input),
   });
@@ -488,6 +540,12 @@ export type MyPointsDto = {
   candidateId?: string | null;
   candidateName?: string | null;
   candidateVoteReleased: boolean;
+  candidateVoteIsPublic: boolean;
+};
+
+export type CandidatePublicVoterDto = {
+  name: string;
+  points: number;
 };
 
 export type CandidateSupportDto = {
@@ -496,6 +554,8 @@ export type CandidateSupportDto = {
   voterCount: number;
   totalPoints: number;
   myContribution: number;
+  publicVoters?: CandidatePublicVoterDto[];
+  myVoteIsPublic: boolean;
 };
 
 /** Caller's points balance and votes. */
@@ -512,10 +572,15 @@ export async function castReferralValueVote(value: number): Promise<MyPointsDto>
 }
 
 /** Spend the whole balance on one candidate in the current election. */
-export async function castCandidateVote(candidateId: string): Promise<MyPointsDto> {
-  return apiFetch<MyPointsDto>(`/api/v1/civic/candidates/${encodeURIComponent(candidateId)}/vote`, {
-    method: "PUT",
-  });
+export async function castCandidateVote(
+  candidateId: string,
+  isPublic?: boolean,
+): Promise<MyPointsDto> {
+  const qs = isPublic === undefined ? "" : `?isPublic=${String(isPublic)}`;
+  return apiFetch<MyPointsDto>(
+    `/api/v1/civic/candidates/${encodeURIComponent(candidateId)}/vote${qs}`,
+    { method: "PUT" },
+  );
 }
 
 /** Withdraw the candidate vote and free the balance. */
@@ -533,5 +598,115 @@ export async function getCandidateSupport(
   return apiFetch<CandidateSupportDto>(
     `/api/v1/civic/candidates/${encodeURIComponent(candidateId)}/support`,
     optionalAuth(),
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Candidate sentiment (informational Like/Dislike; identity always private)
+// ---------------------------------------------------------------------------
+
+export type CandidateSentimentSummaryDto = {
+  candidateId: string;
+  likeCount: number;
+  dislikeCount: number;
+  mySentiment: string;
+  myNote?: string | null;
+};
+
+export type CandidateSentimentNoteDto = {
+  sentiment: string;
+  note: string;
+};
+
+export type AdminCandidateSentimentDto = {
+  id: string;
+  candidateId: string;
+  userName?: string | null;
+  displayName?: string | null;
+  sentiment: string;
+  note?: string | null;
+  createdAtUtc: string;
+  updatedAtUtc: string;
+};
+
+/** Aggregate sentiment plus the caller's own. Public read. */
+export async function getCandidateSentiment(
+  candidateId: string,
+): Promise<CandidateSentimentSummaryDto> {
+  return apiFetch<CandidateSentimentSummaryDto>(
+    `/api/v1/civic/candidates/${encodeURIComponent(candidateId)}/sentiment`,
+    optionalAuth(),
+  );
+}
+
+/** Record or change the caller's sentiment (Like | Dislike) with an optional note. */
+export async function castCandidateSentiment(
+  candidateId: string,
+  sentiment: string,
+  note?: string | null,
+): Promise<CandidateSentimentSummaryDto> {
+  return apiFetch<CandidateSentimentSummaryDto>(
+    `/api/v1/civic/candidates/${encodeURIComponent(candidateId)}/sentiment`,
+    { method: "POST", body: JSON.stringify({ sentiment, note: note ?? null }) },
+  );
+}
+
+/** Withdraw the caller's sentiment vote. */
+export async function withdrawCandidateSentiment(
+  candidateId: string,
+): Promise<CandidateSentimentSummaryDto> {
+  return apiFetch<CandidateSentimentSummaryDto>(
+    `/api/v1/civic/candidates/${encodeURIComponent(candidateId)}/sentiment`,
+    { method: "DELETE" },
+  );
+}
+
+/** Public anonymous sentiment notes (sentiment + text only). Public. */
+export async function listCandidateSentimentNotes(
+  candidateId: string,
+): Promise<CandidateSentimentNoteDto[]> {
+  return apiFetch<CandidateSentimentNoteDto[]>(
+    `/api/v1/civic/candidates/${encodeURIComponent(candidateId)}/sentiment/notes`,
+    { skipAuth: true },
+  );
+}
+
+/** Admin-only attributed sentiment rows for moderation. */
+export async function listAdminCandidateSentiment(
+  candidateId: string,
+): Promise<AdminCandidateSentimentDto[]> {
+  return apiFetch<AdminCandidateSentimentDto[]>(
+    `/api/v1/civic/candidates/${encodeURIComponent(candidateId)}/sentiment/admin`,
+  );
+}
+
+/** Admin-only: replace a sentiment note's text (no reputation penalty). */
+export async function updateAdminCandidateSentimentNote(
+  sentimentId: string,
+  note: string | null,
+): Promise<AdminCandidateSentimentDto> {
+  return apiFetch<AdminCandidateSentimentDto>(
+    `/api/v1/civic/candidate-sentiment/${encodeURIComponent(sentimentId)}/note`,
+    { method: "PUT", body: JSON.stringify({ note }) },
+  );
+}
+
+/** Admin-only: clear a sentiment note for abuse (author −5 reputation, once). */
+export async function deleteAdminCandidateSentimentNote(
+  sentimentId: string,
+): Promise<string> {
+  return apiFetch<string>(
+    `/api/v1/civic/candidate-sentiment/${encodeURIComponent(sentimentId)}/note`,
+    { method: "DELETE" },
+  );
+}
+
+/** Admin-only: delete a whole sentiment vote for abuse (author −5 reputation, once). */
+export async function deleteAdminCandidateSentiment(
+  sentimentId: string,
+): Promise<string> {
+  return apiFetch<string>(
+    `/api/v1/civic/candidate-sentiment/${encodeURIComponent(sentimentId)}`,
+    { method: "DELETE" },
   );
 }

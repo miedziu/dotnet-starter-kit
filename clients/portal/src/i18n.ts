@@ -2,34 +2,34 @@ import i18n from "i18next";
 import LanguageDetector from "i18next-browser-languagedetector";
 import { initReactI18next } from "react-i18next";
 import { fallbackChain, missingKeyFallback } from "@/lib/i18n-fallback";
-import enCommon from "@/locales/en-US/common.json";
-import enAuth from "@/locales/en-US/auth.json";
-import enCivic from "@/locales/en-US/civic.json";
+import plCommon from "@/locales/pl-PL/common.json";
+import plAuth from "@/locales/pl-PL/auth.json";
+import plCivic from "@/locales/pl-PL/civic.json";
 
-// Canonical tags: specific (what the switcher offers, User.Locale persists, the claim carries).
-export const SUPPORTED = ["en-US", "pt-BR"] as const;
+// The portal ships Polish-only (ADR-0005): one locale, Polish URLs and strings.
+// en-US/pt-BR catalog files remain in the repo but are not registered.
+export const SUPPORTED = ["pl-PL"] as const;
 
 type Catalog = Record<string, string>;
 
-// en-US catalogs the app shell renders with (layout, sign-in, banners, notification bell). They
+// Polish catalogs the app shell renders with (layout, sign-in, banners, notification bell). They
 // ship in the main bundle so the first paint never waits on a catalog.
 const eagerCatalogs = {
-  common: enCommon,
-  auth: enAuth,
-  civic: enCivic,
+  common: plCommon,
+  auth: plAuth,
+  civic: plCivic,
 } satisfies Record<string, Catalog>;
 
-// en-US catalogs only route pages use. Each is its own small chunk, loaded by loadNamespaces()
+// Polish catalogs only route pages use. Each is its own small chunk, loaded by loadNamespaces()
 // in parallel with the page's chunk (see `lazyNamed` in src/routes.tsx), so the page never
 // renders before its text is there.
 //
-// To add a namespace: add its en-US JSON here (or to eagerCatalogs when the shell uses it) and
+// To add a namespace: add its pl-PL JSON here (or to eagerCatalogs when the shell uses it) and
 // list it on the routes that use it. `resources`, the namespace list and the t() key types all
-// derive from these two maps. Its pt-BR file (optional) is picked up by src/locales/pt-BR.ts; a
-// namespace or key pt-BR lacks renders in English through fallbackChain.
+// derive from these two maps.
 const lazyCatalogs = {
-  settings: () => import("@/locales/en-US/settings.json"),
-  files: () => import("@/locales/en-US/files.json"),
+  settings: () => import("@/locales/pl-PL/settings.json"),
+  files: () => import("@/locales/pl-PL/files.json"),
 } satisfies Record<string, () => Promise<{ default: Catalog }>>;
 
 export type LazyNamespace = keyof typeof lazyCatalogs;
@@ -43,8 +43,7 @@ export const NAMESPACES = [...Object.keys(eagerCatalogs), ...Object.keys(lazyCat
 
 const pendingNamespaces = new Map<LazyNamespace, Promise<void>>();
 
-// Loads route namespaces into en-US, the terminal fallback. Other languages need no work here:
-// loadLanguage adds every namespace of a language in one go. A failed load is forgotten so the
+// Loads route namespaces into pl-PL. A failed load is forgotten so the
 // next navigation retries it.
 export function loadNamespaces(namespaces: readonly LazyNamespace[]): Promise<void> {
   return Promise.all(
@@ -53,7 +52,7 @@ export function loadNamespaces(namespaces: readonly LazyNamespace[]): Promise<vo
       if (!pending) {
         pending = lazyCatalogs[ns]().then(
           ({ default: catalog }) => {
-            i18n.addResourceBundle("en-US", ns, catalog, true, true);
+            i18n.addResourceBundle("pl-PL", ns, catalog, true, true);
           },
           (error: unknown) => {
             pendingNamespaces.delete(ns);
@@ -67,15 +66,12 @@ export function loadNamespaces(namespaces: readonly LazyNamespace[]): Promise<vo
   ).then(() => undefined);
 }
 
-// en-US is the terminal fallback: its shell catalogs ship in the main bundle and its route
-// catalogs load with their routes. Every other language is one lazy chunk, fetched before the UI
-// switches to it.
+// pl-PL catalogs ship in the main bundle and its route catalogs load with their routes.
+// There is no second language to lazy-load.
 const LAZY_LANGUAGES: Partial<
   Record<(typeof SUPPORTED)[number], () => Promise<{ default: Record<string, Catalog> }>>
-> = {
-  "pt-BR": () => import("@/locales/pt-BR"),
-};
-const loadedLanguages = new Set<string>(["en-US"]);
+> = {};
+const loadedLanguages = new Set<string>(["pl-PL"]);
 
 async function loadLanguage(lng: string) {
   const load = LAZY_LANGUAGES[lng as (typeof SUPPORTED)[number]];
@@ -109,11 +105,9 @@ export async function changeLanguage(lng: string): Promise<boolean> {
   return true;
 }
 
-// i18next's nonExplicitSupportedLngs does NOT rewrite pt-PT->pt-BR. Normalize explicitly via
-// convertDetectedLanguage: map any variant onto a canonical tag by its language part.
-const CANON: Record<string, string> = { pt: "pt-BR", en: "en-US" };
-const toCanonical = (lng: string) =>
-  (SUPPORTED as readonly string[]).includes(lng) ? lng : (CANON[lng.split("-")[0]] ?? lng);
+// Polish-only: every detected or persisted tag resolves to pl-PL, so a browser
+// configured for another language still gets the Polish site (ADR-0005).
+const toCanonical = (_lng: string) => "pl-PL";
 
 // Keep the document's language attribute in step with the active locale. index.html ships a
 // static lang="en"; without this, a Portuguese UI still declares itself English to screen
@@ -134,7 +128,7 @@ export async function initI18n(deploymentDefault: string) {
     .use(initReactI18next)
     .init({
       // Route catalogs are added later through loadNamespaces().
-      resources: { "en-US": eagerCatalogs },
+      resources: { "pl-PL": eagerCatalogs },
       fallbackLng: fallbackChain(deploymentDefault, SUPPORTED),
       supportedLngs: [...SUPPORTED],
       ns: NAMESPACES,
@@ -158,7 +152,7 @@ export async function initI18n(deploymentDefault: string) {
         caches: ["localStorage"],
         lookupLocalStorage: "fsh.portal.lng",
         lookupQuerystring: "culture",
-        convertDetectedLanguage: toCanonical, // pt/pt-PT->pt-BR, en/en-GB->en-US
+        convertDetectedLanguage: toCanonical, // every tag -> pl-PL (Polish-only)
       },
     });
 

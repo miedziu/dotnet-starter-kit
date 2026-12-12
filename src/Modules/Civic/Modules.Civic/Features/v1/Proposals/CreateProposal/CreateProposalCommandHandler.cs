@@ -82,6 +82,24 @@ public sealed class CreateProposalCommandHandler(
                 HttpStatusCode.BadRequest);
         }
 
+        string normalizedTitle = NormalizeTitle(command.Title);
+        List<string> existingTitles = await dbContext.Proposals
+            .AsNoTracking()
+            .IgnoreQueryFilters()
+            .Where(p => p.ScopeLevel == scopeLevel && p.ScopeId == command.ScopeId)
+            .Select(p => p.Title)
+            .ToListAsync(cancellationToken)
+            .ConfigureAwait(false);
+        bool titleTaken = existingTitles.Any(t =>
+            string.Equals(NormalizeTitle(t), normalizedTitle, StringComparison.Ordinal));
+        if (titleTaken)
+        {
+            throw new CustomException(
+                "W tym terytorium istnieje już propozycja o tym tytule.",
+                (IEnumerable<string>?)null,
+                HttpStatusCode.Conflict);
+        }
+
         bool isAdmin = ProposalDtoFactory.IsAdmin(currentUser);
         Proposal proposal;
 
@@ -97,7 +115,8 @@ public sealed class CreateProposalCommandHandler(
                 proposalType == ProposalType.Dated ? command.EndDateUtc : null,
                 authorUserIntId: null,
                 creatorReputationWeight: 0,
-                isPublished: true);
+                isPublished: true,
+                bodyMarkdown: command.BodyMarkdown);
         }
         else
         {
@@ -128,6 +147,17 @@ public sealed class CreateProposalCommandHandler(
                 throw new ForbiddenException("You can only create proposals in your own territory scope.");
             }
 
+            DateTime utcNow = DateTime.UtcNow;
+            DateTime accountAnchor = profile.RegistrationCompletedAtUtc ?? profile.CreatedAtUtc;
+            if (utcNow < accountAnchor.AddHours(24))
+            {
+                DateTime ageAllowedAt = accountAnchor.AddHours(24);
+                throw new CustomException(
+                    $"Możesz dodać pierwszą propozycję po 24 godzinach od ukończenia rejestracji, tj. po {ageAllowedAt:O}.",
+                    (IEnumerable<string>?)null,
+                    HttpStatusCode.TooManyRequests);
+            }
+
             DateTime? lastProposalCreatedAtUtc = await dbContext.Proposals
                 .AsNoTracking()
                 .IgnoreQueryFilters()
@@ -148,6 +178,29 @@ public sealed class CreateProposalCommandHandler(
                     HttpStatusCode.TooManyRequests);
             }
 
+            if (profile.Reputation >= 0)
+            {
+                int dailyCap = Math.Min(5, 1 + ((int)profile.Reputation / 10));
+                DateTime windowStart = utcNow.AddHours(-24);
+                List<DateTime> recentCreations = await dbContext.Proposals
+                    .AsNoTracking()
+                    .IgnoreQueryFilters()
+                    .Where(p => p.AuthorUserIntId == profile.Id && p.CreatedAtUtc > windowStart)
+                    .OrderBy(p => p.CreatedAtUtc)
+                    .Select(p => p.CreatedAtUtc)
+                    .ToListAsync(cancellationToken)
+                    .ConfigureAwait(false);
+
+                if (recentCreations.Count >= dailyCap)
+                {
+                    DateTime capAllowedAt = recentCreations[0].AddHours(24);
+                    throw new CustomException(
+                        $"Osiągnąłeś dzisiejszy limit propozycji ({dailyCap}). Następną dodasz po {capAllowedAt:O}.",
+                        (IEnumerable<string>?)null,
+                        HttpStatusCode.TooManyRequests);
+                }
+            }
+
             bool isModeratorSolo = ProposalModeration.IsModerator(profile);
             proposal = Proposal.Create(
                 command.Title,
@@ -158,9 +211,13 @@ public sealed class CreateProposalCommandHandler(
                 proposalType == ProposalType.Dated ? command.EndDateUtc : null,
                 authorUserIntId: profile.Id,
                 creatorReputationWeight: Math.Max(0, (int)profile.Reputation),
-                isPublished: isModeratorSolo);
+                isPublished: isModeratorSolo,
+                bodyMarkdown: command.BodyMarkdown);
 
             dbContext.Proposals.Add(proposal);
+
+            await TagSync.SyncProposalTagsAsync(dbContext, proposal.Id, command.Tags, cancellationToken)
+                .ConfigureAwait(false);
 
             if (isModeratorSolo)
             {
@@ -173,7 +230,17 @@ public sealed class CreateProposalCommandHandler(
         }
 
         dbContext.Proposals.Add(proposal);
+        await TagSync.SyncProposalTagsAsync(dbContext, proposal.Id, command.Tags, cancellationToken)
+            .ConfigureAwait(false);
         await dbContext.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         return proposal.Id;
+    }
+
+    private static string NormalizeTitle(string title)
+    {
+        string joined = string.Join(
+            ' ',
+            title.Trim().Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
+        return new string(joined.Select(char.ToLowerInvariant).ToArray());
     }
 }

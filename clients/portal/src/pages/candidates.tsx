@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -13,18 +14,22 @@ import {
 } from "@/api/civic";
 import { useAuth } from "@/auth/use-auth";
 import { ApiRequestError } from "@/lib/api-client";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
+import { BrowsingScopeBar, type BrowsingScope } from "@/components/civic/browsing-scope";
+import { ImageInput } from "@/components/file/image-input";
 
 const PAGE_SIZE = 12;
 
 export function CandidatesPage() {
   const { t } = useTranslation("civic");
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, user } = useAuth();
   const queryClient = useQueryClient();
   const [params, setParams] = useSearchParams();
+  const [createPhotoUrl, setCreatePhotoUrl] = useState("");
 
   const myCandidate = useQuery({
     queryKey: ["civic", "my-candidate"],
@@ -53,7 +58,14 @@ export function CandidatesPage() {
   });
 
   const term = params.get("search") ?? "";
-  const electoralDistrictId = params.get("electoralDistrictId") ?? "";
+  const tag = params.get("tag") ?? "";
+  const scopeParam = params.get("scope") ?? "all";
+  const manualDistrictId = params.get("electoralDistrictId") ?? "";
+  const myElectoralDistrictId = myProfile.data?.electoralDistrictId ?? null;
+  // "Moje terytorium" resolves to the viewer's own Sejm district; "Wszystko"
+  // (and the default for anonymous visitors) leaves the manual district pick.
+  const electoralDistrictId =
+    scopeParam === "mine" && myElectoralDistrictId ? myElectoralDistrictId : manualDistrictId;
   const page = Math.max(1, Number(params.get("page") ?? "1") || 1);
 
   const districts = useQuery({
@@ -63,11 +75,12 @@ export function CandidatesPage() {
   });
 
   const results = useQuery({
-    queryKey: ["civic", "candidates", { term, electoralDistrictId, page }],
+    queryKey: ["civic", "candidates", { term, electoralDistrictId, tag, page }],
     queryFn: () =>
       searchCandidates({
         search: term || undefined,
         electoralDistrictId: electoralDistrictId || undefined,
+        tag: tag || undefined,
         pageNumber: page,
         pageSize: PAGE_SIZE,
       }),
@@ -85,8 +98,25 @@ export function CandidatesPage() {
 
   const onSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const value = String(new FormData(event.currentTarget).get("search") ?? "").trim();
-    update({ search: value || null, page: null });
+    const form = new FormData(event.currentTarget);
+    const value = String(form.get("search") ?? "").trim();
+    const tagValue = String(form.get("tag") ?? "").trim();
+    update({ search: value || null, tag: tagValue || null, page: null });
+  };
+
+  // The breadcrumb's Sejm segment ("Sejm nr …") is the only electoral scope;
+  // the territorial segments map to "Wszystko" for this candidate list.
+  const browsingScope: BrowsingScope = electoralDistrictId
+    ? { mode: "electoral", electoralDistrictId }
+    : { mode: "all" };
+  const onBrowsingScopeChange = (next: BrowsingScope) => {
+    if (next.mode === "electoral") {
+      update({ electoralDistrictId: next.electoralDistrictId, scope: null, page: null });
+    } else if (next.mode === "mine") {
+      update({ scope: "mine", electoralDistrictId: null, page: null });
+    } else {
+      update({ scope: "all", electoralDistrictId: null, page: null });
+    }
   };
 
   const totalPages = results.data?.totalPages ?? 0;
@@ -97,6 +127,25 @@ export function CandidatesPage() {
         <h1 className="font-display text-3xl font-semibold tracking-tight">{t("candidates.title")}</h1>
         <p className="mt-2 text-sm text-[var(--color-muted-foreground)]">{t("candidates.subtitle")}</p>
       </header>
+
+      <div className="mt-6 flex flex-wrap items-center gap-3">
+        <BrowsingScopeBar scope={browsingScope} onScopeChange={onBrowsingScopeChange} />
+        {isAuthenticated ? (
+          <select
+            value={scopeParam === "mine" ? "mine" : "all"}
+            onChange={(e) =>
+              update({ scope: e.target.value, electoralDistrictId: null, page: null })
+            }
+            aria-label="Zakres przeglądania: moje terytorium lub wszystko"
+            className="h-10 rounded-md border border-[var(--color-input)] bg-[var(--color-card)] px-3 text-sm"
+          >
+            <option value="mine" disabled={!myElectoralDistrictId}>
+              Moje terytorium
+            </option>
+            <option value="all">Wszystko</option>
+          </select>
+        ) : null}
+      </div>
 
       {isAuthenticated && !myCandidate.isLoading && !myCandidate.data ? (
         <Card className="mt-6">
@@ -114,11 +163,17 @@ export function CandidatesPage() {
                   const value = String(form.get(name) ?? "").trim();
                   return value || null;
                 };
+                const tagsRaw = text("tags");
+                const parsedTags = tagsRaw
+                  ? tagsRaw.split(",").map((s) => s.trim()).filter(Boolean)
+                  : null;
                 create.mutate({
                   fullName: text("fullName") ?? "",
                   party: text("party"),
                   bio: text("bio"),
-                  photoUrl: text("photoUrl"),
+                  bodyMarkdown: text("bodyMarkdown"),
+                  tags: parsedTags && parsedTags.length > 0 ? parsedTags : null,
+                  photoUrl: createPhotoUrl.trim() || null,
                   email: text("email"),
                   castVoteOnMe: form.get("castVoteOnMe") !== null,
                 });
@@ -145,17 +200,33 @@ export function CandidatesPage() {
                 aria-label={t("candidates.email")}
                 className="h-10"
               />
-              <Input
-                name="photoUrl"
-                placeholder={t("candidates.photoUrl")}
-                aria-label={t("candidates.photoUrl")}
-                className="h-10"
-              />
+              <div className="sm:col-span-2">
+                <p className="mb-2 text-sm font-medium">Zdjęcie kandydata</p>
+                <ImageInput
+                  value={createPhotoUrl}
+                  onChange={setCreatePhotoUrl}
+                  ownerType="User"
+                  ownerId={user?.id ?? null}
+                  shape="square"
+                />
+              </div>
               <textarea
                 name="bio"
                 placeholder={t("candidates.bio")}
                 aria-label={t("candidates.bio")}
                 className="h-24 rounded-md border border-[var(--color-input)] bg-[var(--color-card)] px-3 py-2 text-sm sm:col-span-2"
+              />
+              <textarea
+                name="bodyMarkdown"
+                placeholder="Program / dłuższy opis (Markdown, opcjonalnie)"
+                aria-label="Program / dłuższy opis (Markdown, opcjonalnie)"
+                className="h-32 rounded-md border border-[var(--color-input)] bg-[var(--color-card)] px-3 py-2 text-sm sm:col-span-2"
+              />
+              <Input
+                name="tags"
+                placeholder="Tagi (oddzielone przecinkami)"
+                aria-label="Tagi (oddzielone przecinkami)"
+                className="h-10 sm:col-span-2"
               />
               <label className="flex items-center gap-2 text-sm sm:col-span-2">
                 <input type="checkbox" name="castVoteOnMe" defaultChecked className="size-4" />
@@ -182,6 +253,14 @@ export function CandidatesPage() {
             aria-label={t("candidates.searchPlaceholder")}
             className="h-10"
           />
+          <Input
+            key={tag}
+            name="tag"
+            defaultValue={tag}
+            placeholder="Tag"
+            aria-label="Filtruj po tagu"
+            className="h-10 max-w-40"
+          />
           <Button type="submit" variant="secondary" className="h-10">
             <Search className="size-4" aria-hidden />
             {t("candidates.searchCta")}
@@ -190,7 +269,9 @@ export function CandidatesPage() {
 
         <select
           value={electoralDistrictId}
-          onChange={(e) => update({ electoralDistrictId: e.target.value || null, page: null })}
+          onChange={(e) =>
+            update({ electoralDistrictId: e.target.value || null, scope: "all", page: null })
+          }
           aria-label={t("candidates.districtFilter")}
           className="h-10 rounded-md border border-[var(--color-input)] bg-[var(--color-card)] px-3 text-sm"
         >
@@ -234,6 +315,21 @@ export function CandidatesPage() {
                       <MapPin className="size-3.5" aria-hidden />
                       {r.electoralDistrictName}
                     </p>
+
+                    {r.tags && r.tags.length > 0 ? (
+                      <div className="mt-2 flex flex-wrap gap-1.5">
+                        {r.tags.map((tagName) => (
+                          <button
+                            key={tagName}
+                            type="button"
+                            onClick={() => update({ tag: tagName, page: null })}
+                            className="cursor-pointer"
+                          >
+                            <Badge variant="outline">{tagName}</Badge>
+                          </button>
+                        ))}
+                      </div>
+                    ) : null}
 
                     {r.bio ? (
                       <p className="mt-2 line-clamp-3 text-sm text-[var(--color-muted-foreground)]">{r.bio}</p>

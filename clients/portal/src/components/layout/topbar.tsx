@@ -1,13 +1,10 @@
-import { useEffect, useRef, useState } from "react";
-import { toast } from "sonner";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import type { ParseKeys } from "i18next";
 import {
   Check,
   ChevronsUpDown,
-  Languages,
   LogOut,
   Monitor,
   Moon,
@@ -35,10 +32,8 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Avatar } from "@/components/ui/avatar";
-import { getMyProfileWithETag, updateMyProfile } from "@/api/identity";
-import { refreshAccessToken } from "@/lib/api-client";
+import { getMyProfileWithETag } from "@/api/identity";
 import { formatNumber } from "@/lib/list-helpers";
-import i18n, { changeLanguage, SUPPORTED } from "@/i18n";
 import { useAuth } from "@/auth/use-auth";
 import { useSseStatus } from "@/sse/sse-context";
 import { useTheme } from "@/components/theme/theme-provider";
@@ -122,42 +117,6 @@ function ThemeMenuItem({
   );
 }
 
-const LANGUAGE_LABEL_KEYS = {
-  "en-US": "language.enUS",
-  "pt-BR": "language.ptBR",
-} as const satisfies Record<(typeof SUPPORTED)[number], ParseKeys<"common">>;
-
-/** Language-pick row — mirrors ThemeMenuItem but keeps the menu open on
- *  select so the section label re-localizes in place instead of the menu
- *  closing before the switch is visible. */
-function LanguageMenuItem({
-  label,
-  active,
-  onSelect,
-}: {
-  label: string;
-  active: boolean;
-  onSelect: () => void;
-}) {
-  return (
-    <DropdownMenuItem
-      onSelect={(e) => {
-        e.preventDefault();
-        onSelect();
-      }}
-      className="!my-0 flex cursor-pointer items-center gap-2.5 rounded-md !px-2.5 !py-1.5"
-    >
-      <Languages className="size-3.5 shrink-0 text-[var(--color-muted-foreground)]" />
-      <span className="flex-1 text-[12.5px] font-medium text-[var(--color-foreground)]">
-        {label}
-      </span>
-      {active && (
-        <Check className="size-3.5 shrink-0 text-[var(--color-primary)]" aria-hidden />
-      )}
-    </DropdownMenuItem>
-  );
-}
-
 /** Simple icon + label menu item — used by the Account quick links. */
 function SimpleMenuItem({
   icon: Icon,
@@ -186,9 +145,7 @@ function SimpleMenuItem({
 // ─────────────────────────────────────────────────────────────────────
 
 export function Topbar() {
-  const { user, logout, impersonation } = useAuth();
-  // useTranslation subscribes this component to `languageChanged`, so the menu
-  // labels and the active-locale check re-render the instant we switch.
+  const { user, logout } = useAuth();
   const { t } = useTranslation();
   // Shared with the Profile settings page (same query key), so changing the
   // photo there invalidates this and the topbar avatar updates live. That sharing is also why
@@ -200,102 +157,11 @@ export function Topbar() {
     staleTime: 5 * 60 * 1000,
   });
   const avatarUrl = profile?.profile.imageUrl ?? null;
-  const queryClient = useQueryClient();
-
-  // While impersonating, language stays a purely local, operator-owned choice:
-  // StartImpersonation strips the target's `locale` claim so the operator keeps
-  // reading in their own language, and the profile behind /identity/profile is
-  // the *target's*. So neither hydrate from it nor write back to it.
-  const isImpersonating = impersonation !== null;
-
-  // Hydrate the UI language from the server-persisted locale when the profile first
-  // arrives, so a locale chosen on another device carries over on this one.
-  //
-  // It stops the moment the user picks a language HERE. This query key is shared and is
-  // refetched after every profile write, including the switch's own; the refetch can land
-  // before the new locale does, and re-hydrating from it would yank the language out from
-  // under an explicit in-session choice, with no error and nothing for the user to act on.
-  const languageChosenThisSession = useRef(false);
-  const persistedLocale = isImpersonating ? undefined : profile?.profile.locale;
-  useEffect(() => {
-    if (languageChosenThisSession.current) return;
-    if (persistedLocale && persistedLocale !== i18n.resolvedLanguage) {
-      void changeLanguage(persistedLocale).catch((error: unknown) => {
-        console.warn(`[i18n] could not load the ${persistedLocale} catalog from the profile.`, error);
-      });
-    }
-  }, [persistedLocale]);
 
   const { status: sseStatus, eventCount } = useSseStatus();
   const { mode, setMode } = useTheme();
   const navigate = useNavigate();
   const [confirmOpen, setConfirmOpen] = useState(false);
-
-  const updateProfile = useMutation({
-    // A locale-only save reads the profile and its ETag at save time, unlike the settings form.
-    // That is safe here because nothing the user typed rides along: every other field comes from
-    // this same fresh read, so there is no stale snapshot for If-Match to protect. The tag still
-    // guards the read-to-PUT gap; a 412 there lands in onError like any other failure.
-    mutationFn: async (locale: string) => {
-      const { profile: current, etag } = await getMyProfileWithETag();
-      await updateMyProfile({
-        profile: current,
-        expectedETag: etag,
-        firstName: null,
-        lastName: null,
-        phoneNumber: null,
-        locale,
-      });
-    },
-    onSuccess: () => {
-      // The save rotated the concurrency stamp, so the cached tag is spent. Refetch it, or the
-      // settings form would seed from the old tag and its first save would 412 against this one.
-      // The hydration guard above keeps the refetch from reverting the language.
-      void queryClient.invalidateQueries({ queryKey: ["identity", "me"] });
-      // Re-mint the JWT so the fresh `locale` claim is issued. The UI already
-      // switched client-side; without this, backend-generated strings lag
-      // behind until the next natural token refresh. Best-effort: the refresh no
-      // longer ends the session when it fails, so the switch survives and the
-      // failure is reported instead of swallowed.
-      void refreshAccessToken().catch((error: unknown) => {
-        console.warn(
-          "[i18n] locale saved, but re-minting the token failed — backend strings stay " +
-            "in the previous language until the next successful refresh.",
-          error,
-        );
-      });
-    },
-    // The UI switched on click, so a failed PUT leaves the app in a language the server
-    // does not know about, which reverts on the next fresh mount. Say so rather than let
-    // the choice disappear silently.
-    onError: () => {
-      toast.error(t("language.saveFailed"), { description: t("language.saveFailedDetail") });
-    },
-  });
-
-  // Switch the UI language and persist it. The locale travels through the
-  // mutation argument (never closed-over state). During an impersonation session
-  // the switch stays client-side only: persisting would write the operator's
-  // language onto the impersonated user's profile.
-  //
-  // The locale is saved only once its catalog has loaded: a failed load leaves the app in the
-  // current language, so persisting the new one would hand the next session a choice that never
-  // took effect.
-  const onSelectLanguage = (tag: string) => {
-    const chosenBefore = languageChosenThisSession.current;
-    languageChosenThisSession.current = true;
-    changeLanguage(tag).then(
-      (applied) => {
-        if (applied && !isImpersonating) updateProfile.mutate(tag);
-      },
-      (error: unknown) => {
-        // A switch that never took effect is not a choice: let profile hydration apply again.
-        languageChosenThisSession.current = chosenBefore;
-        console.warn(`[i18n] could not load the ${tag} catalog; staying on ${i18n.resolvedLanguage}.`, error);
-        toast.error(t("language.loadFailed"), { description: t("language.loadFailedDetail") });
-      },
-    );
-  };
 
   const onConfirmSignOut = () => {
     setConfirmOpen(false);
@@ -425,23 +291,6 @@ export function Topbar() {
             <ThemeMenuItem icon={Sun} label={t("theme.light")} active={mode === "light"} onSelect={() => setMode("light")} />
             <ThemeMenuItem icon={Moon} label={t("theme.dark")} active={mode === "dark"} onSelect={() => setMode("dark")} />
             <ThemeMenuItem icon={Monitor} label={t("theme.system")} active={mode === "system"} onSelect={() => setMode("system")} />
-          </div>
-
-          <DropdownMenuSeparator className="!my-0" />
-
-          {/* Language — one item per supported locale, check on the active one */}
-          <DropdownMenuLabel className="px-3 pt-2 pb-1 text-[10px] font-semibold uppercase tracking-wider text-[var(--color-muted-foreground)]">
-            {t("language")}
-          </DropdownMenuLabel>
-          <div className="px-1 pb-1">
-            {SUPPORTED.map((tag) => (
-              <LanguageMenuItem
-                key={tag}
-                label={t(LANGUAGE_LABEL_KEYS[tag])}
-                active={i18n.resolvedLanguage === tag}
-                onSelect={() => onSelectLanguage(tag)}
-              />
-            ))}
           </div>
 
           <DropdownMenuSeparator className="!my-0" />

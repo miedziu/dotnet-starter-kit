@@ -27,6 +27,9 @@ namespace FSH.Modules.Civic.Contracts.Dtos;
 /// <param name="ApproveCount">Counted (positive-weight) approvals while Pending.</param>
 /// <param name="DisapproveCount">Counted (positive-weight) Disapproves while Pending.</param>
 /// <param name="CreatedAtUtc">When the proposal was created.</param>
+/// <param name="BodyMarkdown">Optional long-form markdown body, rendered sanitized.</param>
+/// <param name="Tags">Normalized tags attached to the proposal.</param>
+/// <param name="MyVoteIsPublic">Whether the caller's vote is publicly attributed.</param>
 public sealed record ProposalDto(
     Guid Id,
     string Title,
@@ -50,11 +53,19 @@ public sealed record ProposalDto(
     int ApprovalThreshold,
     int ApproveCount,
     int DisapproveCount,
-    DateTime CreatedAtUtc);
+    DateTime CreatedAtUtc,
+    string? BodyMarkdown = null,
+    IReadOnlyList<string>? Tags = null,
+    bool MyVoteIsPublic = false);
 
 /// <summary>
 /// Result of casting or withdrawing a vote.
 /// </summary>
 /// <param name="VoteCount">Vote total after the change.</param>
 /// <param name="HasVoted">Whether the caller currently has a vote on the proposal.</param>
-public sealed record ProposalVoteResultDto(int VoteCount, bool HasVoted);
+/// <param name="IsPublic">Whether the caller's vote is publicly attributed.</param>
+public sealed record ProposalVoteResultDto(int VoteCount, bool HasVoted, bool IsPublic = false);
+
+/// <summary>One publicly attributed ProposalVote (private votes never appear here).</summary>
+/// <param name="Name">Voter display name.</param>
+public sealed record ProposalPublicVoterDto(string Name);

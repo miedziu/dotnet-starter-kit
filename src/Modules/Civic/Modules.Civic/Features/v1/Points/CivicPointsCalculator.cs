@@ -132,15 +132,19 @@ internal static class CivicPointsCalculator
         Guid? candidateId = null;
         string? candidateName = null;
         bool candidateVoteReleased = false;
+        bool candidateVoteIsPublic = false;
 
         if (userIntId is not null && currentElection is not null)
         {
-            candidateId = await dbContext.CandidateVotes
+            var existingVote = await dbContext.CandidateVotes
                 .AsNoTracking()
                 .Where(v => v.ElectionId == currentElection.Id && v.UserIntId == userIntId.Value)
-                .Select(v => (Guid?)v.CandidateId)
+                .Select(v => new { v.CandidateId, v.IsPublic })
                 .FirstOrDefaultAsync(cancellationToken)
                 .ConfigureAwait(false);
+
+            candidateId = existingVote?.CandidateId;
+            candidateVoteIsPublic = existingVote?.IsPublic ?? false;
 
             if (candidateId is { } votedCandidateId)
             {
@@ -174,6 +178,7 @@ internal static class CivicPointsCalculator
             myReferralVote,
             candidateId,
             candidateName,
-            candidateVoteReleased);
+            candidateVoteReleased,
+            candidateVoteIsPublic);
     }
 }

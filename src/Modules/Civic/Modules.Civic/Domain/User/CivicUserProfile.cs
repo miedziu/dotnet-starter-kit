@@ -59,6 +59,12 @@ public sealed class CivicUserProfile : BaseEntity<int>, IGlobalEntity
     /// <summary>When an Admin last set <see cref="Reputation"/> directly; anchors its creation delay.</summary>
     public DateTime? LastAdminReputationChangeAtUtc { get; private set; }
 
+    /// <summary>Default public attribution for new ProposalVotes (per-vote choice overrides).</summary>
+    public bool ProposalVotesPublicByDefault { get; private set; }
+
+    /// <summary>Default public attribution for new CandidateVotes (per-vote choice overrides).</summary>
+    public bool CandidateVotesPublicByDefault { get; private set; }
+
     /// <summary>Number of district-changing address moves ever made. Never resets.</summary>
     public byte AddressChangeCount { get; private set; }
 
@@ -150,6 +156,14 @@ public sealed class CivicUserProfile : BaseEntity<int>, IGlobalEntity
     {
         Reputation = value;
         LastAdminReputationChangeAtUtc = DateTime.UtcNow;
+        UpdatedAtUtc = DateTime.UtcNow;
+    }
+
+    /// <summary>Sets the per-type vote-visibility defaults applied to future votes only.</summary>
+    public void SetVoteVisibilityDefaults(bool proposalVotesPublicByDefault, bool candidateVotesPublicByDefault)
+    {
+        ProposalVotesPublicByDefault = proposalVotesPublicByDefault;
+        CandidateVotesPublicByDefault = candidateVotesPublicByDefault;
         UpdatedAtUtc = DateTime.UtcNow;
     }
 

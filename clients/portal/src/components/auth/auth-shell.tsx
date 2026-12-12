@@ -69,12 +69,12 @@ export function AuthShell({
         <div className="mb-8 flex flex-col items-center">
           <div className="flex items-center gap-2.5">
             <img
-              src="/logo-fullstackhero.png"
-              alt="fullstackhero"
+              src="/logo-1polska.png"
+              alt="1Polska"
               className="size-9 object-contain"
             />
-            <span className="font-display text-[26px] font-semibold tracking-tight text-[var(--color-foreground)]">
-              fullstack<span className="text-[var(--color-primary)]">hero</span>
+            <span className="font-display text-[26px] font-semibold tracking-tight text-[var(--color-foreground)] [&::first-letter]:[text-shadow:2px_0_0_#e12b31]">
+              1Polska
             </span>
           </div>
           <div className="mt-3 flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-[oklch(from_var(--color-muted-foreground)_l_c_h_/_0.7)]">

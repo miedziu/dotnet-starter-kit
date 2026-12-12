@@ -20,6 +20,14 @@ public sealed record ChangeTerritoryCommand(
 /// Admin-only: set a user's reputation to an absolute value in [-128, 127]
 /// (e.g. -127 for a detected bot, 1 to restore). No notification is sent.
 /// </summary>
+/// <summary>
+/// Set the caller's per-type vote-visibility defaults. Applies to future
+/// votes only; existing votes keep their per-vote choice.
+/// </summary>
+public sealed record SetVoteVisibilityDefaultsCommand(
+    bool ProposalVotesPublicByDefault,
+    bool CandidateVotesPublicByDefault) : ICommand<CivicProfileDto>;
+
 public sealed record SetReputationCommand(
     Guid UserId,
     sbyte Value) : ICommand<CivicProfileDto>;

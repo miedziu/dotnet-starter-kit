@@ -49,7 +49,37 @@ public sealed class UpdateProposalCommandHandler(
             throw new ForbiddenException("You cannot edit this proposal.");
         }
 
-        proposal.Update(command.Title, command.Description);
+        static string NormalizeTitle(string title)
+        {
+            string joined = string.Join(
+                ' ',
+                title.Trim().Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
+            return new string(joined.Select(char.ToLowerInvariant).ToArray());
+        }
+
+        string normalizedTitle = NormalizeTitle(command.Title);
+        List<string> existingTitles = await dbContext.Proposals
+            .AsNoTracking()
+            .IgnoreQueryFilters()
+            .Where(p => p.Id != proposal.Id
+                && p.ScopeLevel == proposal.ScopeLevel
+                && p.ScopeId == proposal.ScopeId)
+            .Select(p => p.Title)
+            .ToListAsync(cancellationToken)
+            .ConfigureAwait(false);
+        bool titleTaken = existingTitles.Any(t =>
+            string.Equals(NormalizeTitle(t), normalizedTitle, StringComparison.Ordinal));
+        if (titleTaken)
+        {
+            throw new CustomException(
+                "W tym terytorium istnieje już propozycja o tym tytule.",
+                (IEnumerable<string>?)null,
+                System.Net.HttpStatusCode.Conflict);
+        }
+
+        proposal.Update(command.Title, command.Description, command.BodyMarkdown);
+        await TagSync.SyncProposalTagsAsync(dbContext, proposal.Id, command.Tags, cancellationToken)
+            .ConfigureAwait(false);
         await dbContext.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
 
         return await ProposalDtoFactory

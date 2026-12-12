@@ -36,12 +36,13 @@ public sealed class GetCandidateSupportQueryHandler(
             return new CandidateSupportDto(query.CandidateId, candidate.FullName, 0, 0, 0);
         }
 
-        List<int> voterIntIds = await dbContext.CandidateVotes
+        List<CandidateVote> voteRows = await dbContext.CandidateVotes
             .AsNoTracking()
             .Where(v => v.CandidateId == query.CandidateId)
-            .Select(v => v.UserIntId)
+            .OrderBy(v => v.CreatedAtUtc)
             .ToListAsync(cancellationToken)
             .ConfigureAwait(false);
+        List<int> voterIntIds = [.. voteRows.Select(v => v.UserIntId)];
 
         int value = await CivicPointsCalculator
             .GetReferralPointValueAsync(dbContext, cancellationToken)
@@ -60,6 +61,7 @@ public sealed class GetCandidateSupportQueryHandler(
                 (referralCounts.GetValueOrDefault(voterIntId) * value));
 
         int myContribution = 0;
+        bool myVoteIsPublic = false;
         if (currentUser.IsAuthenticated())
         {
             int? currentIntId = await profileResolver
@@ -70,14 +72,39 @@ public sealed class GetCandidateSupportQueryHandler(
             {
                 myContribution = CivicPointsCalculator.BasePoints +
                     (referralCounts.GetValueOrDefault(currentIntId.Value) * value);
+                myVoteIsPublic = voteRows
+                    .First(v => v.UserIntId == currentIntId.Value)
+                    .IsPublic;
             }
         }
+
+        List<CandidateVote> publicRows = [.. voteRows.Where(v => v.IsPublic)];
+        Dictionary<int, string> publicNames = publicRows.Count == 0
+            ? []
+            : await dbContext.UserProfiles
+                .AsNoTracking()
+                .Where(p => publicRows.Select(v => v.UserIntId).Contains(p.Id))
+                .Select(p => new { p.Id, p.UserName, p.DisplayName })
+                .ToDictionaryAsync(
+                    x => x.Id,
+                    x => x.UserName ?? x.DisplayName ?? "Użytkownik",
+                    cancellationToken)
+                .ConfigureAwait(false);
+
+        List<CandidatePublicVoterDto> publicVoters =
+        [
+            .. publicRows.Select(v => new CandidatePublicVoterDto(
+                publicNames.GetValueOrDefault(v.UserIntId, "Użytkownik"),
+                CivicPointsCalculator.BasePoints + (referralCounts.GetValueOrDefault(v.UserIntId) * value))),
+        ];
 
         return new CandidateSupportDto(
             query.CandidateId,
             candidate.FullName,
             voterIntIds.Count,
             totalPoints,
-            myContribution);
+            myContribution,
+            publicVoters,
+            myVoteIsPublic);
     }
 }

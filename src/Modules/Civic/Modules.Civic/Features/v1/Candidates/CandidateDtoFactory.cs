@@ -45,6 +45,13 @@ internal static class CandidateDtoFactory
             .ToDictionaryAsync(d => d.Id, d => (d.Number, d.Name), cancellationToken)
             .ConfigureAwait(false);
 
+        Dictionary<Guid, List<string>> tagsByCandidate = await Proposals.TagSync
+            .CandidateTagsByCandidateAsync(
+                dbContext,
+                [.. candidates.Select(c => c.Id)],
+                cancellationToken)
+            .ConfigureAwait(false);
+
         DateTimeOffset now = DateTimeOffset.UtcNow;
         return [.. candidates.Select(candidate =>
         {
@@ -63,7 +70,9 @@ internal static class CandidateDtoFactory
                 candidate.ElectionId,
                 viewerUserIntId is not null && candidate.UserIntId == viewerUserIntId.Value,
                 CivicElections.IsEnded(candidate.ElectionId, now),
-                candidate.CreatedAtUtc);
+                candidate.CreatedAtUtc,
+                candidate.BodyMarkdown,
+                tagsByCandidate.GetValueOrDefault(candidate.Id) ?? []);
         })];
     }
 }

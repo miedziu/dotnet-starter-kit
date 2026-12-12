@@ -80,9 +80,13 @@ public sealed class CreateCandidateCommandHandler(
             command.Party,
             command.Bio,
             command.PhotoUrl,
-            command.Email);
+            command.Email,
+            command.BodyMarkdown);
 
         dbContext.Candidates.Add(candidate);
+
+        await Proposals.TagSync.SyncCandidateTagsAsync(dbContext, candidate.Id, command.Tags, cancellationToken)
+            .ConfigureAwait(false);
 
         if (command.CastVoteOnMe)
         {
@@ -95,11 +99,15 @@ public sealed class CreateCandidateCommandHandler(
             if (existingVote is null)
             {
                 dbContext.CandidateVotes.Add(
-                    CandidateVote.Cast(currentElection.Id, profile.Id, candidate.Id));
+                    CandidateVote.Cast(
+                        currentElection.Id,
+                        profile.Id,
+                        candidate.Id,
+                        profile.CandidateVotesPublicByDefault));
             }
             else
             {
-                existingVote.MoveTo(candidate.Id);
+                existingVote.MoveTo(candidate.Id, profile.CandidateVotesPublicByDefault);
             }
         }
 

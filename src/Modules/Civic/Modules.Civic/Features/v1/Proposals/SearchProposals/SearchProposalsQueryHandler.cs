@@ -39,7 +39,8 @@ public sealed class SearchProposalsQueryHandler(CivicDbContext dbContext, ICurre
             string term = query.Search.Trim();
             proposals = proposals.Where(d =>
                 EF.Functions.ILike(d.Title, $"%{term}%") ||
-                EF.Functions.ILike(d.Description, $"%{term}%"));
+                EF.Functions.ILike(d.Description, $"%{term}%") ||
+                EF.Functions.ILike(d.BodyMarkdown ?? string.Empty, $"%{term}%"));
         }
 
         if (!string.IsNullOrWhiteSpace(query.ScopeLevel))
@@ -57,6 +58,27 @@ public sealed class SearchProposalsQueryHandler(CivicDbContext dbContext, ICurre
             proposals = query.ScopeId is { } scopeId
                 ? proposals.Where(d => d.ScopeLevel == level && d.ScopeId == scopeId)
                 : proposals.Where(d => d.ScopeLevel == level);
+        }
+
+        if (string.Equals(query.ScopeMode, "Mine", StringComparison.OrdinalIgnoreCase)
+            && viewerProfile is not null)
+        {
+            int? voivodeshipCode = viewerProfile.VoivodeshipCode;
+            int? districtCode = viewerProfile.DistrictCode;
+            int? communeCode = viewerProfile.CommuneCode;
+            proposals = proposals.Where(d =>
+                (d.ScopeLevel == ProposalScopeLevel.Country && d.ScopeId == Country.PolandId)
+                || (d.ScopeLevel == ProposalScopeLevel.Voivodeship && d.ScopeId == voivodeshipCode)
+                || (d.ScopeLevel == ProposalScopeLevel.District && d.ScopeId == districtCode)
+                || (d.ScopeLevel == ProposalScopeLevel.Commune && d.ScopeId == communeCode));
+        }
+
+        if (!string.IsNullOrWhiteSpace(query.Tag))
+        {
+            string tag = Tag.Normalize(query.Tag);
+            proposals = proposals.Where(d => dbContext.ProposalTags.Any(pt =>
+                pt.ProposalId == d.Id
+                && dbContext.Tags.Any(t => t.Id == pt.TagId && t.Name == tag)));
         }
 
         proposals = ApplySort(proposals, query.SortBy, query.SortDir);

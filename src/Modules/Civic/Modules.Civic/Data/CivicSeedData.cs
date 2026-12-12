@@ -37,14 +37,14 @@ public static class CivicSeedData
     public static IReadOnlyList<Proposal> BuildProposals() =>
     [
         Proposal.Publish(
-            "Publish council voting records",
-            "Require every district council to publish searchable, per-vote records within 30 days of each session."),
+            "Publikowanie protokołów głosowań rad",
+            "Wymagać, aby każda rada powiatu publikowała przeszukiwalne protokoły głosowań imiennych w ciągu 30 dni od każdej sesji."),
         Proposal.Publish(
-            "Open the district budget",
-            "Publish district budgets as machine-readable datasets, updated monthly and linked from the district page."),
+            "Otwarty budżet powiatu",
+            "Publikować budżety powiatów jako zbiory danych w formacie maszynowym, aktualizowane co miesiąc i powiązane ze stroną powiatu."),
         Proposal.Publish(
-            "Monthly citizen Q&A",
-            "Hold a public question-and-answer session with the district candidate every month, with questions collected online."),
+            "Miesięczne pytania i odpowiedzi obywatelskie",
+            "Organizować co miesiąc publiczne spotkanie pytań i odpowiedzi z kandydatem powiatu, z pytaniami zbieranymi online."),
     ];
 
     /// <summary>Inserts reference data and runs the TERC import when the tables are empty.</summary>

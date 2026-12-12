@@ -16,6 +16,8 @@ public sealed class PostChatMessageCommandValidator : AbstractValidator<PostChat
             .NotEmpty()
             .MaximumLength(255)
             .Must(text => Encoding.UTF8.GetByteCount(text) <= 255)
-            .WithMessage("A message may be at most 255 bytes.");
+            .WithMessage("A message may be at most 255 bytes.")
+            .Must(text => !text.Contains('\r', StringComparison.Ordinal) && !text.Contains('\n', StringComparison.Ordinal))
+            .WithMessage("A message must fit on one line.");
     }
 }

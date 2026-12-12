@@ -15,6 +15,8 @@ namespace FSH.Modules.Civic.Contracts.v1.Proposals;
 /// <param name="SortDir">One of: asc | desc.</param>
 /// <param name="ScopeLevel">Country | Voivodeship | District | Commune filter, when set.</param>
 /// <param name="ScopeId">Territory code filter within <paramref name="ScopeLevel"/>.</param>
+/// <param name="ScopeMode">Mine (caller's territory chain) | SameLevel | All, when set.</param>
+/// <param name="Tag">Normalized tag filter, when set.</param>
 public sealed record SearchProposalsQuery(
     string? Search = null,
     int PageNumber = 1,
@@ -22,7 +24,9 @@ public sealed record SearchProposalsQuery(
     string? SortBy = null,
     string? SortDir = null,
     string? ScopeLevel = null,
-    int? ScopeId = null) : IQuery<PagedResponse<ProposalDto>>;
+    int? ScopeId = null,
+    string? ScopeMode = null,
+    string? Tag = null) : IQuery<PagedResponse<ProposalDto>>;
 
 /// <summary>
 /// List Pending proposals visible to the caller for approval: their own, and
@@ -47,19 +51,25 @@ public sealed record GetProposalByIdQuery(Guid ProposalId) : IQuery<ProposalDto>
 /// <param name="ScopeId">TERC code (or country id 1) of the scoped territory.</param>
 /// <param name="ProposalType">Perpetual | Dated.</param>
 /// <param name="EndDateUtc">Required for Dated proposals; ignored for Perpetual.</param>
+/// <param name="BodyMarkdown">Optional long-form markdown body.</param>
+/// <param name="Tags">Tags to attach (normalized server-side, max 10).</param>
 public sealed record CreateProposalCommand(
     string Title,
     string Description,
     string ScopeLevel,
     int ScopeId,
     string ProposalType = "Perpetual",
-    DateTime? EndDateUtc = null) : ICommand<Guid>;
+    DateTime? EndDateUtc = null,
+    string? BodyMarkdown = null,
+    IReadOnlyList<string>? Tags = null) : ICommand<Guid>;
 
 /// <summary>Edit a proposal's title and description (scope is immutable).</summary>
 public sealed record UpdateProposalCommand(
     Guid ProposalId,
     string Title,
-    string Description) : ICommand<ProposalDto>;
+    string Description,
+    string? BodyMarkdown = null,
+    IReadOnlyList<string>? Tags = null) : ICommand<ProposalDto>;
 
 /// <summary>
 /// Approve or Disapprove a Pending proposal. Distinct from ProposalVote,
@@ -95,9 +105,15 @@ public sealed record RestoreProposalCommand(Guid ProposalId) : ICommand<Proposal
 /// </summary>
 /// <param name="ProposalId">Proposal identifier.</param>
 /// <param name="Voted">True to cast a vote, false to withdraw it.</param>
+/// <param name="IsPublic">Public attribution override; null uses the caller's setting.</param>
 public sealed record SetProposalVoteCommand(
     Guid ProposalId,
-    bool Voted) : ICommand<ProposalVoteResultDto>;
+    bool Voted,
+    bool? IsPublic = null) : ICommand<ProposalVoteResultDto>;
+
+/// <summary>Publicly attributed voters of a Published proposal (private votes excluded).</summary>
+public sealed record GetProposalPublicVotersQuery(Guid ProposalId)
+    : IQuery<IReadOnlyList<ProposalPublicVoterDto>>;
 
 /// <summary>
 /// Admin hard-delete: permanently purge a proposal and its records, costing

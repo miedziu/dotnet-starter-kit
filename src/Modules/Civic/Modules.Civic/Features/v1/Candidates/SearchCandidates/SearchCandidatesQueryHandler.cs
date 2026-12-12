@@ -51,7 +51,17 @@ public sealed class SearchCandidatesQueryHandler(
             string term = query.Search.Trim();
             q = q.Where(c =>
                 EF.Functions.ILike(c.FullName, $"%{term}%") ||
-                EF.Functions.ILike(c.Party ?? string.Empty, $"%{term}%"));
+                EF.Functions.ILike(c.Party ?? string.Empty, $"%{term}%") ||
+                EF.Functions.ILike(c.Bio ?? string.Empty, $"%{term}%") ||
+                EF.Functions.ILike(c.BodyMarkdown ?? string.Empty, $"%{term}%"));
+        }
+
+        if (!string.IsNullOrWhiteSpace(query.Tag))
+        {
+            string tag = Tag.Normalize(query.Tag);
+            q = q.Where(c => dbContext.CandidateTags.Any(ct =>
+                ct.CandidateId == c.Id
+                && dbContext.Tags.Any(t => t.Id == ct.TagId && t.Name == tag)));
         }
 
         q = ApplySort(q, query.SortBy, query.SortDir);

@@ -14,8 +14,8 @@ public static class SetCandidateVoteEndpoint
     internal static RouteHandlerBuilder MapSetCandidateVoteEndpoint(this IEndpointRouteBuilder endpoints)
     {
         return endpoints.MapPut("/candidates/{candidateId:guid}/vote",
-                async (Guid candidateId, IMediator mediator, CancellationToken ct) =>
-                    Results.Ok(await mediator.Send(new CastCandidateVoteCommand(candidateId), ct)))
+                async (Guid candidateId, bool? isPublic, IMediator mediator, CancellationToken ct) =>
+                    Results.Ok(await mediator.Send(new CastCandidateVoteCommand(candidateId, isPublic), ct)))
             .WithName("CastCandidateVote")
             .WithSummary("Spend the whole points balance on a candidate")
             .RequirePermission(CivicPermissions.Candidates.Vote);

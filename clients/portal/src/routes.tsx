@@ -1,5 +1,5 @@
 import { lazy, Suspense, type ComponentType } from "react";
-import { createBrowserRouter, Navigate } from "react-router-dom";
+import { createBrowserRouter, Navigate, useLocation, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { PublicShell } from "@/components/layout/public-shell";
 import { AppShell } from "@/components/layout/app-shell";
@@ -14,6 +14,9 @@ import { ProposalsPage } from "@/pages/proposals";
 import { ProposalDetailPage } from "@/pages/proposal-detail";
 import { CandidatesPage } from "@/pages/candidates";
 import { CandidateDetailPage } from "@/pages/candidate-detail";
+import { AboutPage } from "@/pages/about";
+import { PrivacyPolicyPage } from "@/pages/privacy-policy";
+import { TermsPage } from "@/pages/terms";
 
 // Only the account area and the realtime-heavy unit pages are lazy: the public
 // browse pages are the first paint and must not wait on an extra chunk.
@@ -46,6 +49,7 @@ const SettingsLayout = lazyNamed(() => import("@/pages/settings/settings-layout"
 const ProfileSettings = lazyNamed(() => import("@/pages/settings/profile"), "ProfileSettings", ["settings", "files"]);
 const SecuritySettings = lazyNamed(() => import("@/pages/settings/security"), "SecuritySettings", ["settings"]);
 const AppearanceSettings = lazyNamed(() => import("@/pages/settings/appearance"), "AppearanceSettings", ["settings"]);
+const PrivacySettings = lazyNamed(() => import("@/pages/settings/privacy"), "PrivacySettings", ["settings"]);
 
 function RouteFallback() {
   const { t } = useTranslation("common");
@@ -61,6 +65,14 @@ function RouteFallback() {
 
 function withSuspense(node: React.ReactNode) {
   return <Suspense fallback={<RouteFallback />}>{node}</Suspense>;
+}
+
+/** Polish slug -> canonical English slug, preserving params and query. */
+function LegacyRedirect({ pattern }: { pattern: string }) {
+  const params = useParams();
+  const { search, hash } = useLocation();
+  const target = pattern.replace(/:(\w+)/g, (_, key: string) => params[key] ?? "");
+  return <Navigate to={`${target}${search}${hash}`} replace />;
 }
 
 export const router = createBrowserRouter([
@@ -80,6 +92,9 @@ export const router = createBrowserRouter([
       { path: "proposals/:proposalId", element: <ProposalDetailPage /> },
       { path: "candidates", element: <CandidatesPage /> },
       { path: "candidates/:candidateId", element: <CandidateDetailPage /> },
+      { path: "about", element: <AboutPage /> },
+      { path: "privacy-policy", element: <PrivacyPolicyPage /> },
+      { path: "terms", element: <TermsPage /> },
     ],
   },
   {
@@ -130,11 +145,37 @@ export const router = createBrowserRouter([
               { path: "profile", element: withSuspense(<ProfileSettings />) },
               { path: "security", element: withSuspense(<SecuritySettings />) },
               { path: "appearance", element: withSuspense(<AppearanceSettings />) },
+              { path: "privacy", element: withSuspense(<PrivacySettings />) },
             ],
           },
         ],
       },
     ],
   },
+  // Polish slugs redirect to canonical English ones (URLs/code stay English).
+  { path: "/jednostki", element: <LegacyRedirect pattern="/units" /> },
+  { path: "/jednostki/:kind/:code", element: <LegacyRedirect pattern="/units/:kind/:code" /> },
+  { path: "/okregi-wyborcze", element: <LegacyRedirect pattern="/electoral-districts" /> },
+  {
+    path: "/okregi-wyborcze/:electoralDistrictId",
+    element: <LegacyRedirect pattern="/electoral-districts/:electoralDistrictId" />,
+  },
+  { path: "/postulaty", element: <LegacyRedirect pattern="/proposals" /> },
+  { path: "/postulaty/:proposalId", element: <LegacyRedirect pattern="/proposals/:proposalId" /> },
+  { path: "/reprezentanci", element: <LegacyRedirect pattern="/candidates" /> },
+  { path: "/reprezentanci/:candidateId", element: <LegacyRedirect pattern="/candidates/:candidateId" /> },
+  { path: "/rejestracja", element: <LegacyRedirect pattern="/register" /> },
+  { path: "/zaloguj", element: <LegacyRedirect pattern="/login" /> },
+  { path: "/zapomniane-haslo", element: <LegacyRedirect pattern="/forgot-password" /> },
+  { path: "/reset-hasla", element: <LegacyRedirect pattern="/reset-password" /> },
+  { path: "/potwierdz-email", element: <LegacyRedirect pattern="/confirm-email" /> },
+  { path: "/o-co-chodzi", element: <LegacyRedirect pattern="/about" /> },
+  { path: "/polityka-prywatnosci", element: <LegacyRedirect pattern="/privacy-policy" /> },
+  { path: "/regulamin", element: <LegacyRedirect pattern="/terms" /> },
+  { path: "/app/ustawienia", element: <LegacyRedirect pattern="/app/settings" /> },
+  { path: "/app/ustawienia/profil", element: <LegacyRedirect pattern="/app/settings/profile" /> },
+  { path: "/app/ustawienia/bezpieczenstwo", element: <LegacyRedirect pattern="/app/settings/security" /> },
+  { path: "/app/ustawienia/wyglad", element: <LegacyRedirect pattern="/app/settings/appearance" /> },
+  { path: "/app/ustawienia/prywatnosc", element: <LegacyRedirect pattern="/app/settings/privacy" /> },
   { path: "*", element: withSuspense(<NotFoundPage />) },
 ]);

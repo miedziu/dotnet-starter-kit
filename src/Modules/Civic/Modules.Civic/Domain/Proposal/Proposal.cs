@@ -33,6 +33,9 @@ public sealed class Proposal : AggregateRoot<Guid>, IGlobalEntity, ISoftDeletabl
 
     public string Description { get; private set; } = default!;
 
+    /// <summary>Optional long-form markdown body, rendered sanitized.</summary>
+    public string? BodyMarkdown { get; private set; }
+
     public ProposalScopeLevel ScopeLevel { get; private set; }
 
     /// <summary>TERC code (or Country id) of the scoped territory node.</summary>
@@ -92,7 +95,8 @@ public sealed class Proposal : AggregateRoot<Guid>, IGlobalEntity, ISoftDeletabl
         DateTime? endDateUtc,
         int? authorUserIntId,
         int creatorReputationWeight,
-        bool isPublished)
+        bool isPublished,
+        string? bodyMarkdown = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(title);
         ArgumentException.ThrowIfNullOrWhiteSpace(description);
@@ -112,6 +116,7 @@ public sealed class Proposal : AggregateRoot<Guid>, IGlobalEntity, ISoftDeletabl
             Id = Guid.CreateVersion7(),
             Title = title.Trim(),
             Description = description.Trim(),
+            BodyMarkdown = NormalizeBodyMarkdown(bodyMarkdown),
             ScopeLevel = scopeLevel,
             ScopeId = scopeId,
             ProposalType = proposalType,
@@ -146,15 +151,19 @@ public sealed class Proposal : AggregateRoot<Guid>, IGlobalEntity, ISoftDeletabl
     }
 
     /// <summary>Edits the text. Scope, type, visibility and voting state are unchanged.</summary>
-    public void Update(string title, string description)
+    public void Update(string title, string description, string? bodyMarkdown = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(title);
         ArgumentException.ThrowIfNullOrWhiteSpace(description);
 
         Title = title.Trim();
         Description = description.Trim();
+        BodyMarkdown = NormalizeBodyMarkdown(bodyMarkdown);
         UpdatedAtUtc = DateTime.UtcNow;
     }
+
+    internal static string? NormalizeBodyMarkdown(string? bodyMarkdown) =>
+        string.IsNullOrWhiteSpace(bodyMarkdown) ? null : bodyMarkdown.Trim();
 
     /// <summary>Changes a Dated proposal's end date. Author/Moderator right, any state.</summary>
     public void ChangeEndDate(DateTime endDateUtc)

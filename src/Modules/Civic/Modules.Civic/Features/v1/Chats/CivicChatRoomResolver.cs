@@ -14,7 +14,8 @@ public sealed record ChatRoomContext(
     string Name,
     bool CanPost,
     Guid UserId,
-    string AuthorName);
+    string AuthorName,
+    int UserIntId = 0);
 
 /// <summary>
 /// Turns a <c>(kind, id)</c> route pair into a concrete room. Reading is public;
@@ -49,6 +50,7 @@ public sealed class CivicChatRoomResolver(
         int? communeCode = null;
         Guid? electoralDistrictId = null;
         bool isRegistrationComplete = false;
+        int userIntId = 0;
 
         if (userId != Guid.Empty)
         {
@@ -64,6 +66,7 @@ public sealed class CivicChatRoomResolver(
                 districtCode = profile.DistrictCode;
                 communeCode = profile.CommuneCode;
                 electoralDistrictId = profile.ElectoralDistrictId;
+                userIntId = profile.Id;
             }
         }
 
@@ -137,6 +140,6 @@ public sealed class CivicChatRoomResolver(
         // room's own unit (admins bypass, as before).
         bool canPost = userId != Guid.Empty && (isAdmin || (isRegistrationComplete && isOwnUnit));
 
-        return new ChatRoomContext(key, normalizedKind, normalizedId, name, canPost, userId, authorName);
+        return new ChatRoomContext(key, normalizedKind, normalizedId, name, canPost, userId, authorName, userIntId);
     }
 }

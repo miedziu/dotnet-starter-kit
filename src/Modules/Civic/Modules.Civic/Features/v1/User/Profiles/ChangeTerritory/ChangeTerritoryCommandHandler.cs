@@ -90,6 +90,7 @@ public sealed class ChangeTerritoryCommandHandler(
         if (districtChanging)
         {
             profile.RegisterDistrictChange(now);
+            await ReleaseOutOfDistrictCandidateVoteAsync(profile, cancellationToken).ConfigureAwait(false);
         }
 
         await DeleteOutOfScopeOpenVotesAsync(profile, now, cancellationToken).ConfigureAwait(false);
@@ -134,6 +135,45 @@ public sealed class ChangeTerritoryCommandHandler(
             {
                 dbContext.ProposalVotes.Remove(vote);
             }
+        }
+    }
+
+    /// <summary>
+    /// A district-changing move releases the current-election CandidateVote when
+    /// its candidate stands outside the new ElectoralDistrict (points are
+    /// district-restricted; ended-election rows stay for retrospection).
+    /// </summary>
+    private async Task ReleaseOutOfDistrictCandidateVoteAsync(
+        CivicUserProfile profile,
+        CancellationToken cancellationToken)
+    {
+        ElectionDefinition? currentElection = CivicElections.CurrentAt(DateTimeOffset.UtcNow);
+        if (currentElection is null)
+        {
+            return;
+        }
+
+        CandidateVote? vote = await dbContext.CandidateVotes
+            .FirstOrDefaultAsync(
+                v => v.ElectionId == currentElection.Id && v.UserIntId == profile.Id,
+                cancellationToken)
+            .ConfigureAwait(false);
+        if (vote is null)
+        {
+            return;
+        }
+
+        Guid? candidateDistrictId = await dbContext.Candidates
+            .AsNoTracking()
+            .IgnoreQueryFilters()
+            .Where(c => c.Id == vote.CandidateId)
+            .Select(c => (Guid?)c.ElectoralDistrictId)
+            .FirstOrDefaultAsync(cancellationToken)
+            .ConfigureAwait(false);
+
+        if (candidateDistrictId is null || candidateDistrictId != profile.ElectoralDistrictId)
+        {
+            dbContext.CandidateVotes.Remove(vote);
         }
     }
 

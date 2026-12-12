@@ -21,6 +21,10 @@ import {
   ProposalScopeSelect,
   type ProposalScopeValue,
 } from "@/components/civic/territory-select";
+import {
+  BrowsingScopeBar,
+  type BrowsingScope,
+} from "@/components/civic/browsing-scope";
 
 function errorText(error: unknown, fallback: string): string {
   if (error instanceof ApiRequestError) {
@@ -31,6 +35,15 @@ function errorText(error: unknown, fallback: string): string {
 
 const PAGE_SIZE = 12;
 
+type ProposalScopeMode = "Mine" | "SameLevel" | "All";
+
+function parseTags(value: string): string[] {
+  return value
+    .split(",")
+    .map((tag) => tag.trim())
+    .filter(Boolean);
+}
+
 export function ProposalsPage() {
   const { t } = useTranslation("civic");
   const { user, isAuthenticated } = useAuth();
@@ -38,13 +51,40 @@ export function ProposalsPage() {
   const [params, setParams] = useSearchParams();
   const [scope, setScope] = useState<ProposalScopeValue>({ level: "Country", scopeId: 1 });
   const [proposalType, setProposalType] = useState("Perpetual");
+  const [browsingScope, setBrowsingScope] = useState<BrowsingScope>({ mode: "mine" });
+  const [scopeMode, setScopeMode] = useState<ProposalScopeMode>("Mine");
 
   const term = params.get("search") ?? "";
   const [draft, setDraft] = useState(term);
+  const tag = params.get("tag") ?? "";
+  const [draftTag, setDraftTag] = useState(tag);
   const page = Math.max(1, Number(params.get("page") ?? "1") || 1);
 
+  // SameLevel filters by the picked segment's level only; a specific segment
+  // otherwise applies exactly (level + id). Anonymous visitors omit scopeMode.
+  const specificScope = browsingScope.mode === "specific" ? browsingScope : null;
+  const effectiveScopeMode = isAuthenticated ? scopeMode : undefined;
+  const effectiveScopeLevel =
+    isAuthenticated && specificScope ? specificScope.level : undefined;
+  const effectiveScopeId =
+    isAuthenticated && specificScope && scopeMode !== "SameLevel"
+      ? specificScope.scopeId
+      : undefined;
+
   const proposals = useQuery({
-    queryKey: ["civic", "proposals", { term, page }, user?.id ?? "anonymous"],
+    queryKey: [
+      "civic",
+      "proposals",
+      {
+        term,
+        page,
+        tag: tag || undefined,
+        scopeMode: effectiveScopeMode,
+        scopeLevel: effectiveScopeLevel,
+        scopeId: effectiveScopeId,
+      },
+      user?.id ?? "anonymous",
+    ],
     queryFn: () =>
       searchProposals({
         search: term || undefined,
@@ -52,6 +92,10 @@ export function ProposalsPage() {
         pageSize: PAGE_SIZE,
         sortBy: "votes",
         sortDir: "desc",
+        scopeMode: effectiveScopeMode,
+        scopeLevel: effectiveScopeLevel,
+        scopeId: effectiveScopeId,
+        tag: tag.trim() || undefined,
       }),
     placeholderData: (prev) => prev,
   });
@@ -67,7 +111,33 @@ export function ProposalsPage() {
 
   const onSubmit = (event: React.FormEvent) => {
     event.preventDefault();
-    update({ search: draft.trim() || null, page: null });
+    update({
+      search: draft.trim() || null,
+      tag: draftTag.trim() || null,
+      page: null,
+    });
+  };
+
+  const handleBrowsingScopeChange = (next: BrowsingScope) => {
+    setBrowsingScope(next);
+    if (next.mode === "all") {
+      setScopeMode("All");
+    } else if (next.mode === "specific" && scopeMode === "All") {
+      setScopeMode("SameLevel");
+    } else if (next.mode !== "specific" && scopeMode === "SameLevel") {
+      setScopeMode("Mine");
+    }
+    update({ page: null });
+  };
+
+  const handleScopeModeChange = (next: ProposalScopeMode) => {
+    setScopeMode(next);
+    if (next === "Mine") {
+      setBrowsingScope({ mode: "mine" });
+    } else if (next === "All") {
+      setBrowsingScope({ mode: "all" });
+    }
+    update({ page: null });
   };
 
   const pending = useQuery({
@@ -129,6 +199,9 @@ export function ProposalsPage() {
                     proposalType === "Dated" && endDate
                       ? new Date(endDate).toISOString()
                       : null,
+                  bodyMarkdown:
+                    String(form.get("bodyMarkdown") ?? "").trim() || null,
+                  tags: parseTags(String(form.get("tags") ?? "")),
                 });
                 event.currentTarget.reset();
               }}
@@ -149,6 +222,30 @@ export function ProposalsPage() {
                 aria-label={t("proposals.descriptionLabel")}
                 className="h-24 rounded-md border border-[var(--color-input)] bg-[var(--color-card)] px-3 py-2 text-sm"
               />
+              <label className="grid gap-1 text-sm">
+                <span className="text-[var(--color-muted-foreground)]">
+                  Treść szczegółowa (Markdown, opcjonalnie)
+                </span>
+                <textarea
+                  name="bodyMarkdown"
+                  maxLength={20000}
+                  className="h-28 rounded-md border border-[var(--color-input)] bg-[var(--color-card)] px-3 py-2 text-sm"
+                />
+              </label>
+              <label className="grid gap-1 text-sm">
+                <span className="text-[var(--color-muted-foreground)]">
+                  Etykiety (po przecinku)
+                </span>
+                <Input
+                  name="tags"
+                  placeholder="np. drogi, oświetlenie"
+                  aria-label="Etykiety (po przecinku)"
+                  className="h-10"
+                />
+                <span className="text-xs text-[var(--color-muted-foreground)]">
+                  np. drogi, oświetlenie
+                </span>
+              </label>
               <ProposalScopeSelect value={scope} onChange={setScope} />
               <div className="flex flex-wrap items-center gap-3">
                 <label className="text-sm">
@@ -189,13 +286,48 @@ export function ProposalsPage() {
         </Card>
       ) : null}
 
-      <form onSubmit={onSubmit} className="mt-6 flex max-w-xl gap-2">
+      {isAuthenticated ? (
+        <div className="mt-6 flex flex-wrap items-center gap-3">
+          <BrowsingScopeBar
+            scope={browsingScope}
+            onScopeChange={handleBrowsingScopeChange}
+          />
+          <select
+            value={scopeMode}
+            onChange={(e) =>
+              handleScopeModeChange(e.target.value as ProposalScopeMode)
+            }
+            aria-label="Zakres propozycji"
+            className="h-10 rounded-md border border-[var(--color-input)] bg-[var(--color-card)] px-3 text-sm"
+          >
+            <option value="Mine">Moje terytorium</option>
+            <option value="SameLevel" disabled={!specificScope}>
+              Ten sam poziom
+            </option>
+            <option value="All">Wszystko</option>
+          </select>
+        </div>
+      ) : (
+        <p className="mt-6 text-xs text-[var(--color-muted-foreground)]">
+          Zakres terytorialny jest dostępny po zalogowaniu — pokazywane są
+          wszystkie propozycje.
+        </p>
+      )}
+
+      <form onSubmit={onSubmit} className="mt-6 flex max-w-xl flex-wrap gap-2">
         <Input
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
           placeholder={t("proposals.searchPlaceholder")}
           aria-label={t("proposals.searchPlaceholder")}
-          className="h-10"
+          className="h-10 min-w-52 flex-1"
+        />
+        <Input
+          value={draftTag}
+          onChange={(e) => setDraftTag(e.target.value)}
+          placeholder="Filtruj po etykiecie"
+          aria-label="Filtruj po etykiecie"
+          className="h-10 min-w-52 flex-1"
         />
         <Button type="submit" variant="secondary" className="h-10">
           <Search className="size-4" aria-hidden />
@@ -227,6 +359,18 @@ export function ProposalsPage() {
                     <p className="mt-1 line-clamp-3 text-sm text-[var(--color-muted-foreground)]">
                       {d.description}
                     </p>
+                    {d.tags?.length ? (
+                      <ul className="mt-2 flex flex-wrap gap-1" aria-label="Etykiety">
+                        {d.tags.map((label) => (
+                          <li
+                            key={label}
+                            className="rounded-full bg-[var(--color-primary-soft)] px-2 py-0.5 text-[11px] font-medium text-[var(--color-primary)]"
+                          >
+                            {label}
+                          </li>
+                        ))}
+                      </ul>
+                    ) : null}
                     <Link
                       to={`/proposals/${d.id}`}
                       className="mt-auto inline-flex items-center gap-1 pt-4 text-xs font-medium text-[var(--color-primary)] hover:underline"
@@ -268,6 +412,18 @@ export function ProposalsPage() {
                     <p className="mt-1 line-clamp-3 text-sm text-[var(--color-muted-foreground)]">
                       {d.description}
                     </p>
+                    {d.tags?.length ? (
+                      <ul className="mt-2 flex flex-wrap gap-1" aria-label="Etykiety">
+                        {d.tags.map((label) => (
+                          <li
+                            key={label}
+                            className="rounded-full bg-[var(--color-primary-soft)] px-2 py-0.5 text-[11px] font-medium text-[var(--color-primary)]"
+                          >
+                            {label}
+                          </li>
+                        ))}
+                      </ul>
+                    ) : null}
                     <div className="mt-auto flex flex-wrap gap-2 pt-4">
                       <Link
                         to={`/proposals/${d.id}`}

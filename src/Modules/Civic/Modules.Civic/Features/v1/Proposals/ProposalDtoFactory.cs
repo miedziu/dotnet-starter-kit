@@ -68,6 +68,19 @@ internal static class ProposalDtoFactory
                 .ToListAsync(cancellationToken)
                 .ConfigureAwait(false)];
 
+        Dictionary<Guid, bool> myVotePublicByProposal = viewerProfile is null
+            ? []
+            : await dbContext.ProposalVotes
+                .AsNoTracking()
+                .Where(v => v.UserIntId == viewerProfile.Id && proposalIds.Contains(v.ProposalId))
+                .Select(v => new { v.ProposalId, v.IsPublic })
+                .ToDictionaryAsync(x => x.ProposalId, x => x.IsPublic, cancellationToken)
+                .ConfigureAwait(false);
+
+        Dictionary<Guid, List<string>> tagsByProposal = await TagSync
+            .ProposalTagsByProposalAsync(dbContext, proposalIds, cancellationToken)
+            .ConfigureAwait(false);
+
         List<ProposalApproval> approvals = await dbContext.ProposalApprovals
             .AsNoTracking()
             .Where(a => proposalIds.Contains(a.ProposalId))
@@ -121,7 +134,10 @@ internal static class ProposalDtoFactory
                 PublicationThreshold,
                 approveCount,
                 disapproveCount,
-                proposal.CreatedAtUtc);
+                proposal.CreatedAtUtc,
+                proposal.BodyMarkdown,
+                tagsByProposal.GetValueOrDefault(proposal.Id) ?? [],
+                myVotePublicByProposal.GetValueOrDefault(proposal.Id));
         })];
     }
 

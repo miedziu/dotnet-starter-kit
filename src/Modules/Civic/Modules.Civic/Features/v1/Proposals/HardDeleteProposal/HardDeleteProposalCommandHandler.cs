@@ -37,6 +37,10 @@ public sealed class HardDeleteProposalCommandHandler(CivicDbContext dbContext)
             .Where(v => v.ProposalId == command.ProposalId)
             .ExecuteDeleteAsync(cancellationToken)
             .ConfigureAwait(false);
+        await dbContext.ProposalTags
+            .Where(pt => pt.ProposalId == command.ProposalId)
+            .ExecuteDeleteAsync(cancellationToken)
+            .ConfigureAwait(false);
         await dbContext.Proposals
             .IgnoreQueryFilters()
             .Where(p => p.Id == command.ProposalId)

@@ -37,6 +37,9 @@ public sealed class WithdrawCandidateVoteCommandHandler(
 
             if (existing is not null)
             {
+                VoteCooldown.EnsureCanChange(
+                    existing.UpdatedAtUtc ?? existing.CreatedAtUtc,
+                    DateTime.UtcNow);
                 dbContext.CandidateVotes.Remove(existing);
                 await dbContext.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
             }

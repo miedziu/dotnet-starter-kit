@@ -69,9 +69,12 @@ public sealed class SetProposalVoteCommandHandler(CivicDbContext dbContext, ICur
                 cancellationToken)
             .ConfigureAwait(false);
 
+        DateTime now = DateTime.UtcNow;
+        bool resultIsPublic = false;
+
         if (command.Voted)
         {
-            if (!proposal.IsOpenAt(DateTime.UtcNow))
+            if (!proposal.IsOpenAt(now))
             {
                 throw new CustomException(
                     "Voting on this proposal is closed.",
@@ -81,12 +84,24 @@ public sealed class SetProposalVoteCommandHandler(CivicDbContext dbContext, ICur
 
             if (existing is null)
             {
-                dbContext.ProposalVotes.Add(ProposalVote.Cast(command.ProposalId, userIntId));
+                resultIsPublic = command.IsPublic ?? profile.ProposalVotesPublicByDefault;
+                dbContext.ProposalVotes.Add(ProposalVote.Cast(command.ProposalId, userIntId, resultIsPublic));
                 await dbContext.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+            }
+            else
+            {
+                resultIsPublic = command.IsPublic ?? existing.IsPublic;
+                if (resultIsPublic != existing.IsPublic)
+                {
+                    VoteCooldown.EnsureCanChange(existing.UpdatedAtUtc ?? existing.CreatedAtUtc, now);
+                    existing.SetPublic(resultIsPublic);
+                    await dbContext.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+                }
             }
         }
         else if (existing is not null)
         {
+            VoteCooldown.EnsureCanChange(existing.UpdatedAtUtc ?? existing.CreatedAtUtc, now);
             dbContext.ProposalVotes.Remove(existing);
             await dbContext.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         }
@@ -95,6 +110,6 @@ public sealed class SetProposalVoteCommandHandler(CivicDbContext dbContext, ICur
             .CountAsync(v => v.ProposalId == command.ProposalId, cancellationToken)
             .ConfigureAwait(false);
 
-        return new ProposalVoteResultDto(voteCount, command.Voted);
+        return new ProposalVoteResultDto(voteCount, command.Voted, resultIsPublic);
     }
 }

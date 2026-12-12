@@ -21,7 +21,7 @@ namespace FSH.Starter.Migrations.PostgreSQL.Civic
 #pragma warning disable 612, 618
             modelBuilder
                 .HasDefaultSchema("civic")
-                .HasAnnotation("ProductVersion", "10.0.15")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -35,6 +35,10 @@ namespace FSH.Starter.Migrations.PostgreSQL.Civic
                     b.Property<string>("Bio")
                         .HasMaxLength(2000)
                         .HasColumnType("character varying(2000)");
+
+                    b.Property<string>("BodyMarkdown")
+                        .HasMaxLength(20000)
+                        .HasColumnType("character varying(20000)");
 
                     b.Property<DateTime>("CreatedAtUtc")
                         .HasColumnType("timestamp with time zone");
@@ -96,6 +100,61 @@ namespace FSH.Starter.Migrations.PostgreSQL.Civic
 
                     b.ToTable("Candidates", "civic");
                 });
+
+            modelBuilder.Entity("FSH.Modules.Civic.Domain.CandidateSentimentVote", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("CandidateId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("ModerationPenaltyApplied")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
+                    b.Property<int>("Sentiment")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("UserIntId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CandidateId");
+
+                    b.HasIndex("UserIntId");
+
+                    b.HasIndex("CandidateId", "UserIntId")
+                        .IsUnique();
+
+                    b.ToTable("CandidateSentimentVotes", "civic");
+                });
+
+            modelBuilder.Entity("FSH.Modules.Civic.Domain.CandidateTag", b =>
+                {
+                    b.Property<Guid>("CandidateId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("TagId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("CandidateId", "TagId");
+
+                    b.HasIndex("TagId");
+
+                    b.ToTable("CandidateTags", "civic");
+                });
+
             modelBuilder.Entity("FSH.Modules.Civic.Domain.CandidateVote", b =>
                 {
                     b.Property<string>("ElectionId")
@@ -111,6 +170,9 @@ namespace FSH.Starter.Migrations.PostgreSQL.Civic
                     b.Property<DateTime>("CreatedAtUtc")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<bool>("IsPublic")
+                        .HasColumnType("boolean");
+
                     b.Property<DateTime?>("UpdatedAtUtc")
                         .HasColumnType("timestamp with time zone");
 
@@ -122,6 +184,7 @@ namespace FSH.Starter.Migrations.PostgreSQL.Civic
 
                     b.ToTable("CandidateVotes", "civic");
                 });
+
             modelBuilder.Entity("FSH.Modules.Civic.Domain.CivicReferral", b =>
                 {
                     b.Property<int>("ReferrerUserIntId")
@@ -144,6 +207,9 @@ namespace FSH.Starter.Migrations.PostgreSQL.Civic
 
                     b.Property<byte>("AddressChangeCount")
                         .HasColumnType("smallint");
+
+                    b.Property<bool>("CandidateVotesPublicByDefault")
+                        .HasColumnType("boolean");
 
                     b.Property<int?>("CommuneCode")
                         .HasColumnType("integer");
@@ -178,6 +244,9 @@ namespace FSH.Starter.Migrations.PostgreSQL.Civic
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
 
+                    b.Property<bool>("ProposalVotesPublicByDefault")
+                        .HasColumnType("boolean");
+
                     b.Property<DateTime?>("RegistrationCompletedAtUtc")
                         .HasColumnType("timestamp with time zone");
 
@@ -211,6 +280,7 @@ namespace FSH.Starter.Migrations.PostgreSQL.Civic
 
                     b.ToTable("UserProfiles", "civic");
                 });
+
             modelBuilder.Entity("FSH.Modules.Civic.Domain.Commune", b =>
                 {
                     b.Property<int>("Id")
@@ -338,6 +408,10 @@ namespace FSH.Starter.Migrations.PostgreSQL.Civic
                     b.Property<int?>("AuthorUserIntId")
                         .HasColumnType("integer");
 
+                    b.Property<string>("BodyMarkdown")
+                        .HasMaxLength(20000)
+                        .HasColumnType("character varying(20000)");
+
                     b.Property<DateTime>("CreatedAtUtc")
                         .HasColumnType("timestamp with time zone");
 
@@ -428,6 +502,21 @@ namespace FSH.Starter.Migrations.PostgreSQL.Civic
                     b.ToTable("ProposalApprovals", "civic");
                 });
 
+            modelBuilder.Entity("FSH.Modules.Civic.Domain.ProposalTag", b =>
+                {
+                    b.Property<Guid>("ProposalId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("TagId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("ProposalId", "TagId");
+
+                    b.HasIndex("TagId");
+
+                    b.ToTable("ProposalTags", "civic");
+                });
+
             modelBuilder.Entity("FSH.Modules.Civic.Domain.ProposalVote", b =>
                 {
                     b.Property<Guid>("ProposalId")
@@ -437,6 +526,12 @@ namespace FSH.Starter.Migrations.PostgreSQL.Civic
                         .HasColumnType("integer");
 
                     b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IsPublic")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTime?>("UpdatedAtUtc")
                         .HasColumnType("timestamp with time zone");
 
                     b.HasKey("ProposalId", "UserIntId");
@@ -465,6 +560,24 @@ namespace FSH.Starter.Migrations.PostgreSQL.Civic
                     b.ToTable("ReferralPointVotes", "civic");
                 });
 
+            modelBuilder.Entity("FSH.Modules.Civic.Domain.Tag", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Name")
+                        .IsUnique();
+
+                    b.ToTable("Tags", "civic");
+                });
+
             modelBuilder.Entity("FSH.Modules.Civic.Domain.Voivodeship", b =>
                 {
                     b.Property<int>("Id")
@@ -480,7 +593,7 @@ namespace FSH.Starter.Migrations.PostgreSQL.Civic
                     b.ToTable("Voivodeships", "civic");
                 });
 
-modelBuilder.Entity("FSH.Modules.Civic.Domain.Candidate", b =>
+            modelBuilder.Entity("FSH.Modules.Civic.Domain.Candidate", b =>
                 {
                     b.HasOne("FSH.Modules.Civic.Domain.CivicUserProfile", null)
                         .WithMany()
@@ -489,7 +602,37 @@ modelBuilder.Entity("FSH.Modules.Civic.Domain.Candidate", b =>
                         .IsRequired();
                 });
 
-modelBuilder.Entity("FSH.Modules.Civic.Domain.CandidateVote", b =>
+            modelBuilder.Entity("FSH.Modules.Civic.Domain.CandidateSentimentVote", b =>
+                {
+                    b.HasOne("FSH.Modules.Civic.Domain.Candidate", null)
+                        .WithMany()
+                        .HasForeignKey("CandidateId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("FSH.Modules.Civic.Domain.CivicUserProfile", null)
+                        .WithMany()
+                        .HasForeignKey("UserIntId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("FSH.Modules.Civic.Domain.CandidateTag", b =>
+                {
+                    b.HasOne("FSH.Modules.Civic.Domain.Candidate", null)
+                        .WithMany()
+                        .HasForeignKey("CandidateId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("FSH.Modules.Civic.Domain.Tag", null)
+                        .WithMany()
+                        .HasForeignKey("TagId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("FSH.Modules.Civic.Domain.CandidateVote", b =>
                 {
                     b.HasOne("FSH.Modules.Civic.Domain.CivicUserProfile", null)
                         .WithMany()
@@ -498,7 +641,7 @@ modelBuilder.Entity("FSH.Modules.Civic.Domain.CandidateVote", b =>
                         .IsRequired();
                 });
 
-modelBuilder.Entity("FSH.Modules.Civic.Domain.CivicReferral", b =>
+            modelBuilder.Entity("FSH.Modules.Civic.Domain.CivicReferral", b =>
                 {
                     b.HasOne("FSH.Modules.Civic.Domain.CivicUserProfile", null)
                         .WithMany()
@@ -513,7 +656,7 @@ modelBuilder.Entity("FSH.Modules.Civic.Domain.CivicReferral", b =>
                         .IsRequired();
                 });
 
-modelBuilder.Entity("FSH.Modules.Civic.Domain.Proposal", b =>
+            modelBuilder.Entity("FSH.Modules.Civic.Domain.Proposal", b =>
                 {
                     b.HasOne("FSH.Modules.Civic.Domain.CivicUserProfile", null)
                         .WithMany()
@@ -521,7 +664,7 @@ modelBuilder.Entity("FSH.Modules.Civic.Domain.Proposal", b =>
                         .OnDelete(DeleteBehavior.Restrict);
                 });
 
-modelBuilder.Entity("FSH.Modules.Civic.Domain.ProposalApproval", b =>
+            modelBuilder.Entity("FSH.Modules.Civic.Domain.ProposalApproval", b =>
                 {
                     b.HasOne("FSH.Modules.Civic.Domain.CivicUserProfile", null)
                         .WithMany()
@@ -530,7 +673,22 @@ modelBuilder.Entity("FSH.Modules.Civic.Domain.ProposalApproval", b =>
                         .IsRequired();
                 });
 
-modelBuilder.Entity("FSH.Modules.Civic.Domain.ProposalVote", b =>
+            modelBuilder.Entity("FSH.Modules.Civic.Domain.ProposalTag", b =>
+                {
+                    b.HasOne("FSH.Modules.Civic.Domain.Proposal", null)
+                        .WithMany()
+                        .HasForeignKey("ProposalId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("FSH.Modules.Civic.Domain.Tag", null)
+                        .WithMany()
+                        .HasForeignKey("TagId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("FSH.Modules.Civic.Domain.ProposalVote", b =>
                 {
                     b.HasOne("FSH.Modules.Civic.Domain.CivicUserProfile", null)
                         .WithMany()
@@ -539,7 +697,7 @@ modelBuilder.Entity("FSH.Modules.Civic.Domain.ProposalVote", b =>
                         .IsRequired();
                 });
 
-modelBuilder.Entity("FSH.Modules.Civic.Domain.ReferralPointVote", b =>
+            modelBuilder.Entity("FSH.Modules.Civic.Domain.ReferralPointVote", b =>
                 {
                     b.HasOne("FSH.Modules.Civic.Domain.CivicUserProfile", null)
                         .WithMany()
@@ -547,7 +705,6 @@ modelBuilder.Entity("FSH.Modules.Civic.Domain.ReferralPointVote", b =>
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
-
 #pragma warning restore 612, 618
         }
     }

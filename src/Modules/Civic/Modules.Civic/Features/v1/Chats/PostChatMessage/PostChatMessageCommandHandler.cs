@@ -34,6 +34,7 @@ public sealed class PostChatMessageCommandHandler(
             room.Key,
             room.UserId.ToString(),
             room.AuthorName,
+            room.UserIntId,
             command.Text.Trim(),
             DateTimeOffset.UtcNow,
             Cooldown);

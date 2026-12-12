@@ -14,6 +14,7 @@ public sealed class ProposalConfiguration : IEntityTypeConfiguration<Proposal>
         builder.HasKey(x => x.Id);
         builder.Property(x => x.Title).IsRequired().HasMaxLength(200);
         builder.Property(x => x.Description).IsRequired().HasMaxLength(4000);
+        builder.Property(x => x.BodyMarkdown).HasMaxLength(20000);
         builder.Property(x => x.DeletedBy).HasMaxLength(64);
 
         builder.HasIndex(x => x.IsPublished);

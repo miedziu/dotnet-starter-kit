@@ -8,6 +8,8 @@
   "tab.security.hint": "Password and active sessions",
   "tab.appearance.label": "Appearance",
   "tab.appearance.hint": "Theme and visual preferences",
+  "tab.privacy.label": "Privacy",
+  "tab.privacy.hint": "Default visibility of your votes",
   "tab.branding.label": "Branding",
   "tab.branding.hint": "Tenant colours and logos",
   "tab.notifications.label": "Notifications",

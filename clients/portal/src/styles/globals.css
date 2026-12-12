@@ -38,21 +38,21 @@
   --neutral-950:  oklch(0.110 0  0);
   --neutral-1000: oklch(0.075 0  0);
 
-  /* Brand — confident rose (#f91942 at the 600 stop). 600 is the
+  /* Brand — 1Polska blue (#044687 family at the 700 stop). 600 is the
      workhorse; 500 is for dark mode. Override these eleven stops via
      an `accent-{id}` class on :root (defined further down) to swap the
      entire brand palette. */
-  --brand-50:   oklch(0.972 0.022  13);
-  --brand-100:  oklch(0.945 0.045  13);
-  --brand-200:  oklch(0.895 0.090  13);
-  --brand-300:  oklch(0.825 0.145  13);
-  --brand-400:  oklch(0.720 0.195  13);
-  --brand-500:  oklch(0.640 0.225  13);
-  --brand-600:  oklch(0.575 0.232  13);
-  --brand-700:  oklch(0.495 0.215  13);
-  --brand-800:  oklch(0.410 0.180  13);
-  --brand-900:  oklch(0.330 0.140  13);
-  --brand-950:  oklch(0.235 0.095  13);
+  --brand-50:   oklch(0.972 0.020 232);
+  --brand-100:  oklch(0.945 0.040 232);
+  --brand-200:  oklch(0.895 0.078 232);
+  --brand-300:  oklch(0.825 0.130 232);
+  --brand-400:  oklch(0.720 0.170 232);
+  --brand-500:  oklch(0.620 0.180 232);
+  --brand-600:  oklch(0.555 0.180 232);
+  --brand-700:  oklch(0.485 0.170 232);
+  --brand-800:  oklch(0.405 0.150 232);
+  --brand-900:  oklch(0.325 0.115 232);
+  --brand-950:  oklch(0.230 0.078 232);
 
   /* Saffron — secondary warm accent. Used sparingly for the second
      channel of warmth against rose (gradient endpoints, hero numerals,

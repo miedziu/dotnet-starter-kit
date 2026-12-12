@@ -9,17 +9,27 @@ public sealed class InMemoryCivicChatStoreTests
 
     private readonly InMemoryCivicChatStore _sut = new();
 
+    private static ChatAppendResult Append(
+        InMemoryCivicChatStore store,
+        string room,
+        string authorId,
+        string authorName,
+        int userIntId,
+        string text,
+        DateTimeOffset at) =>
+        store.TryAppend(room, authorId, authorName, userIntId, text, at, Cooldown);
+
     [Fact]
-    public void Keeps_Only_The_Last_Ten_Messages()
+    public void Keeps_Only_The_Last_Ten_Messages_In_Ephemeral_Rooms()
     {
         for (int i = 1; i <= 12; i++)
         {
-            ChatAppendResult result = _sut.TryAppend(
-                "commune:1", $"user-{i}", "Author", $"m{i}", T0.AddSeconds(i), Cooldown);
+            ChatAppendResult result = Append(
+                _sut, "voivodeship:2", $"user-{i}", "Author", i, $"m{i}", T0.AddSeconds(i));
             result.Accepted.ShouldBeTrue();
         }
 
-        var messages = _sut.GetMessages("commune:1");
+        var messages = _sut.GetMessages("voivodeship:2");
 
         messages.Count.ShouldBe(10);
         messages[0].Text.ShouldBe("m3");
@@ -29,24 +39,24 @@ public sealed class InMemoryCivicChatStoreTests
     [Fact]
     public void Rejects_Second_Message_From_Same_Author_Within_Cooldown()
     {
-        _sut.TryAppend("commune:1", "a", "A", "first", T0, Cooldown);
+        Append(_sut, "commune:201011", "a", "A", 1, "first", T0);
 
-        ChatAppendResult second = _sut.TryAppend(
-            "commune:1", "a", "A", "second", T0.AddSeconds(2), Cooldown);
+        ChatAppendResult second = Append(
+            _sut, "commune:201011", "a", "A", 1, "second", T0.AddSeconds(2));
 
         second.Accepted.ShouldBeFalse();
         second.RetryAfterSeconds.ShouldBe(3);
         second.Message.ShouldBeNull();
-        _sut.GetMessages("commune:1").Count.ShouldBe(1);
+        _sut.GetMessages("commune:201011").Count.ShouldBe(1);
     }
 
     [Fact]
     public void Allows_Same_Author_After_Cooldown()
     {
-        _sut.TryAppend("commune:1", "a", "A", "first", T0, Cooldown);
+        Append(_sut, "commune:201011", "a", "A", 1, "first", T0);
 
-        ChatAppendResult second = _sut.TryAppend(
-            "commune:1", "a", "A", "second", T0.AddSeconds(5), Cooldown);
+        ChatAppendResult second = Append(
+            _sut, "commune:201011", "a", "A", 1, "second", T0.AddSeconds(5));
 
         second.Accepted.ShouldBeTrue();
         second.RetryAfterSeconds.ShouldBe(0);
@@ -55,23 +65,58 @@ public sealed class InMemoryCivicChatStoreTests
     [Fact]
     public void Another_Author_Resets_The_Cooldown()
     {
-        _sut.TryAppend("commune:1", "a", "A", "first", T0, Cooldown);
-        _sut.TryAppend("commune:1", "b", "B", "reply", T0.AddSeconds(1), Cooldown);
+        Append(_sut, "commune:201011", "a", "A", 1, "first", T0);
+        Append(_sut, "commune:201011", "b", "B", 2, "reply", T0.AddSeconds(1));
 
-        ChatAppendResult second = _sut.TryAppend(
-            "commune:1", "a", "A", "again", T0.AddSeconds(2), Cooldown);
+        ChatAppendResult second = Append(
+            _sut, "commune:201011", "a", "A", 1, "again", T0.AddSeconds(2));
 
         second.Accepted.ShouldBeTrue();
-        _sut.GetMessages("commune:1").Count.ShouldBe(3);
+        _sut.GetMessages("commune:201011").Count.ShouldBe(3);
     }
 
     [Fact]
     public void Rooms_Are_Isolated()
     {
-        _sut.TryAppend("commune:1", "a", "A", "one", T0, Cooldown);
-        _sut.TryAppend("commune:2", "b", "B", "two", T0.AddSeconds(1), Cooldown);
+        Append(_sut, "commune:201011", "a", "A", 1, "one", T0);
+        Append(_sut, "commune:201012", "b", "B", 2, "two", T0.AddSeconds(1));
 
-        _sut.GetMessages("commune:1").Single().Text.ShouldBe("one");
-        _sut.GetMessages("commune:2").Single().Text.ShouldBe("two");
+        _sut.GetMessages("commune:201011").Single().Text.ShouldBe("one");
+        _sut.GetMessages("commune:201012").Single().Text.ShouldBe("two");
+    }
+
+    [Fact]
+    public void Persisted_Rooms_Write_UnixCsv_And_Reload_After_Restart()
+    {
+        string directory = Directory.CreateTempSubdirectory("civic-chat-").FullName;
+        try
+        {
+            var store = new InMemoryCivicChatStore(directory);
+            Append(store, "commune:201011", "guid-a", "Ala", 7, "cześć, \"świecie\"", T0);
+            Append(store, "district:201", "guid-b", "Bob", 8, "drugi", T0.AddSeconds(61));
+            Append(store, "voivodeship:2", "guid-a", "Ala", 7, "ephemeral", T0.AddSeconds(120));
+
+            string communePath = Path.Combine(directory, "0201011.csv");
+            File.Exists(communePath).ShouldBeTrue();
+            File.Exists(Path.Combine(directory, "0201.csv")).ShouldBeTrue();
+            Directory.EnumerateFiles(directory).Count().ShouldBe(2);
+
+            string[] lines = File.ReadAllLines(communePath);
+            lines.ShouldHaveSingleItem();
+            lines[0].ShouldStartWith(
+                $"{T0.ToUnixTimeSeconds().ToString(System.Globalization.CultureInfo.InvariantCulture)},7,\"");
+
+            var reloaded = new InMemoryCivicChatStore(directory);
+            var communeMessages = reloaded.GetMessages("commune:201011");
+            communeMessages.Single().Text.ShouldBe("cześć, \"świecie\"");
+            communeMessages.Single().AuthorId.ShouldBe("7");
+            communeMessages.Single().SentAtUtc.ShouldBe(T0);
+            reloaded.GetMessages("district:201").Single().Text.ShouldBe("drugi");
+            reloaded.GetMessages("voivodeship:2").ShouldBeEmpty();
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
     }
 }
