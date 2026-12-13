@@ -81,8 +81,7 @@ export function PublicShell() {
           <span>{t("footer.rights")}</span>
           <nav className="flex flex-wrap items-center gap-x-4 gap-y-1" aria-label="Informacje prawne">
             <Link to="/about" className="hover:text-[var(--color-foreground)]">O co chodzi?</Link>
-            <Link to="/privacy-policy" className="hover:text-[var(--color-foreground)]">Polityka prywatności</Link>
-            <Link to="/terms" className="hover:text-[var(--color-foreground)]">Regulamin</Link>
+            <Link to="/legal" className="hover:text-[var(--color-foreground)]">Informacje prawne</Link>
           </nav>
           <span>{t("footer.note")}</span>
         </div>

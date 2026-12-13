@@ -86,9 +86,6 @@ public sealed class CivicUserProfile : BaseEntity<int>, IGlobalEntity
     /// <summary>When the current documents were accepted at registration.</summary>
     public DateTime? DocumentsAcceptedAtUtc { get; private set; }
 
-    /// <summary>IP address observed at registration acceptance.</summary>
-    public string? DocumentsAcceptedIpAddress { get; private set; }
-
     /// <summary>When erasure was requested; completion is due <see cref="ErasureGraceDays"/> later.</summary>
     public DateTime? DeletionRequestedAtUtc { get; private set; }
 
@@ -109,8 +106,7 @@ public sealed class CivicUserProfile : BaseEntity<int>, IGlobalEntity
         DateTime expiresAtUtc,
         bool requiredNameFilled = false,
         string? termsVersion = null,
-        string? privacyVersion = null,
-        string? acceptedIpAddress = null)
+        string? privacyVersion = null)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(userIntId);
         ArgumentException.ThrowIfNullOrWhiteSpace(registrationToken);
@@ -125,7 +121,6 @@ public sealed class CivicUserProfile : BaseEntity<int>, IGlobalEntity
             TermsVersion = termsVersion,
             PrivacyVersion = privacyVersion,
             DocumentsAcceptedAtUtc = accepted ? DateTime.UtcNow : null,
-            DocumentsAcceptedIpAddress = accepted ? acceptedIpAddress : null,
             CreatedAtUtc = DateTime.UtcNow,
         };
     }

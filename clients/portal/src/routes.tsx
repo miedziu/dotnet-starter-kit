@@ -17,6 +17,7 @@ import { CandidateDetailPage } from "@/pages/candidate-detail";
 import { AboutPage } from "@/pages/about";
 import { PrivacyPolicyPage } from "@/pages/privacy-policy";
 import { TermsPage } from "@/pages/terms";
+import { LegalPage } from "@/pages/legal";
 
 // Only the account area and the realtime-heavy unit pages are lazy: the public
 // browse pages are the first paint and must not wait on an extra chunk.
@@ -94,6 +95,7 @@ export const router = createBrowserRouter([
       { path: "about", element: <AboutPage /> },
       { path: "privacy-policy", element: <PrivacyPolicyPage /> },
       { path: "terms", element: <TermsPage /> },
+      { path: "legal", element: <LegalPage /> },
       // The whole auth flow (register, login, password reset, e-mail
       // confirmation) lives inside PublicShell too, so the main menu and
       // footer stay put on every public page — AuthShell only supplies
@@ -159,6 +161,7 @@ export const router = createBrowserRouter([
   { path: "/o-co-chodzi", element: <LegacyRedirect pattern="/about" /> },
   { path: "/polityka-prywatnosci", element: <LegacyRedirect pattern="/privacy-policy" /> },
   { path: "/regulamin", element: <LegacyRedirect pattern="/terms" /> },
+  { path: "/prawne", element: <LegacyRedirect pattern="/legal" /> },
   { path: "/app/ustawienia", element: <LegacyRedirect pattern="/app/settings" /> },
   { path: "/app/ustawienia/profil", element: <LegacyRedirect pattern="/app/settings/profile" /> },
   { path: "/app/ustawienia/bezpieczenstwo", element: <LegacyRedirect pattern="/app/settings/security" /> },

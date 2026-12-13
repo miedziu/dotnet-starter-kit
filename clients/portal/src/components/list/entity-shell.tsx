@@ -14,8 +14,7 @@ import { ToneIconTile, type ToneIconTileTone } from "./tone-icon-tile";
 /** The `unit.*` plural keys common.json declares. A union rather than `string`
  *  because the chip translates the token itself: handing it an already
  *  translated word builds a key that exists in no catalogue, and the header
- *  renders the raw key. That only shows up outside en-US, where the English
- *  translation happens to equal the token. */
+ *  renders the raw key. */
 export type EntityUnit =
   | "brand"
   | "category"

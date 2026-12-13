@@ -35,8 +35,7 @@ public static class StartRegistrationEndpoint
                         origin,
                         request.RequiredName,
                         request.TermsAccepted,
-                        request.PrivacyAccepted,
-                        http.Connection.RemoteIpAddress?.ToString());
+                        request.PrivacyAccepted);
 
                     return Results.Ok(await mediator.Send(command, ct));
                 })

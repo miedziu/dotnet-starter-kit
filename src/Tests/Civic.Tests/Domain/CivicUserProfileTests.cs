@@ -50,13 +50,11 @@ public sealed class CivicUserProfileTests
         var profile = CivicUserProfile.StartRegistration(
             UserIntId, "token", DateTime.UtcNow.AddHours(1),
             termsVersion: CivicUserProfile.CurrentDocumentVersion,
-            privacyVersion: CivicUserProfile.CurrentDocumentVersion,
-            acceptedIpAddress: "203.0.113.7");
+            privacyVersion: CivicUserProfile.CurrentDocumentVersion);
 
         profile.TermsVersion.ShouldBe(CivicUserProfile.CurrentDocumentVersion);
         profile.PrivacyVersion.ShouldBe(CivicUserProfile.CurrentDocumentVersion);
         profile.DocumentsAcceptedAtUtc.ShouldNotBeNull();
-        profile.DocumentsAcceptedIpAddress.ShouldBe("203.0.113.7");
     }
 
     [Fact]

@@ -227,10 +227,6 @@ namespace FSH.Starter.Migrations.PostgreSQL.Civic
                     b.Property<DateTime?>("DocumentsAcceptedAtUtc")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<string>("DocumentsAcceptedIpAddress")
-                        .HasMaxLength(64)
-                        .HasColumnType("character varying(64)");
-
                     b.Property<Guid?>("ElectoralDistrictId")
                         .HasColumnType("uuid");
 

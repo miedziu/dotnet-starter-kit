@@ -62,7 +62,7 @@ src/
 ├── components/   		# layout shell, UI primitives, list helpers
 │   ├── layout/   		# Sidebar, Topbar, AppShell
 │   └── ui/       		# shadcn primitives
-├── locales/      		# en-US + pt-BR catalogs
+├── locales/      		# pl-PL catalogs (Polish-only)
 ├── pages/        		# public browse pages + signed-in account/settings
 ├── routes.tsx    		# public shell + protected /app shell
 ├── sse/

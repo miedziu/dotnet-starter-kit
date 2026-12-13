@@ -1,5 +1,5 @@
-﻿using System;
-using Microsoft.EntityFrameworkCore.Migrations;
+﻿using Microsoft.EntityFrameworkCore.Migrations;
+using System;
 
 #nullable disable
 
@@ -33,6 +33,11 @@ namespace FSH.Starter.Migrations.PostgreSQL.Civic
                     LastAdminReputationChangeAtUtc = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
                     AddressChangeCount = table.Column<byte>(type: "smallint", nullable: false),
                     LastAddressChangeDateUtc = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
+                    TermsVersion = table.Column<string>(type: "character varying(50)", maxLength: 10, nullable: true),
+                    PrivacyVersion = table.Column<string>(type: "character varying(50)", maxLength: 10, nullable: true),
+                    DocumentsAcceptedAtUtc = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
+                    DeletionRequestedAtUtc = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
+                    IsErasedTombstone = table.Column<bool>(type: "boolean", nullable: false, defaultValue: false),
                     CreatedAtUtc = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
                     UpdatedAtUtc = table.Column<DateTime>(type: "timestamp with time zone", nullable: true)
                 },

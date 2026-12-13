@@ -77,8 +77,7 @@ public sealed class StartRegistrationCommandHandler(
             DateTime.UtcNow.Add(TokenLifetime),
             requiredNameFilled: !string.IsNullOrWhiteSpace(command.RequiredName),
             termsVersion: command.TermsAccepted ? CivicUserProfile.CurrentDocumentVersion : null,
-            privacyVersion: command.PrivacyAccepted ? CivicUserProfile.CurrentDocumentVersion : null,
-            acceptedIpAddress: command.DocumentsIpAddress);
+            privacyVersion: command.PrivacyAccepted ? CivicUserProfile.CurrentDocumentVersion : null);
 
         // The profile row must exist before referral rows reference its PK
         // (FK). One transaction keeps profile + referrals atomic.

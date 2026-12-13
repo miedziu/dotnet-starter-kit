@@ -2,7 +2,7 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "@/App";
 import { installImpersonationFromHash } from "@/auth/impersonation-handoff";
-import { env, loadRuntimeConfig } from "@/env";
+import { loadRuntimeConfig } from "@/env";
 import { initI18n } from "@/i18n";
 import "@/styles/globals.css";
 
@@ -10,9 +10,8 @@ import "@/styles/globals.css";
 // inside components see the right value on first paint.
 await loadRuntimeConfig();
 
-// i18n boots AFTER config so fallbackLng can read the per-deployment default;
-// the persisted/detected locale still wins over it.
-await initI18n(env.defaultLanguage);
+// Polish-only: one fixed locale, nothing detected or persisted.
+await initI18n();
 
 const rootElement = document.getElementById("root");
 if (!rootElement) {

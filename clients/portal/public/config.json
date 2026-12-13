@@ -3,6 +3,5 @@
   "defaultTenant": "root",
   "demoMode": false,
   "inactivityIdleMs": 1800000,
-  "inactivityWarningMs": 60000,
-  "defaultLanguage": "pl-PL"
+  "inactivityWarningMs": 60000
 }

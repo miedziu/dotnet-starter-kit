@@ -5,7 +5,7 @@ import { ApiRequestError } from "@/lib/api-client";
 // locale. Building an Intl formatter per row is wasteful in long ledgers and
 // the locale only changes on a language switch, so cache one formatter per
 // (locale) — the cache re-fills lazily under the new locale after a switch.
-const activeLocale = (locale?: string) => locale ?? i18n.resolvedLanguage ?? "en-US";
+const activeLocale = (locale?: string) => locale ?? i18n.resolvedLanguage ?? "pl-PL";
 
 const dateLongByLocale = new Map<string, Intl.DateTimeFormat>();
 function dateLongFor(locale: string) {
@@ -52,7 +52,7 @@ export function formatDateTimeMono(iso: string | null | undefined, locale?: stri
   return `${formatDateMono(iso, locale)} · ${timeShortFor(activeLocale(locale)).format(new Date(iso))}`;
 }
 
-// Locale-grouped integer/decimal (e.g. en-US "1,234" · pt-BR "1.234").
+// Locale-grouped integer/decimal (pl-PL "1 234,5").
 export function formatNumber(value: number, locale?: string) {
   return new Intl.NumberFormat(activeLocale(locale)).format(value);
 }

@@ -101,8 +101,7 @@ export function PrivacyPolicyPage() {
           </h2>
           <p className="mt-3 text-base leading-relaxed">
             Serwis przechowuje w pamięci przeglądarki (local storage) dane niezbędne do
-            działania: token logowania utrzymujący sesję (do czasu wylogowania lub wygaśnięcia
-            sesji) oraz wybrany język interfejsu (bezterminowo, do zmiany przez użytkownika).
+            działania: token logowania utrzymujący sesję (do czasu wylogowania lub wygaśnięcia sesji).
             Bez tych mechanizmów zalogowanie i zarządzanie własnymi głosami nie byłoby możliwe;
             usunięcie danych z przeglądarki powoduje wylogowanie. Osobno, za Twoją zgodą
             wyrażoną w banerze informacyjnym, możemy dłużej przechowywać dane o odwiedzonych

@@ -1,7 +1,4 @@
 {
-  "language": "Język",
-  "language.enUS": "English (US)",
-  "language.ptBR": "Português (BR)",
   "search": "Szukaj",
   "commandPalette.open": "Otwórz paletę poleceń",
   "profileMenu.open": "Otwórz menu profilu",
@@ -130,10 +127,6 @@
   "session.restoring": "Przywracanie sesji…",
   "field.required": "wymagane",
   "errorBand.failure": "Błąd",
-  "language.saveFailed": "Nie zapisano języka",
-  "language.saveFailedDetail": "Aplikacja działa teraz w wybranym języku, ale wyboru nie można było zapisać i nie przetrwa on wylogowania.",
-  "language.loadFailed": "Nie zmieniono języka",
-  "language.loadFailedDetail": "Nie można było załadować języka. Sprawdź połączenie i spróbuj ponownie.",
   "upload.cancelled": "Przesyłanie anulowane.",
   "upload.networkError": "Błąd sieci podczas przesyłania.",
   "upload.putFailed": "Przesyłanie odrzucone przez magazyn ({{status}}).",

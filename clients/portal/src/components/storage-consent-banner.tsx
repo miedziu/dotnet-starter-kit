@@ -37,13 +37,12 @@ export function StorageConsentBanner() {
     <div
       role="region"
       aria-label="Informacja o przechowywaniu w przeglądarce"
-      className="fixed inset-x-0 bottom-0 z-50 border-t border-[var(--color-border)] bg-[var(--color-background)]/95 backdrop-blur"
+      className="fixed inset-x-0 bottom-0 z-50 border-t border-[var(--color-border)] bg-[oklch(from_var(--color-background)_calc(l_+_0.14)_0_h/0.9)] backdrop-blur"
     >
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-3 px-4 py-4 text-sm md:flex-row md:items-center md:px-6">
         <p className="flex-1 leading-relaxed">
-          Serwis przechowuje w Twojej przeglądarce dane niezbędne do logowania
-          i zapamiętania języka. Za zgodą możemy też dłużej przechowywać dane
-          o odwiedzonych linkach polecających. Szczegóły:{" "}
+          Serwis przechowuje w ciasteczkach Twojej przeglądarki dane niezbędne do logowania
+          (token sesji). Szczegóły:{" "}
           <Link to="/privacy-policy" className="font-medium text-[var(--color-primary)] hover:underline">
             polityka prywatności
           </Link>
