@@ -44,13 +44,13 @@ export function PageHero({
       <div className="relative px-6 py-6 sm:px-8 sm:py-7 md:px-8">
         {/* Eyebrow row */}
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-          <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--color-muted-foreground)]">
+          <span className="text-xs font-semibold uppercase tracking-wider text-[var(--color-muted-foreground)]">
             {eyebrow}
           </span>
           {tenant && (
             <>
               <span aria-hidden className="h-px w-7 bg-[var(--color-border)]" />
-              <code className="rounded bg-[oklch(from_var(--color-primary)_l_c_h_/_0.10)] px-1.5 py-0.5 text-[11px] font-medium text-[var(--color-primary)]">
+              <code className="rounded bg-[oklch(from_var(--color-primary)_l_c_h_/_0.10)] px-1.5 py-0.5 text-xs font-medium text-[var(--color-primary)]">
                 {tenant}
               </code>
             </>
@@ -58,7 +58,7 @@ export function PageHero({
           {subEyebrow && (
             <>
               <span aria-hidden className="hidden h-px w-7 bg-[var(--color-border)] sm:inline-block" />
-              <span className="hidden text-[11px] font-semibold uppercase tracking-wider text-[var(--color-muted-foreground)] sm:inline">
+              <span className="hidden text-xs font-semibold uppercase tracking-wider text-[var(--color-muted-foreground)] sm:inline">
                 {subEyebrow}
               </span>
             </>
@@ -73,7 +73,7 @@ export function PageHero({
               {badge}
             </h1>
             {subtitle && (
-              <p className="mt-1.5 max-w-2xl text-[13.5px] leading-relaxed text-[var(--color-muted-foreground)]">
+              <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-[var(--color-muted-foreground)]">
                 {subtitle}
               </p>
             )}

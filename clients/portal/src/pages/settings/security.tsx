@@ -229,7 +229,7 @@ export function SecuritySettings() {
                           {s.isCurrentSession && <Badge variant="brand">{t("security.sessions.thisDevice")}</Badge>}
                           {!s.isActive && <Badge variant="outline">{t("security.sessions.revokedBadge")}</Badge>}
                         </div>
-                        <div className="font-mono text-[11px] text-[var(--color-muted-foreground)]">
+                        <div className="font-mono text-xs text-[var(--color-muted-foreground)]">
                           {t("security.sessions.meta", {
                             ip: s.ipAddress ?? t("security.sessions.unknownIp"),
                             lastActivity: formatDateTimeMono(s.lastActivityAt),
@@ -377,7 +377,7 @@ function StrengthMeter({ password }: { password: string }) {
         ))}
       </div>
       <span
-        className="shrink-0 text-[11px] font-semibold tabular-nums"
+        className="shrink-0 text-xs font-semibold tabular-nums"
         style={{ color: tone }}
       >
         {labelKey ? t(labelKey) : ""}
@@ -494,11 +494,11 @@ function ChangePasswordDialog({
               />
               {confirm.length > 0 &&
                 (confirm === next ? (
-                  <p className="mt-1.5 flex items-center gap-1 text-[11px] font-medium text-[var(--color-success)]">
+                  <p className="mt-1.5 flex items-center gap-1 text-xs font-medium text-[var(--color-success)]">
                     <Check className="size-3.5" /> {t("security.password.match")}
                   </p>
                 ) : (
-                  <p className="mt-1.5 text-[11px] text-[var(--color-muted-foreground)]">
+                  <p className="mt-1.5 text-xs text-[var(--color-muted-foreground)]">
                     {t("security.password.mismatchYet")}
                   </p>
                 ))}
@@ -685,24 +685,24 @@ function TwoFactorEnroll() {
               dangerouslySetInnerHTML={{ __html: qrSvg }}
             />
           ) : (
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--color-muted-foreground)]">
+            <span className="text-xs font-semibold uppercase tracking-wider text-[var(--color-muted-foreground)]">
               {t("security.twoFa.rendering")}
             </span>
           )}
         </div>
         <div className="space-y-3">
           <div>
-            <div className="text-[11px] font-semibold uppercase tracking-wider text-[var(--color-muted-foreground)]">
+            <div className="text-xs font-semibold uppercase tracking-wider text-[var(--color-muted-foreground)]">
               {t("security.twoFa.manualEntry")}
             </div>
             <div className="mt-1 flex items-center gap-2">
-              <code className="break-all rounded-md border border-[var(--color-border)] bg-[var(--color-muted)] px-2 py-1 font-mono text-[11px]">
+              <code className="break-all rounded-md border border-[var(--color-border)] bg-[var(--color-muted)] px-2 py-1 font-mono text-xs">
                 {enrollment.sharedKey}
               </code>
               <button
                 type="button"
                 onClick={copyKey}
-                className="inline-flex h-7 items-center gap-1 rounded-md px-2 text-[11px] font-semibold uppercase tracking-wider text-[var(--color-muted-foreground)] transition-colors hover:bg-[var(--color-muted)] hover:text-[var(--color-foreground)]"
+                className="inline-flex h-7 items-center gap-1 rounded-md px-2 text-xs font-semibold uppercase tracking-wider text-[var(--color-muted-foreground)] transition-colors hover:bg-[var(--color-muted)] hover:text-[var(--color-foreground)]"
               >
                 {copiedKey ? (
                   <>

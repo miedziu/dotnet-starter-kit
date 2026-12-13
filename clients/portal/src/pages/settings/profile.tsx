@@ -187,7 +187,7 @@ export function ProfileSettings() {
       {profileQuery.isError && (
         <div
           role="alert"
-          className="flex items-start gap-2 rounded-lg border border-[oklch(from_var(--color-destructive)_l_c_h_/_0.30)] bg-[oklch(from_var(--color-destructive)_l_c_h_/_0.06)] px-3 py-2 text-[13px] text-[var(--color-destructive)]"
+          className="flex items-start gap-2 rounded-lg border border-[oklch(from_var(--color-destructive)_l_c_h_/_0.30)] bg-[oklch(from_var(--color-destructive)_l_c_h_/_0.06)] px-3 py-2 text-sm text-[var(--color-destructive)]"
         >
           <span>{t("profile.loadError")}</span>
         </div>
@@ -235,7 +235,7 @@ export function ProfileSettings() {
               onChange={(e) => setFirstName(e.target.value)}
               autoComplete="given-name"
               disabled={loading}
-              className="h-10 text-[13px]"
+              className="h-10 text-sm"
             />
           </Field>
           <Field id="last-name" label={t("profile.field.lastName")}>
@@ -245,7 +245,7 @@ export function ProfileSettings() {
               onChange={(e) => setLastName(e.target.value)}
               autoComplete="family-name"
               disabled={loading}
-              className="h-10 text-[13px]"
+              className="h-10 text-sm"
             />
           </Field>
           <Field id="email" label={t("profile.field.email")}>
@@ -255,9 +255,9 @@ export function ProfileSettings() {
               value={profile?.email ?? user?.email ?? ""}
               readOnly
               disabled
-              className="h-10 cursor-not-allowed bg-[var(--color-muted)] text-[13px]"
+              className="h-10 cursor-not-allowed bg-[var(--color-muted)] text-sm"
             />
-            <p className="mt-1 text-[11px] text-[var(--color-muted-foreground)]">
+            <p className="mt-1 text-xs text-[var(--color-muted-foreground)]">
               {t("profile.emailHint")}
             </p>
           </Field>
@@ -270,7 +270,7 @@ export function ProfileSettings() {
               autoComplete="tel"
               placeholder={t("profile.phonePlaceholder")}
               disabled={loading}
-              className="h-10 text-[13px]"
+              className="h-10 text-sm"
             />
           </Field>
         </div>
@@ -306,7 +306,7 @@ function Field({
     <div>
       <Label
         htmlFor={id}
-        className="mb-1.5 block text-[11.5px] font-semibold uppercase tracking-wider text-[var(--color-muted-foreground)]"
+        className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[var(--color-muted-foreground)]"
       >
         {label}
       </Label>

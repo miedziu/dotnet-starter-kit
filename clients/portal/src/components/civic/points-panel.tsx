@@ -295,7 +295,7 @@ export function PointsPanel() {
           )}
         </div>
 
-        <p className="mt-3 text-[11px] text-[var(--color-muted-foreground)]">
+        <p className="mt-3 text-xs text-[var(--color-muted-foreground)]">
           {t("points.note")}
         </p>
       </SettingsSection>
@@ -306,7 +306,7 @@ export function PointsPanel() {
 function Stat({ label, value }: { label: string; value: string }) {
   return (
     <div className="rounded-lg border border-[var(--color-border)] p-3">
-      <p className="text-[11px] uppercase tracking-wider text-[var(--color-muted-foreground)]">
+      <p className="text-xs uppercase tracking-wider text-[var(--color-muted-foreground)]">
         {label}
       </p>
       <p className="mt-1 text-xl font-semibold tabular-nums">{value}</p>

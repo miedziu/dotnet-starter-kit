@@ -51,7 +51,7 @@ function FshToaster() {
         error: <AlertCircle className="fsh-toast-glyph" strokeWidth={2.25} />,
         warning: <AlertTriangle className="fsh-toast-glyph" strokeWidth={2.25} />,
         info: <Info className="fsh-toast-glyph" strokeWidth={2.25} />,
-        loading: <Loader2 className="fsh-toast-glyph fsh-toast-glyph-spin" strokeWidth={2.25} />,
+        loading: <Loader2 className="fsh-toast-glyph animate-spin" strokeWidth={2.25} />,
       }}
       toastOptions={{
         duration: 4200,

@@ -97,7 +97,7 @@ export function InactivityDialog({
                 >
                   {Math.max(0, secondsLeft)}
                 </span>
-                <span className="mt-0.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-[var(--color-muted-foreground)]">
+                <span className="mt-0.5 text-xs font-semibold uppercase tracking-[0.18em] text-[var(--color-muted-foreground)]">
                   {t("inactivity.seconds")}
                 </span>
               </div>
@@ -112,7 +112,7 @@ export function InactivityDialog({
           </div>
           <DialogPrimitive.Description
             id="inactivity-desc"
-            className="mx-auto max-w-[300px] text-[13px] leading-relaxed text-[var(--color-muted-foreground)]"
+            className="mx-auto max-w-[300px] text-sm leading-relaxed text-[var(--color-muted-foreground)]"
           >
             {t("inactivity.description")}
           </DialogPrimitive.Description>

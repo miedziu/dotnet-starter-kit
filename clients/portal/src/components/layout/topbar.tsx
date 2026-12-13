@@ -71,7 +71,7 @@ function SquareUserAvatar({ src, name }: { src?: string | null; name?: string | 
       className={cn(
         "grid size-8 shrink-0 place-items-center overflow-hidden rounded-lg",
         "bg-[oklch(from_var(--color-primary)_l_c_h_/_0.15)] text-[var(--color-primary)]",
-        "font-display text-[11px] font-bold tracking-tight",
+        "font-display text-xs font-bold tracking-tight",
       )}
     >
       {showImage ? (
@@ -107,7 +107,7 @@ function ThemeMenuItem({
       className="!my-0 flex cursor-pointer items-center gap-2.5 rounded-md !px-2.5 !py-1.5"
     >
       <Icon className="size-3.5 shrink-0 text-[var(--color-muted-foreground)]" />
-      <span className="flex-1 text-[12.5px] font-medium text-[var(--color-foreground)]">
+      <span className="flex-1 text-sm font-medium text-[var(--color-foreground)]">
         {label}
       </span>
       {active && (
@@ -133,7 +133,7 @@ function SimpleMenuItem({
       className="!my-0 flex cursor-pointer items-center gap-2.5 rounded-md !px-2.5 !py-1.5"
     >
       <Icon className="size-3.5 shrink-0 text-[var(--color-muted-foreground)]" />
-      <span className="text-[12.5px] font-medium text-[var(--color-foreground)]">
+      <span className="text-sm font-medium text-[var(--color-foreground)]">
         {label}
       </span>
     </DropdownMenuItem>
@@ -233,10 +233,10 @@ export function Topbar() {
             <SquareUserAvatar src={avatarUrl} name={user?.name ?? user?.email} />
             {/* Name + role caption — desktop only */}
             <div className="hidden min-w-0 text-left md:block">
-              <p className="truncate text-[12px] font-medium leading-none text-[var(--color-foreground)]">
+              <p className="truncate text-sm font-medium leading-none text-[var(--color-foreground)]">
                 {user?.name ?? user?.email ?? t("unknownUser")}
               </p>
-              <p className="mt-1 truncate text-[10px] leading-none text-[var(--color-muted-foreground)]">
+              <p className="mt-1 truncate text-xs leading-none text-[var(--color-muted-foreground)]">
                 {user?.tenant ?? "—"}
               </p>
             </div>
@@ -258,11 +258,11 @@ export function Topbar() {
         >
           {/* User info header — name + email, plain warm-paper */}
           <div className="px-3 py-2.5">
-            <p className="truncate text-[12px] font-semibold text-[var(--color-foreground)]">
+            <p className="truncate text-sm font-semibold text-[var(--color-foreground)]">
               {user?.name ?? user?.email ?? t("unknownUser")}
             </p>
             {user?.email && user.name && (
-              <p className="mt-0.5 truncate text-[10.5px] text-[var(--color-muted-foreground)]">
+              <p className="mt-0.5 truncate text-xs text-[var(--color-muted-foreground)]">
                 {user.email}
               </p>
             )}
@@ -275,7 +275,7 @@ export function Topbar() {
                 )}
                 style={{ backgroundColor: presence.color, color: presence.color }}
               />
-              <span className="text-[10px] text-[var(--color-muted-foreground)]">
+              <span className="text-xs text-[var(--color-muted-foreground)]">
                 {presence.text}
               </span>
             </div>
@@ -284,7 +284,7 @@ export function Topbar() {
           <DropdownMenuSeparator className="!my-0" />
 
           {/* Theme — three simple menu items with a check on the active one */}
-          <DropdownMenuLabel className="px-3 pt-2 pb-1 text-[10px] font-semibold uppercase tracking-wider text-[var(--color-muted-foreground)]">
+          <DropdownMenuLabel className="px-3 pt-2 pb-1 text-xs font-semibold uppercase tracking-wider text-[var(--color-muted-foreground)]">
             {t("theme.title")}
           </DropdownMenuLabel>
           <div className="px-1 pb-1">
@@ -296,7 +296,7 @@ export function Topbar() {
           <DropdownMenuSeparator className="!my-0" />
 
           {/* Account quick actions */}
-          <DropdownMenuLabel className="px-3 pt-2 pb-1 text-[10px] font-semibold uppercase tracking-wider text-[var(--color-muted-foreground)]">
+          <DropdownMenuLabel className="px-3 pt-2 pb-1 text-xs font-semibold uppercase tracking-wider text-[var(--color-muted-foreground)]">
             {t("account.title")}
           </DropdownMenuLabel>
           <div className="px-1 pb-1">
@@ -314,7 +314,7 @@ export function Topbar() {
               className="!my-0 cursor-pointer rounded-md !px-2.5 !py-1.5"
             >
               <LogOut className="size-3.5" />
-              <span className="text-[12.5px] font-medium">{t("account.signOut")}</span>
+              <span className="text-sm font-medium">{t("account.signOut")}</span>
             </DropdownMenuItem>
           </div>
         </DropdownMenuContent>
@@ -342,7 +342,7 @@ export function Topbar() {
                   </div>
                 )}
               </div>
-              <code className="rounded bg-[var(--color-muted)] px-1.5 py-0.5 font-mono text-[11px]">
+              <code className="rounded bg-[var(--color-muted)] px-1.5 py-0.5 font-mono text-xs">
                 {user?.tenant ?? "—"}
               </code>
             </div>

@@ -2,7 +2,7 @@ export function AboutPage() {
   return (
     <div className="mx-auto w-full max-w-3xl px-4 py-12 md:px-6">
       <article>
-        <p className="text-[11.5px] font-semibold uppercase tracking-[0.18em] text-[var(--color-muted-foreground)]">
+        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--color-muted-foreground)]">
           1Polska
         </p>
         <h1 className="mt-3 font-display text-3xl font-semibold tracking-tight md:text-4xl">
@@ -11,12 +11,12 @@ export function AboutPage() {
         <h2 className="mt-8 font-display text-2xl font-semibold tracking-tight">
           Definicja i zasady „gry”
         </h2>
-        <p className="mt-3 text-[15px] leading-relaxed">
+        <p className="mt-3 text-base leading-relaxed">
           (Uwaga formalna: każda ogólnokrajowa lista wyborcza składa się z 41 list okręgowych i
           zawiera od 460 do 920 nazwisk kandydatów).
         </p>
 
-        <ol className="mt-6 list-decimal space-y-4 pl-6 text-[15px] leading-relaxed marker:text-[var(--color-muted-foreground)]">
+        <ol className="mt-6 list-decimal space-y-4 pl-6 text-base leading-relaxed marker:text-[var(--color-muted-foreground)]">
           <li>
             Lista Społeczna to lista wyborcza umożliwiająca kandydatom{" "}
             <strong>samodzielny i niezależny start w wyborach do sejmu, na równych dla wszystkich
@@ -65,7 +65,7 @@ export function AboutPage() {
           Układanie list wyborczych
         </h3>
         <ol
-          className="mt-4 list-decimal space-y-4 pl-6 text-[15px] leading-relaxed marker:text-[var(--color-muted-foreground)]"
+          className="mt-4 list-decimal space-y-4 pl-6 text-base leading-relaxed marker:text-[var(--color-muted-foreground)]"
           start={5}
         >
           <li>
@@ -157,14 +157,14 @@ export function AboutPage() {
         <h2 className="mt-12 font-display text-2xl font-semibold tracking-tight">
           Czas się zjednoczyć!
         </h2>
-        <p className="mt-3 text-[15px] leading-relaxed">
+        <p className="mt-3 text-base leading-relaxed">
           „Dziel i rządź!” — wg tej zasady działają wszystkie partie polityczne i cała obecna klasa
           polityczna. Siłą obecnego systemu jest słabość PODZIELONEGO społeczeństwa.{" "}
           <strong>Czas się zjednoczyć — bo to jedyna droga do zmiany tej chorej rzeczywistości.</strong>{" "}
           Albo razem zrealizujemy choć jeden wspólny cel, choć jeden fundamentalny postulat — albo nikt
           z nas osobno nie zrealizuje żadnego swojego celu czy postulatu.
         </p>
-        <p className="mt-3 text-[15px] leading-relaxed">
+        <p className="mt-3 text-base leading-relaxed">
           Temu ma służyć ta strona, która pozwoli nam wszystkim połączyć siły, uzgodnić to, co dla nas
           wszystkich oczywiste, że musi się w Polsce zmienić, i wybrać spośród nas ludzi godnych
           zaufania, którzy będą nas reprezentować. Wrogowie zawsze szukają różnic, żeby nas podzielić —
@@ -175,7 +175,7 @@ export function AboutPage() {
         <h3 className="mt-6 font-display text-xl font-semibold tracking-tight">
           Przede wszystkim zarejestruj się i „podaj dalej”
         </h3>
-        <p className="mt-3 text-[15px] leading-relaxed">
+        <p className="mt-3 text-base leading-relaxed">
           Rejestracja jest konieczna, żeby móc <strong>głosować</strong> na postulaty i reprezentantów
           (oraz zarządzać swoimi głosami). Jest również potrzebna, żebyśmy nie stracili ze sobą
           kontaktu w razie potrzeby — własny kanał informacyjny, niezależny od mediów, przez który w
@@ -187,7 +187,7 @@ export function AboutPage() {
         </p>
 
         <h3 className="mt-8 font-display text-xl font-semibold tracking-tight">Rejestracja</h3>
-        <p className="mt-3 text-[15px] leading-relaxed">
+        <p className="mt-3 text-base leading-relaxed">
           W tym serwisie zakładasz konto poprzez formularz rejestracyjny, podając adres e-mail (nie
           będzie on widoczny dla innych użytkowników), wyświetlaną nazwę użytkownika (preferowane
           imię i nazwisko, choć dopuszczalna jest też inna nazwa) oraz hasło. Bez konta możesz
@@ -196,12 +196,12 @@ export function AboutPage() {
         </p>
 
         <h3 className="mt-8 font-display text-xl font-semibold tracking-tight">Głosowanie</h3>
-        <p className="mt-3 text-[15px] leading-relaxed">
+        <p className="mt-3 text-base leading-relaxed">
           Głosowanie trwa cały czas, a swoje oddane głosy można anulować lub zmieniać. Liczby głosów
           są wyrazem naszego BIEŻĄCEGO poparcia dla postulatów oraz zaufania (lub sprzeciwu) wobec
           naszych reprezentantów.
         </p>
-        <ul className="mt-3 list-disc space-y-2 pl-6 text-[15px] leading-relaxed">
+        <ul className="mt-3 list-disc space-y-2 pl-6 text-base leading-relaxed">
           <li>
             Jeśli jakiś postulat uznajesz za słuszny — wyraź swoje poparcie. Szukamy takich
             podstawowych postulatów zmian, które wszyscy będziemy uważać za oczywiste i konieczne.
@@ -233,7 +233,7 @@ export function AboutPage() {
         </ul>
 
         <h2 className="mt-12 font-display text-2xl font-semibold tracking-tight">Co więcej możesz zrobić?</h2>
-        <p className="mt-3 text-[15px] leading-relaxed">
+        <p className="mt-3 text-base leading-relaxed">
           Pomóż znaleźć i zjednoczyć tu dobrych, uczciwych ludzi godnych zaufania oraz szukaj
           porozumienia i zrozumienia między ludźmi co do postulatów i kierunku fundamentalnych zmian
           w naszym kraju. <strong>Szukaj tego, co łączy ludzi! Szukaj wspólnych celów!</strong>
@@ -242,7 +242,7 @@ export function AboutPage() {
         <h3 className="mt-8 font-display text-xl font-semibold tracking-tight">
           Działasz społecznie? Pokaż się nam jako reprezentant godny zaufania!
         </h3>
-        <p className="mt-3 text-[15px] leading-relaxed">
+        <p className="mt-3 text-base leading-relaxed">
           Ta strona ma nie tylko jednoczyć ludzi wokół koniecznych, fundamentalnych zmian systemowych,
           ale również jednoczyć wysiłki osób i środowisk, które już dziś działają społecznie na własną
           rękę. Gdzie szukać liderów i reprezentantów społeczeństwa, jeśli nie wśród ludzi, którzy już
@@ -255,7 +255,7 @@ export function AboutPage() {
         <h3 className="mt-8 font-display text-xl font-semibold tracking-tight">
           Zasady dodawania reprezentantów
         </h3>
-        <p className="mt-3 text-[15px] leading-relaxed">
+        <p className="mt-3 text-base leading-relaxed">
           <strong>Jeśli popierasz tę inicjatywę i chcesz ją reprezentować, propagować lub się w nią
           zaangażować — dodaj SIEBIE do listy reprezentantów.</strong> Zasadniczo reprezentanci powinni
           sami siebie dodawać: najpierw zalogować się / zarejestrować, a potem dodać swoją osobę jako
@@ -264,7 +264,7 @@ export function AboutPage() {
           występuje pod własnym nazwiskiem, może zaproponować siebie jako reprezentanta oraz zapraszać
           godne zaufania osoby do reprezentowania tej inicjatywy.
         </p>
-        <p className="mt-3 text-[15px] leading-relaxed">
+        <p className="mt-3 text-base leading-relaxed">
           Dodając reprezentanta, uwzględnij wszystkie pola: <strong>imię, nazwisko, zdjęcie twarzy
           oraz krótki opis, kim jest ta osoba</strong>. Ponadto w polu „Pełny opis” warto wpisać więcej
           informacji: linki do materiałów prezentujących reprezentanta, linki do jego stron autorskich
@@ -275,7 +275,7 @@ export function AboutPage() {
         </p>
 
         <h3 className="mt-8 font-display text-xl font-semibold tracking-tight">Lista reprezentantów</h3>
-        <p className="mt-3 text-[15px] leading-relaxed">
+        <p className="mt-3 text-base leading-relaxed">
           Szukamy ludzi uczciwych i najbardziej godnych zaufania, którzy nas nie zawiodą, jeśli się do
           czegoś zobowiążą. Lista reprezentantów jest domyślnie posortowana wg ilości głosów zaufania —
           można ją posortować w inny sposób. Kolumna „poparcie” z liczbą procentową to stosunek
@@ -285,7 +285,7 @@ export function AboutPage() {
         <h3 className="mt-8 font-display text-xl font-semibold tracking-tight">
           Zasady dodawania postulatów
         </h3>
-        <p className="mt-3 text-[15px] leading-relaxed">
+        <p className="mt-3 text-base leading-relaxed">
           Postulat powinien być zredagowany w jak najbardziej czytelny i klarowny, jednoznaczny
           sposób. Należy go dobrze przemyśleć i przygotować przed dodaniem, ponieważ celowo{" "}
           <strong>nie ma możliwości edycji i poprawiania postulatu po dodaniu</strong> (można to zrobić
@@ -298,7 +298,7 @@ export function AboutPage() {
         </p>
 
         <h3 className="mt-8 font-display text-xl font-semibold tracking-tight">Lista postulatów</h3>
-        <p className="mt-3 text-[15px] leading-relaxed">
+        <p className="mt-3 text-base leading-relaxed">
           Lista postulatów jest domyślnie posortowana wg ilości głosów poparcia. Aby lista nie rozrosła
           się do absurdalnych rozmiarów, może być czasem czyszczona przez administratorów „od dołu” —
           kasowane mogą być postulaty z dołu listy, z najmniejszym poparciem. Szukamy takich
@@ -311,7 +311,7 @@ export function AboutPage() {
         <h3 className="mt-8 font-display text-xl font-semibold tracking-tight">
           Jawność i przejrzystość tej strony!
         </h3>
-        <p className="mt-3 text-[15px] leading-relaxed">
+        <p className="mt-3 text-base leading-relaxed">
           Jawność i transparentność działań dotyczących sfery publicznej jest rzeczą naturalną dla
           każdego uczciwego człowieka — i to samo dotyczy tej strony jako naszej wspólnej sprawy.
           Działania podejmowane publicznie w serwisie są widoczne w zakresie, w jakim ustawisz ich
@@ -324,7 +324,7 @@ export function AboutPage() {
         <h3 className="mt-8 font-display text-xl font-semibold tracking-tight">
           BARDZO WAŻNE – ostateczna instancja:
         </h3>
-        <p className="mt-3 text-[15px] leading-relaxed">
+        <p className="mt-3 text-base leading-relaxed">
           Jako pomysłodawca i inicjator tej strony czuję się odpowiedzialny za stanie na straży przed
           sabotażem i próbami rozbicia czy ośmieszenia tej inicjatywy — dlatego ZASTRZEGAM SOBIE prawo
           do pełnego administrowania w wyjątkowych sytuacjach (edytowania, a nawet usuwania) treściami
@@ -335,12 +335,12 @@ export function AboutPage() {
           reprezentanta, uwikłanego w obecne struktury władzy (parlamentu, rządu czy administracji
           państwowej).
         </p>
-        <p className="mt-3 text-[15px] leading-relaxed">
+        <p className="mt-3 text-base leading-relaxed">
           Wszystkie takie działania będą jawne — pozostanie po nich informacja o tym, co ewentualnie
           zostało usunięte i dlaczego. Zastrzegam sobie też prawo powierzenia tej kompetencji
           wybranym osobom, do których będę miał pełne zaufanie — i również będzie to jawne.
         </p>
-        <p className="mt-6 text-[15px] leading-relaxed">
+        <p className="mt-6 text-base leading-relaxed">
           <strong>Konrad Daniel (PodziemnaTV)</strong>
         </p>
       </article>

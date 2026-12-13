@@ -2,13 +2,13 @@ export function PrivacyPolicyPage() {
   return (
     <div className="mx-auto w-full max-w-3xl px-4 py-12 md:px-6">
       <article>
-        <p className="text-[11.5px] font-semibold uppercase tracking-[0.18em] text-[var(--color-muted-foreground)]">
+        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--color-muted-foreground)]">
           1Polska
         </p>
         <h1 className="mt-3 font-display text-3xl font-semibold tracking-tight md:text-4xl">
           Polityka prywatności
         </h1>
-        <p className="mt-3 text-[15px] leading-relaxed text-[var(--color-muted-foreground)]">
+        <p className="mt-3 text-base leading-relaxed text-[var(--color-muted-foreground)]">
           Niniejsza polityka wyjaśnia, jakie dane przetwarzamy w związku z korzystaniem z serwisu,
           w jakim celu i z jakim ustawieniem widoczności. Dotyczy ona konta użytkownika oraz treści
           publikowanych w serwisie: profili kandydatów, propozycji (postulatów), głosów, notatek o
@@ -32,7 +32,7 @@ export function PrivacyPolicyPage() {
 
         <section className="mt-10">
           <h2 className="font-display text-2xl font-semibold tracking-tight">1. Jakie dane przetwarzamy</h2>
-          <ul className="mt-3 list-disc space-y-3 pl-6 text-[15px] leading-relaxed">
+          <ul className="mt-3 list-disc space-y-3 pl-6 text-base leading-relaxed">
             <li>
               <strong>Konto użytkownika:</strong> adres e-mail, wyświetlana nazwa (imię i nazwisko
               lub wybrana nazwa użytkownika) oraz hasło — przechowywane wyłącznie w postaci
@@ -92,7 +92,7 @@ export function PrivacyPolicyPage() {
           <h2 className="font-display text-2xl font-semibold tracking-tight">
             2. Pliki cookie i pamięć przeglądarki
           </h2>
-          <p className="mt-3 text-[15px] leading-relaxed">
+          <p className="mt-3 text-base leading-relaxed">
             Serwis używa plików cookie oraz danych zapisywanych w local storage przeglądarki w celu
             logowania i utrzymania sesji zalogowanego użytkownika. Bez tych mechanizmów zalogowanie
             i zarządzanie własnymi głosami nie byłoby możliwe. Usunięcie tych danych z przeglądarki
@@ -102,7 +102,7 @@ export function PrivacyPolicyPage() {
 
         <section className="mt-10">
           <h2 className="font-display text-2xl font-semibold tracking-tight">3. Widoczność publiczna treści</h2>
-          <p className="mt-3 text-[15px] leading-relaxed">
+          <p className="mt-3 text-base leading-relaxed">
             Pamiętaj, że część aktywności w serwisie jest z założenia publiczna: profile kandydatów
             wraz ze zdjęciami, treść propozycji, wiadomości na czatach oraz notatki o kandydatach
             mogą obejrzeć inni użytkownicy, a w przypadku treści publicznych — każdy odwiedzający,
@@ -116,7 +116,7 @@ export function PrivacyPolicyPage() {
           <h2 className="font-display text-2xl font-semibold tracking-tight">
             4. Cele przetwarzania i retencja
           </h2>
-          <ul className="mt-3 list-disc space-y-2 pl-6 text-[15px] leading-relaxed">
+          <ul className="mt-3 list-disc space-y-2 pl-6 text-base leading-relaxed">
             <li>zapewnienie działania konta, logowania i bezpieczeństwa serwisu;</li>
             <li>
               umożliwienie głosowania, dodawania kandydatów i propozycji, korzystania z czatów
@@ -125,7 +125,7 @@ export function PrivacyPolicyPage() {
             <li>moderacja treści i ochrona serwisu przed nadużyciami i sabotażem;</li>
             <li>kontakt z użytkownikami w sprawach serwisu.</li>
           </ul>
-          <p className="mt-3 text-[15px] leading-relaxed">
+          <p className="mt-3 text-base leading-relaxed">
             Dane konta przechowujemy do czasu usunięcia konta. Wiadomości czatów powiatowych i
             gminnych przechowujemy w plikach CSV na serwerze; czaty ogólnokrajowy, wojewódzkie i
             okręgów wyborczych nie są trwale zapisywane.
@@ -134,7 +134,7 @@ export function PrivacyPolicyPage() {
 
         <section className="mt-10">
           <h2 className="font-display text-2xl font-semibold tracking-tight">5. Twoje prawa</h2>
-          <p className="mt-3 text-[15px] leading-relaxed">
+          <p className="mt-3 text-base leading-relaxed">
             W zakresie określonym przepisami o ochronie danych osobowych przysługuje Ci prawo
             dostępu do swoich danych, ich sprostowania, usunięcia, ograniczenia przetwarzania,
             przenoszenia danych oraz sprzeciwu wobec przetwarzania. Możesz również wnieść skargę do
@@ -147,7 +147,7 @@ export function PrivacyPolicyPage() {
           <h2 className="font-display text-2xl font-semibold tracking-tight">
             6. Usunięcie konta i eksport danych
           </h2>
-          <p className="mt-3 text-[15px] leading-relaxed">
+          <p className="mt-3 text-base leading-relaxed">
             Aby usunąć konto lub otrzymać kopię swoich danych, skontaktuj się z administratorem
             serwisu. Po usunięciu konta dane konta zostaną usunięte lub zanonimizowane, z wyjątkiem
             treści i zapisów, których dalsze przechowywanie jest niezbędne do moderacji, rozliczeń
@@ -157,7 +157,7 @@ export function PrivacyPolicyPage() {
 
         <section className="mt-10">
           <h2 className="font-display text-2xl font-semibold tracking-tight">7. Zmiany polityki</h2>
-          <p className="mt-3 text-[15px] leading-relaxed">
+          <p className="mt-3 text-base leading-relaxed">
             Politykę prywatności możemy aktualizować w miarę rozwoju serwisu. Aktualna wersja jest
             zawsze dostępna na tej stronie.
           </p>

@@ -16,9 +16,9 @@ type AvatarProps = React.HTMLAttributes<HTMLSpanElement> & {
 };
 
 const sizeClass: Record<AvatarSize, string> = {
-  xs: "h-5 w-5 text-[10px]",
-  sm: "h-7 w-7 text-[11px]",
-  md: "h-9 w-9 text-[13px]",
+  xs: "h-5 w-5 text-xs",
+  sm: "h-7 w-7 text-xs",
+  md: "h-9 w-9 text-sm",
   lg: "h-12 w-12 text-[16px]",
 };
 
@@ -119,7 +119,7 @@ export const Avatar = React.forwardRef<HTMLSpanElement, AvatarProps>(
           <span
             aria-hidden
             className={cn(
-              "absolute bottom-0 right-0 rounded-full ring-2 ring-[var(--color-surface-1)]",
+              "absolute bottom-0 right-0 rounded-full ring-2 ring-[var(--color-background)]",
               status === "online" && "pulse-dot",
               dotSize[size],
             )}

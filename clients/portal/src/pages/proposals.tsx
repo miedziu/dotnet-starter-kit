@@ -347,11 +347,11 @@ export function ProposalsPage() {
                 <Card key={d.id} className="h-full">
                   <CardContent className="flex h-full flex-col p-5">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--color-primary-soft)] px-2 py-0.5 text-[11px] font-medium text-[var(--color-primary)]">
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--color-primary-soft)] px-2 py-0.5 text-xs font-medium text-[var(--color-primary)]">
                         <ThumbsUp className="size-3" aria-hidden />
                         {t("proposals.votes", { count: d.voteCount })}
                       </span>
-                      <span className="text-[11px] text-[var(--color-muted-foreground)]">
+                      <span className="text-xs text-[var(--color-muted-foreground)]">
                         {d.isOpen ? t("proposals.open") : t("proposals.closed")}
                       </span>
                     </div>
@@ -364,7 +364,7 @@ export function ProposalsPage() {
                         {d.tags.map((label) => (
                           <li
                             key={label}
-                            className="rounded-full bg-[var(--color-primary-soft)] px-2 py-0.5 text-[11px] font-medium text-[var(--color-primary)]"
+                            className="rounded-full bg-[var(--color-primary-soft)] px-2 py-0.5 text-xs font-medium text-[var(--color-primary)]"
                           >
                             {label}
                           </li>
@@ -398,10 +398,10 @@ export function ProposalsPage() {
                 <Card key={d.id} className="h-full">
                   <CardContent className="flex h-full flex-col p-5">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-[11px] font-medium text-[var(--color-muted-foreground)]">
+                      <span className="text-xs font-medium text-[var(--color-muted-foreground)]">
                         {d.scopeName} · {d.scopeLevel}
                       </span>
-                      <span className="text-[11px] text-[var(--color-muted-foreground)]">
+                      <span className="text-xs text-[var(--color-muted-foreground)]">
                         {t("proposals.approvalProgress", {
                           weight: d.approvalWeight,
                           threshold: d.approvalThreshold,
@@ -417,7 +417,7 @@ export function ProposalsPage() {
                         {d.tags.map((label) => (
                           <li
                             key={label}
-                            className="rounded-full bg-[var(--color-primary-soft)] px-2 py-0.5 text-[11px] font-medium text-[var(--color-primary)]"
+                            className="rounded-full bg-[var(--color-primary-soft)] px-2 py-0.5 text-xs font-medium text-[var(--color-primary)]"
                           >
                             {label}
                           </li>

@@ -2,18 +2,18 @@ export function TermsPage() {
   return (
     <div className="mx-auto w-full max-w-3xl px-4 py-12 md:px-6">
       <article>
-        <p className="text-[11.5px] font-semibold uppercase tracking-[0.18em] text-[var(--color-muted-foreground)]">
+        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--color-muted-foreground)]">
           1Polska
         </p>
         <h1 className="mt-3 font-display text-3xl font-semibold tracking-tight md:text-4xl">Regulamin serwisu</h1>
-        <p className="mt-3 text-[15px] leading-relaxed text-[var(--color-muted-foreground)]">
+        <p className="mt-3 text-base leading-relaxed text-[var(--color-muted-foreground)]">
           Niniejszy regulamin określa zasady korzystania z serwisu Listy Społecznej 1Polska.
           Korzystając z serwisu, akceptujesz jego postanowienia.
         </p>
 
         <section className="mt-10">
           <h2 className="font-display text-2xl font-semibold tracking-tight">1. Cel serwisu</h2>
-          <p className="mt-3 text-[15px] leading-relaxed">
+          <p className="mt-3 text-base leading-relaxed">
             Serwis służy budowaniu Listy Społecznej: prezentowaniu kandydatów (reprezentantów)
             startujących niezależnie w wyborach do sejmu, zgłaszaniu i popieraniu propozycji
             (postulatów) zmian, wymianie opinii w czatach jednostek terytorialnych oraz oddawaniu
@@ -25,7 +25,7 @@ export function TermsPage() {
 
         <section className="mt-10">
           <h2 className="font-display text-2xl font-semibold tracking-tight">2. Konta i rejestracja</h2>
-          <ul className="mt-3 list-disc space-y-2 pl-6 text-[15px] leading-relaxed">
+          <ul className="mt-3 list-disc space-y-2 pl-6 text-base leading-relaxed">
             <li>
               Przeglądanie publicznych treści serwisu nie wymaga konta. Konto jest wymagane do
               głosowania, dodawania kandydatów i propozycji, publikowania notatek oraz korzystania
@@ -50,7 +50,7 @@ export function TermsPage() {
 
         <section className="mt-10">
           <h2 className="font-display text-2xl font-semibold tracking-tight">3. Dopuszczalne treści</h2>
-          <ul className="mt-3 list-disc space-y-2 pl-6 text-[15px] leading-relaxed">
+          <ul className="mt-3 list-disc space-y-2 pl-6 text-base leading-relaxed">
             <li>
               <strong>Kandydaci:</strong> profil powinien zawierać prawdziwe imię i nazwisko,
               zdjęcie twarzy oraz rzetelny opis kandydata. Kandydatów dodajemy co do zasady samych
@@ -81,7 +81,7 @@ export function TermsPage() {
 
         <section className="mt-10">
           <h2 className="font-display text-2xl font-semibold tracking-tight">4. Zasady głosowania</h2>
-          <ul className="mt-3 list-disc space-y-2 pl-6 text-[15px] leading-relaxed">
+          <ul className="mt-3 list-disc space-y-2 pl-6 text-base leading-relaxed">
             <li>
               Na daną propozycję możesz oddać jeden głos poparcia, a wobec danego kandydata —
               jeden głos: zaufania albo nieufności. Stanem neutralnym jest brak głosu; nie głosuj
@@ -108,7 +108,7 @@ export function TermsPage() {
 
         <section className="mt-10">
           <h2 className="font-display text-2xl font-semibold tracking-tight">5. Moderacja i kary</h2>
-          <ul className="mt-3 list-disc space-y-2 pl-6 text-[15px] leading-relaxed">
+          <ul className="mt-3 list-disc space-y-2 pl-6 text-base leading-relaxed">
             <li>
               Administratorzy i moderatorzy mają prawo edytować lub usuwać treści naruszające
               niniejszy regulamin, a w uzasadnionych przypadkach — trwale usuwać takie treści
@@ -134,7 +134,7 @@ export function TermsPage() {
 
         <section className="mt-10">
           <h2 className="font-display text-2xl font-semibold tracking-tight">6. Punkty poleceń i reputacja</h2>
-          <p className="mt-3 text-[15px] leading-relaxed">
+          <p className="mt-3 text-base leading-relaxed">
             Aktywność w serwisie może być nagradzana punktami poleceń, a naruszenia regulaminu —
             obniżaniem reputacji. Punkty i reputacja mają charakter wyłącznie informacyjny wewnątrz
             serwisu, nie mają wartości pieniężnej i nie podlegają wypłacie ani wymianie.
@@ -145,7 +145,7 @@ export function TermsPage() {
           <h2 className="font-display text-2xl font-semibold tracking-tight">
             7. Usunięcie konta i eksport danych
           </h2>
-          <p className="mt-3 text-[15px] leading-relaxed">
+          <p className="mt-3 text-base leading-relaxed">
             Możesz w każdej chwili zwrócić się do administratora serwisu (kontakt wskazany w
             polityce prywatności) z wnioskiem o usunięcie konta albo o eksport swoich danych. Po
             usunięciu konta dane konta zostaną usunięte lub zanonimizowane, z zastrzeżeniem treści
@@ -157,7 +157,7 @@ export function TermsPage() {
           <h2 className="font-display text-2xl font-semibold tracking-tight">
             8. Brak gwarancji dostępności i formatu
           </h2>
-          <p className="mt-3 text-[15px] leading-relaxed">
+          <p className="mt-3 text-base leading-relaxed">
             Serwis jest udostępniany bez gwarancji stałej dostępności oraz bez gwarancji zachowania
             formatu, struktury i sposobu prezentacji danych. Administrator może zmieniać sposób
             działania serwisu, a treści niezgodne z regulaminem mogą zostać zmodyfikowane lub
@@ -168,7 +168,7 @@ export function TermsPage() {
 
         <section className="mt-10">
           <h2 className="font-display text-2xl font-semibold tracking-tight">9. Postanowienia końcowe</h2>
-          <p className="mt-3 text-[15px] leading-relaxed">
+          <p className="mt-3 text-base leading-relaxed">
             Administrator może zmieniać niniejszy regulamin; aktualna wersja jest zawsze dostępna na
             tej stronie. Sprawy nieuregulowane regulaminem rozstrzyga administrator, kierując się
             celem inicjatywy, jakim jest jawne i uczciwe wyłanianie reprezentantów społeczeństwa.

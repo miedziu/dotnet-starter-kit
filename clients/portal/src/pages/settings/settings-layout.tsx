@@ -4,7 +4,6 @@ import { useTranslation } from "react-i18next";
 import {
   ChevronRight,
   Eye,
-  Palette,
   Settings as SettingsIcon,
   Shield,
   UserRound,
@@ -32,7 +31,6 @@ const TABS: Tab[] = [
   { to: "/app/settings/profile", labelKey: "tab.profile.label", hintKey: "tab.profile.hint", icon: UserRound },
   { to: "/app/settings/privacy", labelKey: "tab.privacy.label", hintKey: "tab.privacy.hint", icon: Eye },
   { to: "/app/settings/security", labelKey: "tab.security.label", hintKey: "tab.security.hint", icon: Shield },
-  { to: "/app/settings/appearance", labelKey: "tab.appearance.label", hintKey: "tab.appearance.hint", icon: Palette },
 ];
 
 const pad2 = (n: number) => n.toString().padStart(2, "0");
@@ -86,7 +84,7 @@ export function SettingsLayout() {
         <nav aria-label={t("sectionsNav")}>
           {/* Desktop: vertical numbered list */}
           <div className="sticky top-6 hidden lg:block">
-            <p className="mb-4 pl-5 text-[10px] font-semibold uppercase tracking-[0.18em] text-[oklch(from_var(--color-muted-foreground)_l_c_h_/_0.6)]">
+            <p className="mb-4 pl-5 text-xs font-semibold uppercase tracking-[0.18em] text-[oklch(from_var(--color-muted-foreground)_l_c_h_/_0.6)]">
               {t("sections")}
             </p>
             <ul className="relative space-y-px">
@@ -121,7 +119,7 @@ export function SettingsLayout() {
                           )}
                           <span
                             className={cn(
-                              "z-10 mt-0.5 bg-[var(--color-background)] px-1 font-display text-[11px] font-semibold leading-5 tabular-nums transition-colors",
+                              "z-10 mt-0.5 bg-[var(--color-background)] px-1 font-display text-xs font-semibold leading-5 tabular-nums transition-colors",
                               isActive
                                 ? "text-[var(--color-primary)]"
                                 : "text-[oklch(from_var(--color-muted-foreground)_l_c_h_/_0.5)]",
@@ -132,7 +130,7 @@ export function SettingsLayout() {
                           <span className="min-w-0 flex-1">
                             <span
                               className={cn(
-                                "block text-[13px] font-semibold transition-colors",
+                                "block text-sm font-semibold transition-colors",
                                 isActive
                                   ? "text-[var(--color-foreground)]"
                                   : "text-[var(--color-muted-foreground)] group-hover:text-[var(--color-foreground)]",
@@ -140,7 +138,7 @@ export function SettingsLayout() {
                             >
                               {t(tab.labelKey)}
                             </span>
-                            <span className="mt-0.5 block truncate text-[11px] text-[oklch(from_var(--color-muted-foreground)_l_c_h_/_0.6)]">
+                            <span className="mt-0.5 block truncate text-xs text-[oklch(from_var(--color-muted-foreground)_l_c_h_/_0.6)]">
                               {t(tab.hintKey)}
                             </span>
                           </span>
@@ -172,7 +170,7 @@ export function SettingsLayout() {
                   end
                   className={({ isActive }) =>
                     cn(
-                      "inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-[12px] font-medium",
+                      "inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-sm font-medium",
                       "transition-colors duration-[var(--duration-fast)] ease-[var(--ease-out-cubic)]",
                       "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-ring)] focus-visible:ring-offset-2",
                       isActive
@@ -233,14 +231,14 @@ export function SettingsSection({
     >
       {title && (
         <div className="border-b border-[oklch(from_var(--color-border)_l_c_h_/_0.5)] px-5 py-3">
-          <h2 className="flex items-center gap-2 text-[13px] font-semibold text-[var(--color-foreground)]">
+          <h2 className="flex items-center gap-2 text-sm font-semibold text-[var(--color-foreground)]">
             {Icon && (
               <Icon className="size-3.5 text-[oklch(from_var(--color-muted-foreground)_l_c_h_/_0.5)]" />
             )}
             {title}
           </h2>
           {description && (
-            <p className="mt-1 text-[12px] text-[var(--color-muted-foreground)]">
+            <p className="mt-1 text-sm text-[var(--color-muted-foreground)]">
               {description}
             </p>
           )}

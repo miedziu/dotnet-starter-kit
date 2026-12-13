@@ -9,7 +9,7 @@ import { cn } from "@/lib/cn";
  * back to a tinted layer otherwise.
  */
 const badgeVariants = cva(
-  "inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[11px] font-medium tracking-tight",
+  "inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-xs font-medium tracking-tight",
   {
     variants: {
       variant: {

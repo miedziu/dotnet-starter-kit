@@ -202,7 +202,7 @@ export function Combobox({
           )}
 
           {filtered.length === 0 ? (
-            <li className="px-3 py-3 text-center text-[12px] text-[var(--color-muted-foreground)]">
+            <li className="px-3 py-3 text-center text-sm text-[var(--color-muted-foreground)]">
               {t("list.noMatches")}
             </li>
           ) : (
@@ -218,7 +218,7 @@ export function Combobox({
                 {opt.prefix}
                 <span className="flex-1 truncate">{opt.label}</span>
                 {opt.hint && (
-                  <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--color-muted-foreground)]/70">
+                  <span className="text-xs font-semibold uppercase tracking-wider text-[var(--color-muted-foreground)]/70">
                     {opt.hint}
                   </span>
                 )}
@@ -297,7 +297,7 @@ const FilterTrigger = ({
         aria-label={label}
         className={cn(
           "inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-full pl-3 pr-2.5",
-          "text-[11px] font-semibold uppercase tracking-wider",
+          "text-xs font-semibold uppercase tracking-wider",
           "border transition-colors duration-[var(--duration-fast)]",
           "focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[oklch(from_var(--color-ring)_l_c_h_/_0.18)]",
           "disabled:cursor-not-allowed disabled:opacity-50",

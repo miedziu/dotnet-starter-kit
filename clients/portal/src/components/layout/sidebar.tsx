@@ -94,10 +94,10 @@ export function Sidebar() {
           />
           {!collapsed && (
             <div className="flex flex-col">
-              <span className="whitespace-nowrap font-display text-[15px] font-bold leading-none tracking-tight text-[var(--color-foreground)]">
+              <span className="whitespace-nowrap font-display text-base font-bold leading-none tracking-tight text-[var(--color-foreground)]">
                 1Polska
               </span>
-              <span className="mt-1 text-[10px] font-semibold uppercase tracking-wider text-[oklch(from_var(--color-muted-foreground)_l_c_h_/_0.7)]">
+              <span className="mt-1 text-xs font-semibold uppercase tracking-wider text-[oklch(from_var(--color-muted-foreground)_l_c_h_/_0.7)]">
                 {t("brand.dashboard")}
               </span>
             </div>
@@ -153,7 +153,7 @@ export function Sidebar() {
             <PanelLeftOpen className="h-4 w-4" aria-hidden />
           </button>
         ) : (
-          <p className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-[var(--color-muted-foreground)]">
+          <p className="font-mono text-xs uppercase tracking-[0.12em] text-[var(--color-muted-foreground)]">
             1Polska
           </p>
         )}

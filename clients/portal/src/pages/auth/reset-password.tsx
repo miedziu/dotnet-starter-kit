@@ -153,7 +153,7 @@ export function ResetPasswordPage() {
         <div className="space-y-4">
           <div className="mb-2">
             <AuthHeadline lead={t("reset.incompleteLead")} accent={t("reset.incompleteAccent")} />
-            <p className="text-[13px] leading-relaxed text-[var(--color-muted-foreground)]">
+            <p className="text-sm leading-relaxed text-[var(--color-muted-foreground)]">
               {t("reset.incompletePre")}{" "}
               <span className="text-[var(--color-foreground)]">{t("reset.fieldToken")}</span>,{" "}
               <span className="text-[var(--color-foreground)]">{t("reset.fieldEmail")}</span>,{" "}
@@ -179,7 +179,7 @@ export function ResetPasswordPage() {
         <>
           <div className="mb-6 sm:mb-8">
             <AuthHeadline lead={t("reset.titleLead")} accent={t("reset.titleAccent")} />
-            <p className="text-[13px] text-[var(--color-muted-foreground)]">
+            <p className="text-sm text-[var(--color-muted-foreground)]">
               {t("reset.subtitlePre")}{" "}
               <span className="text-[var(--color-foreground)]">{email}</span> {t("reset.subtitleMid")}{" "}
               <span className="text-[var(--color-foreground)]">{tenant}</span>{t("reset.subtitlePost")}
@@ -190,7 +190,7 @@ export function ResetPasswordPage() {
             <div className="space-y-1.5">
               <Label
                 htmlFor="new-password"
-                className="block text-[11.5px] font-semibold uppercase tracking-wider text-[var(--color-muted-foreground)]"
+                className="block text-xs font-semibold uppercase tracking-wider text-[var(--color-muted-foreground)]"
               >
                 {t("reset.newPassword")}
               </Label>
@@ -207,7 +207,7 @@ export function ResetPasswordPage() {
                   minLength={8}
                   aria-invalid={error ? true : undefined}
                   aria-describedby={error ? "reset-error" : undefined}
-                  className="h-11 pr-11 text-[14px]"
+                  className="h-11 pr-11 text-sm"
                 />
                 <button
                   type="button"
@@ -230,7 +230,7 @@ export function ResetPasswordPage() {
                       )}
                     />
                   </div>
-                  <span className="min-w-[3.5rem] text-right text-[10px] font-semibold uppercase tracking-wider text-[var(--color-muted-foreground)]">
+                  <span className="min-w-[3.5rem] text-right text-xs font-semibold uppercase tracking-wider text-[var(--color-muted-foreground)]">
                     {t(`reset.strength_${strength}`)}
                   </span>
                 </div>
@@ -240,7 +240,7 @@ export function ResetPasswordPage() {
             <div className="space-y-1.5">
               <Label
                 htmlFor="confirm-password"
-                className="block text-[11.5px] font-semibold uppercase tracking-wider text-[var(--color-muted-foreground)]"
+                className="block text-xs font-semibold uppercase tracking-wider text-[var(--color-muted-foreground)]"
               >
                 {t("reset.confirmPassword")}
               </Label>
@@ -256,7 +256,7 @@ export function ResetPasswordPage() {
                   minLength={8}
                   aria-invalid={error ? true : undefined}
                   aria-describedby={error ? "reset-error" : undefined}
-                  className="h-11 pr-11 text-[14px]"
+                  className="h-11 pr-11 text-sm"
                 />
                 <button
                   type="button"
@@ -271,7 +271,7 @@ export function ResetPasswordPage() {
               {confirm.length > 0 && (
                 <div
                   className={cn(
-                    "flex items-center gap-1.5 pt-1 text-[11.5px]",
+                    "flex items-center gap-1.5 pt-1 text-xs",
                     matches
                       ? "text-[var(--color-success)]"
                       : "text-[var(--color-muted-foreground)]",
@@ -308,7 +308,7 @@ export function ResetPasswordPage() {
               <Button
                 type="submit"
                 disabled={mutation.isPending || !matches || password.length < 8}
-                className="group h-11 w-full text-[14px] font-semibold"
+                className="group h-11 w-full text-sm font-semibold"
               >
                 {mutation.isPending ? (
                   <>

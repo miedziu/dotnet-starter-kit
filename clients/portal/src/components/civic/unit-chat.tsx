@@ -157,7 +157,7 @@ export function UnitChat({
           <h2 className="font-display text-sm font-semibold">{t("chat.title", { name: title })}</h2>
         </div>
         <span
-          className="flex items-center gap-1.5 text-[11px] text-[var(--color-muted-foreground)]"
+          className="flex items-center gap-1.5 text-xs text-[var(--color-muted-foreground)]"
           aria-live="polite"
         >
           <span
@@ -179,7 +179,7 @@ export function UnitChat({
             const own = message.authorId === user?.id;
             return (
               <div key={message.id} className={own ? "text-right" : "text-left"}>
-                <p className="text-[11px] text-[var(--color-muted-foreground)]">
+                <p className="text-xs text-[var(--color-muted-foreground)]">
                   {own ? t("chat.you") : message.authorName} ·{" "}
                   {new Intl.DateTimeFormat("pl-PL", {
                     hour: "2-digit",
@@ -230,7 +230,7 @@ export function UnitChat({
                   {cooldown > 0 ? t("chat.wait", { seconds: cooldown }) : t("chat.send")}
                 </Button>
               </div>
-              <p className="text-[11px] text-[var(--color-muted-foreground)]">
+              <p className="text-xs text-[var(--color-muted-foreground)]">
                 {tooManyBytes ? t("chat.tooLong") : t("chat.counter", { remaining })}
               </p>
             </form>

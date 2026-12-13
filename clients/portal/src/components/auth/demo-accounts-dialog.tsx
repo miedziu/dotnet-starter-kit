@@ -75,14 +75,14 @@ export function DemoAccountsDialog({ open, onOpenChange, onPick }: DemoAccountsD
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-75" />
               <span className="relative inline-flex size-1.5 rounded-full bg-primary" />
             </span>
-            <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.22em] text-primary/85">
+            <span className="font-mono text-xs font-semibold uppercase tracking-[0.22em] text-primary/85">
               {t("demo.liveDemo")}
             </span>
           </div>
           <h2 className="font-display text-[22px] font-semibold leading-[1.15] tracking-[-0.01em] text-foreground">
             {t("demo.title")}
           </h2>
-          <p className="mt-1.5 max-w-[80%] text-[12.5px] leading-relaxed text-muted-foreground/80">
+          <p className="mt-1.5 max-w-[80%] text-sm leading-relaxed text-muted-foreground/80">
             {t("demo.subtitle")}
           </p>
         </header>
@@ -100,7 +100,7 @@ export function DemoAccountsDialog({ open, onOpenChange, onPick }: DemoAccountsD
 
         {/* Footer */}
         <div className="relative flex items-center justify-between border-t border-border/60 bg-background/40 px-7 py-3">
-          <p className="text-[10.5px] tracking-wide text-muted-foreground/60">
+          <p className="text-xs tracking-wide text-muted-foreground/60">
             <span className="font-mono text-muted-foreground/80">{t("demo.demoOnly")}</span>
             <span className="mx-2 text-muted-foreground/30">·</span>
             {t("demo.resets")}
@@ -152,7 +152,7 @@ function TenantRail({
             <span
               className={[
                 "relative flex size-9 shrink-0 items-center justify-center rounded-lg",
-                "font-display text-[15px] font-semibold tabular-nums",
+                "font-display text-base font-semibold tabular-nums",
                 "transition-all duration-300",
                 isActive
                   ? "bg-primary text-primary-foreground shadow-[0_4px_14px_color-mix(in_srgb,var(--primary)_35%,transparent)]"
@@ -164,13 +164,13 @@ function TenantRail({
             <span className="relative min-w-0 flex-1">
               <span
                 className={[
-                  "block truncate text-[12.5px] font-semibold leading-tight tracking-tight transition-colors",
+                  "block truncate text-sm font-semibold leading-tight tracking-tight transition-colors",
                   isActive ? "text-foreground" : "text-muted-foreground group-hover:text-foreground",
                 ].join(" ")}
               >
                 {tenant.tenantLabel}
               </span>
-              <span className="mt-0.5 block font-mono text-[10px] uppercase tracking-wider text-muted-foreground/55">
+              <span className="mt-0.5 block font-mono text-xs uppercase tracking-wider text-muted-foreground/55">
                 {t("demo.userCount", { count: tenant.accounts.length })}
               </span>
             </span>
@@ -242,21 +242,21 @@ function UserRow({
       />
 
       {/* Initial monogram */}
-      <span className="relative flex size-8 shrink-0 items-center justify-center rounded-full border border-border/70 bg-background font-mono text-[10.5px] font-semibold text-muted-foreground/80 transition-all duration-300 group-hover:border-primary group-hover:bg-primary group-hover:text-primary-foreground group-hover:shadow-[0_0_0_3px_color-mix(in_srgb,var(--primary)_18%,transparent)]">
+      <span className="relative flex size-8 shrink-0 items-center justify-center rounded-full border border-border/70 bg-background font-mono text-xs font-semibold text-muted-foreground/80 transition-all duration-300 group-hover:border-primary group-hover:bg-primary group-hover:text-primary-foreground group-hover:shadow-[0_0_0_3px_color-mix(in_srgb,var(--primary)_18%,transparent)]">
         {initials || "?"}
       </span>
 
       {/* Content */}
       <div className="relative min-w-0 flex-1">
         <div className="flex flex-wrap items-baseline gap-2">
-          <span className="text-[13px] font-medium leading-tight tracking-tight text-foreground">
+          <span className="text-sm font-medium leading-tight tracking-tight text-foreground">
             {fullName}
           </span>
           <span className="text-[9.5px] font-semibold uppercase tracking-[0.14em] text-muted-foreground/60 transition-colors duration-200 group-hover:text-primary/80">
             {roleLabel}
           </span>
         </div>
-        <div className="mt-1 truncate font-mono text-[10.5px] leading-tight text-muted-foreground/55">
+        <div className="mt-1 truncate font-mono text-xs leading-tight text-muted-foreground/55">
           {account.email}
         </div>
       </div>

@@ -89,7 +89,7 @@ export function ForgotPasswordPage() {
           </div>
           <div>
             <AuthHeadline lead={t("forgot.successLead")} accent={t("forgot.successAccent")} />
-            <p className="text-[13px] leading-relaxed text-[var(--color-muted-foreground)]">
+            <p className="text-sm leading-relaxed text-[var(--color-muted-foreground)]">
               {t("forgot.successPre")}{" "}
               <span className="text-[var(--color-foreground)]">{email}</span>{" "}
               {t("forgot.successMid")}{" "}
@@ -97,7 +97,7 @@ export function ForgotPasswordPage() {
               {t("forgot.successPost")}
             </p>
           </div>
-          <ul className="space-y-1.5 text-left text-[12.5px] text-[var(--color-muted-foreground)]">
+          <ul className="space-y-1.5 text-left text-sm text-[var(--color-muted-foreground)]">
             <li className="flex items-start gap-2">
               <Check className="mt-0.5 size-3.5 shrink-0 text-[var(--color-success)]" />
               {t("forgot.tip1")}
@@ -129,7 +129,7 @@ export function ForgotPasswordPage() {
         <>
           <div className="mb-6 sm:mb-8">
             <AuthHeadline lead={t("forgot.titleLead")} accent={t("forgot.titleAccent")} />
-            <p className="text-[13px] text-[var(--color-muted-foreground)]">
+            <p className="text-sm text-[var(--color-muted-foreground)]">
               {t("forgot.subtitle")}
             </p>
           </div>
@@ -138,7 +138,7 @@ export function ForgotPasswordPage() {
             <div className="space-y-1.5">
               <Label
                 htmlFor="reset-tenant"
-                className="block text-[11.5px] font-semibold uppercase tracking-wider text-[var(--color-muted-foreground)]"
+                className="block text-xs font-semibold uppercase tracking-wider text-[var(--color-muted-foreground)]"
               >
                 {t("forgot.tenant")}
               </Label>
@@ -153,7 +153,7 @@ export function ForgotPasswordPage() {
                   required
                   aria-invalid={error ? true : undefined}
                   aria-describedby={error ? "forgot-error" : undefined}
-                  className="h-11 pl-10 text-[14px]"
+                  className="h-11 pl-10 text-sm"
                 />
               </div>
             </div>
@@ -161,7 +161,7 @@ export function ForgotPasswordPage() {
             <div className="space-y-1.5">
               <Label
                 htmlFor="reset-email"
-                className="block text-[11.5px] font-semibold uppercase tracking-wider text-[var(--color-muted-foreground)]"
+                className="block text-xs font-semibold uppercase tracking-wider text-[var(--color-muted-foreground)]"
               >
                 {t("forgot.email")}
               </Label>
@@ -178,7 +178,7 @@ export function ForgotPasswordPage() {
                   autoFocus
                   aria-invalid={error ? true : undefined}
                   aria-describedby={error ? "forgot-error" : undefined}
-                  className="h-11 pl-10 text-[14px]"
+                  className="h-11 pl-10 text-sm"
                 />
               </div>
             </div>
@@ -203,7 +203,7 @@ export function ForgotPasswordPage() {
               <Button
                 type="submit"
                 disabled={mutation.isPending || !email || !tenant}
-                className="group h-11 w-full text-[14px] font-semibold"
+                className="group h-11 w-full text-sm font-semibold"
               >
                 {mutation.isPending ? (
                   <>

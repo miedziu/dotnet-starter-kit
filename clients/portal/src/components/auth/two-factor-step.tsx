@@ -51,7 +51,7 @@ export function TwoFactorStep({
         <h1 className="mb-1.5 font-display text-[22px] font-semibold tracking-tight text-[var(--color-foreground)]">
           {t("twoFactor.title")}
         </h1>
-        <p className="text-[13px] text-[var(--color-muted-foreground)]">
+        <p className="text-sm text-[var(--color-muted-foreground)]">
           {t("twoFactor.subtitle")}
           {email ? (
             <>
@@ -73,7 +73,7 @@ export function TwoFactorStep({
         <div className="space-y-1.5">
           <Label
             htmlFor="two-factor-code"
-            className="block text-[11.5px] font-semibold uppercase tracking-wider text-[var(--color-muted-foreground)]"
+            className="block text-xs font-semibold uppercase tracking-wider text-[var(--color-muted-foreground)]"
           >
             {t("twoFactor.code")}
           </Label>
@@ -115,7 +115,7 @@ export function TwoFactorStep({
           <Button
             type="submit"
             disabled={submitting || code.length !== TWO_FACTOR_CODE_LENGTH}
-            className="group h-11 w-full text-[14px] font-semibold"
+            className="group h-11 w-full text-sm font-semibold"
           >
             {submitting ? (
               <>
@@ -133,7 +133,7 @@ export function TwoFactorStep({
             type="button"
             onClick={onBack}
             disabled={submitting}
-            className="mx-auto flex cursor-pointer items-center gap-1.5 text-[12px] font-medium text-[var(--color-muted-foreground)] underline-offset-4 transition-colors hover:text-[var(--color-primary)] hover:underline disabled:pointer-events-none disabled:opacity-50"
+            className="mx-auto flex cursor-pointer items-center gap-1.5 text-sm font-medium text-[var(--color-muted-foreground)] underline-offset-4 transition-colors hover:text-[var(--color-primary)] hover:underline disabled:pointer-events-none disabled:opacity-50"
           >
             <ArrowLeft className="size-3" />
             <span>{t("twoFactor.back")}</span>

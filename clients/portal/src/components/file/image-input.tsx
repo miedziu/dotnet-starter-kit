@@ -153,7 +153,7 @@ export function ImageInput({
                 </Button>
               )}
               {isUploading && progress && (
-                <span className="text-[11px] tabular-nums text-[var(--color-muted-foreground)]">
+                <span className="text-xs tabular-nums text-[var(--color-muted-foreground)]">
                   {progress.percent}% · {formatBytes(progress.loaded)} / {formatBytes(progress.totalBytes)}
                 </span>
               )}

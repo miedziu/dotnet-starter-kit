@@ -356,7 +356,7 @@ export function RegisterPage() {
                   required
                   className="h-10"
                 />
-                <p className="mt-1 text-[11px] text-[var(--color-muted-foreground)]">
+                <p className="mt-1 text-xs text-[var(--color-muted-foreground)]">
                   {t("register.usernameHint")}
                 </p>
               </Field>
@@ -415,7 +415,7 @@ function Field({
     <div>
       <Label
         htmlFor={id}
-        className="mb-1.5 block text-[11.5px] font-semibold uppercase tracking-wider text-[var(--color-muted-foreground)]"
+        className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[var(--color-muted-foreground)]"
       >
         {label}
       </Label>

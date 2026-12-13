@@ -111,7 +111,7 @@ export const DialogTitle = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <DialogPrimitive.Title
     ref={ref}
-    className={cn("text-display text-lg font-semibold leading-tight tracking-tight", className)}
+    className={cn("font-display text-lg font-semibold leading-tight tracking-tight", className)}
     {...props}
   />
 ));
@@ -165,7 +165,7 @@ export const SheetContent = React.forwardRef<
     <DialogPrimitive.Content
       ref={ref}
       className={cn(
-        "fixed z-50 flex flex-col bg-[var(--color-surface-1)] border-[var(--color-border)] shadow-[var(--shadow-lift)]",
+        "fixed z-50 flex flex-col bg-[var(--color-card)] border-[var(--color-border)] shadow-[var(--shadow-lift)]",
         sheetSideClasses[side],
         className,
       )}

@@ -32,7 +32,7 @@ export function AppHomePage() {
   return (
     <div className="mx-auto w-full max-w-5xl space-y-6">
       <header>
-        <p className="text-[11.5px] font-semibold uppercase tracking-[0.18em] text-[var(--color-muted-foreground)]">
+        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--color-muted-foreground)]">
           {t("account.eyebrow")}
         </p>
         <h1 className="mt-1 font-display text-2xl font-semibold tracking-tight">

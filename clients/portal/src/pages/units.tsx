@@ -67,7 +67,7 @@ export function UnitsPage() {
 
       <div className="mt-6 grid gap-3 sm:grid-cols-2">
         <label className="block">
-          <span className="mb-1.5 block text-[11.5px] font-semibold uppercase tracking-wider text-[var(--color-muted-foreground)]">
+          <span className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[var(--color-muted-foreground)]">
             {t("units.voivodeship")}
           </span>
           <select
@@ -87,7 +87,7 @@ export function UnitsPage() {
         </label>
 
         <label className="block">
-          <span className="mb-1.5 block text-[11.5px] font-semibold uppercase tracking-wider text-[var(--color-muted-foreground)]">
+          <span className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[var(--color-muted-foreground)]">
             {t("units.district")}
           </span>
           <select

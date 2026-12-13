@@ -90,7 +90,7 @@ export function UnitDetailPage() {
       </Link>
 
       <header>
-        <p className="text-[11.5px] font-semibold uppercase tracking-[0.18em] text-[var(--color-muted-foreground)]">
+        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--color-muted-foreground)]">
           {breadcrumb}
         </p>
         <h1 className="mt-1 font-display text-3xl font-semibold tracking-tight">{title}</h1>

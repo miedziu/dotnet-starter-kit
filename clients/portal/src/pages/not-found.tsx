@@ -41,13 +41,13 @@ export function NotFoundPage() {
         <h1 className="mb-2 font-display text-display-stat font-semibold tracking-tight text-[var(--color-foreground)]">
           {t("notFound.title")}
         </h1>
-        <p className="mb-2 max-w-[380px] text-[14px] leading-relaxed text-[var(--color-muted-foreground)]">
+        <p className="mb-2 max-w-[380px] text-sm leading-relaxed text-[var(--color-muted-foreground)]">
           {t("notFound.body")}
         </p>
 
         {/* Requested path — soft inline display, no mono receipt */}
         <p
-          className="mb-7 inline-flex max-w-full items-center gap-1.5 text-[12px] text-[var(--color-muted-foreground)]"
+          className="mb-7 inline-flex max-w-full items-center gap-1.5 text-sm text-[var(--color-muted-foreground)]"
           title={requested}
         >
           <span className="text-[oklch(from_var(--color-muted-foreground)_l_c_h_/_0.6)]">
@@ -58,7 +58,7 @@ export function NotFoundPage() {
 
         {/* Primary actions */}
         <div className="flex w-full flex-col items-center gap-2 sm:flex-row sm:justify-center">
-          <Button asChild className="group h-11 px-5 text-[14px] font-semibold">
+          <Button asChild className="group h-11 px-5 text-sm font-semibold">
             <Link to="/">
               <Home className="size-4" />
               <span>{t("notFound.backHome")}</span>
@@ -70,7 +70,7 @@ export function NotFoundPage() {
         <button
           type="button"
           onClick={() => navigate(-1)}
-          className="mt-5 inline-flex items-center gap-1.5 text-[12px] text-[var(--color-muted-foreground)] transition-colors hover:text-[var(--color-foreground)]"
+          className="mt-5 inline-flex items-center gap-1.5 text-sm text-[var(--color-muted-foreground)] transition-colors hover:text-[var(--color-foreground)]"
         >
           <ArrowLeft className="size-3.5" />
           <span>{t("notFound.goBack")}</span>

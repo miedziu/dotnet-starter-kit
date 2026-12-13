@@ -283,7 +283,7 @@ export function CandidateDetailPage() {
 
           {r.bio ? (
             <section className="mt-6">
-              <h2 className="text-[11.5px] font-semibold uppercase tracking-wider text-[var(--color-muted-foreground)]">
+              <h2 className="text-xs font-semibold uppercase tracking-wider text-[var(--color-muted-foreground)]">
                 {t("profile.about")}
               </h2>
               <p className="mt-2 whitespace-pre-line text-sm leading-relaxed">{r.bio}</p>
@@ -292,7 +292,7 @@ export function CandidateDetailPage() {
 
           {r.bodyMarkdown ? (
             <section className="mt-6">
-              <h2 className="text-[11.5px] font-semibold uppercase tracking-wider text-[var(--color-muted-foreground)]">
+              <h2 className="text-xs font-semibold uppercase tracking-wider text-[var(--color-muted-foreground)]">
                 Program / dłuższy opis
               </h2>
               <div className="mt-2">
@@ -304,7 +304,7 @@ export function CandidateDetailPage() {
           <div className="mt-6 grid gap-3 sm:grid-cols-2">
             {r.email ? (
               <div className="rounded-lg border border-[var(--color-border)] p-3">
-                <p className="text-[11px] uppercase tracking-wider text-[var(--color-muted-foreground)]">
+                <p className="text-xs uppercase tracking-wider text-[var(--color-muted-foreground)]">
                   {t("profile.email")}
                 </p>
                 <a
@@ -317,7 +317,7 @@ export function CandidateDetailPage() {
               </div>
             ) : null}
             <div className="rounded-lg border border-[var(--color-border)] p-3">
-              <p className="text-[11px] uppercase tracking-wider text-[var(--color-muted-foreground)]">
+              <p className="text-xs uppercase tracking-wider text-[var(--color-muted-foreground)]">
                 {t("profile.registered")}
               </p>
               <p className="mt-1 text-sm">

@@ -48,7 +48,6 @@ const ElectoralDistrictDetailPage = lazyNamed(
 const SettingsLayout = lazyNamed(() => import("@/pages/settings/settings-layout"), "SettingsLayout", ["settings"]);
 const ProfileSettings = lazyNamed(() => import("@/pages/settings/profile"), "ProfileSettings", ["settings", "files"]);
 const SecuritySettings = lazyNamed(() => import("@/pages/settings/security"), "SecuritySettings", ["settings"]);
-const AppearanceSettings = lazyNamed(() => import("@/pages/settings/appearance"), "AppearanceSettings", ["settings"]);
 const PrivacySettings = lazyNamed(() => import("@/pages/settings/privacy"), "PrivacySettings", ["settings"]);
 
 function RouteFallback() {
@@ -131,7 +130,8 @@ export const router = createBrowserRouter([
               { index: true, element: <Navigate to="profile" replace /> },
               { path: "profile", element: withSuspense(<ProfileSettings />) },
               { path: "security", element: withSuspense(<SecuritySettings />) },
-              { path: "appearance", element: withSuspense(<AppearanceSettings />) },
+              // Appearance settings were removed; keep old links working.
+              { path: "appearance", element: <Navigate to="/app/settings/profile" replace /> },
               { path: "privacy", element: withSuspense(<PrivacySettings />) },
             ],
           },
@@ -162,6 +162,6 @@ export const router = createBrowserRouter([
   { path: "/app/ustawienia", element: <LegacyRedirect pattern="/app/settings" /> },
   { path: "/app/ustawienia/profil", element: <LegacyRedirect pattern="/app/settings/profile" /> },
   { path: "/app/ustawienia/bezpieczenstwo", element: <LegacyRedirect pattern="/app/settings/security" /> },
-  { path: "/app/ustawienia/wyglad", element: <LegacyRedirect pattern="/app/settings/appearance" /> },
+  { path: "/app/ustawienia/wyglad", element: <LegacyRedirect pattern="/app/settings/profile" /> },
   { path: "/app/ustawienia/prywatnosc", element: <LegacyRedirect pattern="/app/settings/privacy" /> },
 ]);

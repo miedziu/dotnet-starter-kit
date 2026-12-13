@@ -104,7 +104,7 @@ ${tenant}`;
           </div>
           <div>
             <AuthHeadline lead={t("confirm.verifyingLead")} accent={t("confirm.verifyingAccent")} />
-            <p className="text-[13px] leading-relaxed text-[var(--color-muted-foreground)]">
+            <p className="text-sm leading-relaxed text-[var(--color-muted-foreground)]">
               {t("confirm.verifyingBody")}
             </p>
           </div>
@@ -123,12 +123,12 @@ ${tenant}`;
           </div>
           <div>
             <AuthHeadline lead={t("confirm.successLead")} accent={t("confirm.successAccent")} />
-            <p className="text-[13px] leading-relaxed text-[var(--color-muted-foreground)]">
+            <p className="text-sm leading-relaxed text-[var(--color-muted-foreground)]">
               {status.message}
             </p>
           </div>
           <Link to="/login" className="block">
-            <Button type="button" className="group h-11 w-full text-[14px] font-semibold">
+            <Button type="button" className="group h-11 w-full text-sm font-semibold">
               <span>{t("confirm.continueSignIn")}</span>
               <ArrowRight className="size-[14px] opacity-60 transition-all duration-200 group-hover:translate-x-0.5 group-hover:opacity-100" />
             </Button>
@@ -152,10 +152,10 @@ ${tenant}`;
               accent={t("confirm.errorAccent")}
               trail={t("confirm.errorTrail")}
             />
-            <p className="text-[13px] leading-relaxed text-[var(--color-muted-foreground)]">
+            <p className="text-sm leading-relaxed text-[var(--color-muted-foreground)]">
               {status.message}
             </p>
-            <p className="mt-2 text-[12px] leading-relaxed text-[var(--color-muted-foreground)]">
+            <p className="mt-2 text-sm leading-relaxed text-[var(--color-muted-foreground)]">
               {t("confirm.errorHint")}
             </p>
           </div>

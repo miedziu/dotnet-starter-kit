@@ -54,7 +54,7 @@ export function ElectoralDistrictDetailPage() {
 
       <Card>
         <CardContent className="p-6">
-          <span className="font-mono text-[11px] uppercase tracking-wider text-[var(--color-muted-foreground)]">
+          <span className="font-mono text-xs uppercase tracking-wider text-[var(--color-muted-foreground)]">
             {d.code}
           </span>
           <h1 className="mt-1 font-display text-2xl font-semibold tracking-tight">{d.name}</h1>

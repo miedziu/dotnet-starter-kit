@@ -19,7 +19,7 @@ export function EntityDetailBack({
   return (
     <Link
       to={to}
-      className="group mb-4 inline-flex items-center gap-1.5 text-[12px] text-[var(--color-muted-foreground)] transition-colors hover:text-[var(--color-foreground)]"
+      className="group mb-4 inline-flex items-center gap-1.5 text-sm text-[var(--color-muted-foreground)] transition-colors hover:text-[var(--color-foreground)]"
     >
       <ArrowLeft className="size-3 transition-transform group-hover:-translate-x-0.5" />
       {label}
@@ -91,7 +91,7 @@ export function EntityDetailHero({
                 {badges}
               </div>
               {subtitle && (
-                <p className="mt-1 text-[11px] text-[var(--color-muted-foreground)] sm:mt-1.5 sm:text-[12px]">
+                <p className="mt-1 text-xs text-[var(--color-muted-foreground)] sm:mt-1.5 sm:text-sm">
                   {subtitle}
                 </p>
               )}
@@ -109,7 +109,7 @@ export function EntityDetailHero({
 
         {/* Meta row */}
         {meta && (
-          <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px]">
+          <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs">
             {meta}
           </div>
         )}
@@ -228,7 +228,7 @@ export function EntityDetailStat({
   return (
     <div
       className={cn(
-        "inline-flex h-7 items-center gap-1.5 rounded-lg px-3 text-[11px]",
+        "inline-flex h-7 items-center gap-1.5 rounded-lg px-3 text-xs",
         t.bg,
       )}
     >
@@ -307,14 +307,14 @@ export function EntityDetailSection({
       {title && (
         <div className="flex items-center justify-between gap-3 border-b border-[oklch(from_var(--color-border)_l_c_h_/_0.5)] px-5 py-3">
           <div className="min-w-0">
-            <h2 className="flex items-center gap-2 text-[13px] font-semibold text-[var(--color-foreground)]">
+            <h2 className="flex items-center gap-2 text-sm font-semibold text-[var(--color-foreground)]">
               {Icon && (
                 <Icon className="size-3.5 text-[oklch(from_var(--color-muted-foreground)_l_c_h_/_0.5)]" />
               )}
               {title}
             </h2>
             {description && (
-              <p className="mt-0.5 text-[11.5px] text-[var(--color-muted-foreground)]">
+              <p className="mt-0.5 text-xs text-[var(--color-muted-foreground)]">
                 {description}
               </p>
             )}

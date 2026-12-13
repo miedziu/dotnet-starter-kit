@@ -82,7 +82,7 @@ export function AuthShell({
               1Polska
             </span>
           </div>
-          <div className="mt-3 flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-[oklch(from_var(--color-muted-foreground)_l_c_h_/_0.7)]">
+          <div className="mt-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-[oklch(from_var(--color-muted-foreground)_l_c_h_/_0.7)]">
             <span aria-hidden className="h-px w-6 bg-[var(--color-border)]" />
             <span>{t("shell.tagline")}</span>
             <span aria-hidden className="h-px w-6 bg-[var(--color-border)]" />
@@ -95,16 +95,16 @@ export function AuthShell({
         </div>
 
         {footer && (
-          <div className="mt-6 text-center text-[12.5px] text-[var(--color-muted-foreground)]">
+          <div className="mt-6 text-center text-sm text-[var(--color-muted-foreground)]">
             {footer}
           </div>
         )}
 
-        <div className="mt-6 flex items-center justify-center gap-1.5 text-[11px] text-[var(--color-muted-foreground)]">
+        <div className="mt-6 flex items-center justify-center gap-1.5 text-xs text-[var(--color-muted-foreground)]">
           <ShieldCheck className="size-3" />
           <span>{t("shell.encrypted")}</span>
         </div>
-        <p className="mt-4 text-center text-[10px] font-medium uppercase tracking-wider text-[oklch(from_var(--color-muted-foreground)_l_c_h_/_0.5)]">
+        <p className="mt-4 text-center text-xs font-medium uppercase tracking-wider text-[oklch(from_var(--color-muted-foreground)_l_c_h_/_0.5)]">
           {t("shell.footer")}
         </p>
       </div>

@@ -60,13 +60,13 @@ export function EntityPageHeader({
               {title}
             </h1>
             {total !== undefined && total !== null && (
-              <span className="font-mono text-[11px] text-[var(--color-muted-foreground)]">
+              <span className="font-mono text-xs text-[var(--color-muted-foreground)]">
                 {t(`unit.${unit}`, { count: total })}
               </span>
             )}
           </div>
           {description && (
-            <p className="mt-0.5 text-[13px] text-[var(--color-muted-foreground)]">
+            <p className="mt-0.5 text-sm text-[var(--color-muted-foreground)]">
               {description}
             </p>
           )}
@@ -108,7 +108,7 @@ export function EntitySearch({
         autoFocus={autoFocus}
         className={cn(
           "h-[46px] w-full rounded-xl border border-[var(--color-border)] bg-[var(--color-card)]",
-          "pl-12 pr-4 text-[14px] font-normal text-[var(--color-foreground)] outline-none",
+          "pl-12 pr-4 text-sm font-normal text-[var(--color-foreground)] outline-none",
           "placeholder:text-[var(--color-muted-foreground)]",
           "shadow-xs",
           "transition-all duration-200",
@@ -119,7 +119,7 @@ export function EntitySearch({
         <button
           onClick={() => onChange("")}
           aria-label={t("list.clearSearch")}
-          className="absolute right-4 top-1/2 -translate-y-1/2 cursor-pointer text-[11px] font-medium text-[var(--color-muted-foreground)] transition-colors hover:text-[var(--color-foreground)]"
+          className="absolute right-4 top-1/2 -translate-y-1/2 cursor-pointer text-xs font-medium text-[var(--color-muted-foreground)] transition-colors hover:text-[var(--color-foreground)]"
           type="button"
         >
           {t("list.clear")}
@@ -148,7 +148,7 @@ export function EntityFilterPill<T extends string | boolean | null>({
     <div
       role="group"
       aria-label={label}
-      className="inline-flex h-8 items-center rounded-full border border-[var(--color-border)] bg-[var(--color-card)] p-0.5 text-[11px] font-semibold uppercase tracking-wider"
+      className="inline-flex h-8 items-center rounded-full border border-[var(--color-border)] bg-[var(--color-card)] p-0.5 text-xs font-semibold uppercase tracking-wider"
     >
       {options.map((opt, i) => {
         const isActive = value === opt.value;
@@ -197,7 +197,7 @@ export function EntityPager({
   if (totalPages <= 1) return null;
   return (
     <div className="mt-3 flex items-center justify-between">
-      <p className="text-[11px] text-[var(--color-muted-foreground)]">
+      <p className="text-xs text-[var(--color-muted-foreground)]">
         {t("list.pageOf", { page, total: totalPages })}
       </p>
       <div className="flex items-center gap-1">
@@ -249,7 +249,7 @@ export function EntityEmpty({
         {title}
       </h2>
       {body && (
-        <p className="mb-6 max-w-[320px] text-[13px] text-[var(--color-muted-foreground)]">
+        <p className="mb-6 max-w-[320px] text-sm text-[var(--color-muted-foreground)]">
           {body}
         </p>
       )}
@@ -300,7 +300,7 @@ export function EntityListHeader({
   return (
     <div
       className={cn(
-        "grid items-center gap-3 border-b border-[var(--color-border)] bg-[oklch(from_var(--color-muted)_l_c_h_/_0.4)] px-5 py-3 text-[11px] font-semibold uppercase tracking-wider text-[var(--color-muted-foreground)]",
+        "grid items-center gap-3 border-b border-[var(--color-border)] bg-[oklch(from_var(--color-muted)_l_c_h_/_0.4)] px-5 py-3 text-xs font-semibold uppercase tracking-wider text-[var(--color-muted-foreground)]",
         className,
       )}
     >
@@ -467,7 +467,7 @@ export function EntityStatusBadge({
   return (
     <span
       className={cn(
-        "inline-flex h-5 items-center rounded-full border px-2 py-0 text-[10px] font-semibold uppercase tracking-wider",
+        "inline-flex h-5 items-center rounded-full border px-2 py-0 text-xs font-semibold uppercase tracking-wider",
         withDot && "gap-1.5",
         STATUS_TONES[tone],
         className,

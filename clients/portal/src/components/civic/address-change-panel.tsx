@@ -189,7 +189,7 @@ export function AddressChangePanel() {
             {changeTerritory.isPending ? <Loader2 className="size-4 animate-spin" aria-hidden /> : null}
             {t("address.changeCta")}
           </Button>
-          <p className="text-[11px] text-[var(--color-muted-foreground)]">
+          <p className="text-xs text-[var(--color-muted-foreground)]">
             {t("address.movePolicy", { count: profile.data?.addressChangeCount ?? 0 })}
           </p>
         </div>

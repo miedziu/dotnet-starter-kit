@@ -146,7 +146,7 @@ export function LoginPage() {
               <h1 className="mb-1.5 font-display text-[22px] font-semibold tracking-tight text-[var(--color-foreground)]">
                 {t("login.title")}
               </h1>
-              <p className="text-[13px] text-[var(--color-muted-foreground)]">
+              <p className="text-sm text-[var(--color-muted-foreground)]">
                 {t("login.subtitle")}
               </p>
             </div>
@@ -154,7 +154,7 @@ export function LoginPage() {
             {notice && (
               <div
                 role="status"
-                className="mb-5 flex items-start gap-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-muted)] px-3 py-2.5 text-[12.5px] leading-snug text-[var(--color-muted-foreground)] fsh-enter"
+                className="mb-5 flex items-start gap-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-muted)] px-3 py-2.5 text-sm leading-snug text-[var(--color-muted-foreground)] fsh-enter"
               >
                 <TimerOff className="mt-0.5 size-3.5 shrink-0 text-[var(--color-muted-foreground)]" />
                 <span>{notice}</span>
@@ -172,7 +172,7 @@ export function LoginPage() {
               <div className="space-y-1.5">
                 <Label
                   htmlFor="email"
-                  className="block text-[11.5px] font-semibold uppercase tracking-wider text-[var(--color-muted-foreground)]"
+                  className="block text-xs font-semibold uppercase tracking-wider text-[var(--color-muted-foreground)]"
                 >
                   {t("login.email")}
                 </Label>
@@ -185,7 +185,7 @@ export function LoginPage() {
                   autoComplete="email"
                   required
                   aria-invalid={error ? true : undefined}
-                  className="h-11 text-[14px]"
+                  className="h-11 text-sm"
                 />
               </div>
 
@@ -193,13 +193,13 @@ export function LoginPage() {
                 <div className="flex items-center justify-between">
                   <Label
                     htmlFor="password"
-                    className="text-[11.5px] font-semibold uppercase tracking-wider text-[var(--color-muted-foreground)]"
+                    className="text-xs font-semibold uppercase tracking-wider text-[var(--color-muted-foreground)]"
                   >
                     {t("login.password")}
                   </Label>
                   <Link
                     to="/forgot-password"
-                    className="text-[11px] font-medium text-[var(--color-muted-foreground)] underline-offset-4 transition-colors hover:text-[var(--color-primary)] hover:underline"
+                    className="text-xs font-medium text-[var(--color-muted-foreground)] underline-offset-4 transition-colors hover:text-[var(--color-primary)] hover:underline"
                   >
                     {t("login.forgot")}
                   </Link>
@@ -214,7 +214,7 @@ export function LoginPage() {
                     autoComplete="current-password"
                     required
                     aria-invalid={error ? true : undefined}
-                    className="h-11 pr-11 text-[14px]"
+                    className="h-11 pr-11 text-sm"
                   />
                   <button
                     type="button"
@@ -247,7 +247,7 @@ export function LoginPage() {
                 <Button
                   type="submit"
                   disabled={submitting || !email || !password || !tenant}
-                  className="group h-11 w-full text-[14px] font-semibold"
+                  className="group h-11 w-full text-sm font-semibold"
                 >
                   {submitting ? (
                     <>
@@ -270,7 +270,7 @@ export function LoginPage() {
                 <button
                   type="button"
                   onClick={() => setDemoOpen(true)}
-                  className="flex h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-dashed border-primary/25 bg-transparent text-[12.5px] font-medium text-primary/70 transition-all duration-150 hover:border-primary/40 hover:bg-primary/[0.04] hover:text-primary"
+                  className="flex h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-dashed border-primary/25 bg-transparent text-sm font-medium text-primary/70 transition-all duration-150 hover:border-primary/40 hover:bg-primary/[0.04] hover:text-primary"
                 >
                   <Sparkles className="size-[13px]" />
                   <span>{t("login.demoButton")}</span>

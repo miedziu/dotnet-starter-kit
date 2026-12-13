@@ -254,7 +254,7 @@ export function ProposalDetailPage() {
               {d.tags.map((tag) => (
                 <li
                   key={tag}
-                  className="rounded-full bg-[var(--color-primary-soft)] px-2 py-0.5 text-[11px] font-medium text-[var(--color-primary)]"
+                  className="rounded-full bg-[var(--color-primary-soft)] px-2 py-0.5 text-xs font-medium text-[var(--color-primary)]"
                 >
                   {tag}
                 </li>

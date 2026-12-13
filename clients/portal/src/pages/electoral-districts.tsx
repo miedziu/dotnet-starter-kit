@@ -157,7 +157,7 @@ export function ElectoralDistrictsPage() {
                   <Card className="h-full transition-colors group-hover:border-[var(--color-primary)]">
                     <CardContent className="flex h-full flex-col p-4">
                       <div className="flex items-center justify-between">
-                        <span className="font-mono text-[11px] uppercase tracking-wider text-[var(--color-muted-foreground)]">
+                        <span className="font-mono text-xs uppercase tracking-wider text-[var(--color-muted-foreground)]">
                           {d.code}
                         </span>
                         <span className="text-xs text-[var(--color-muted-foreground)]">

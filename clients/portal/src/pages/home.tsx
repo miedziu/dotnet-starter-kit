@@ -90,7 +90,7 @@ export function HomePage() {
           <p className="mt-4 max-w-2xl text-base font-medium text-[var(--color-primary)]">
             Chcesz żyć w normalnym kraju? Masz dość absurdów III RP? Nie jesteś sam!
           </p>
-          <p className="mt-4 max-w-3xl text-[15px] leading-relaxed text-[var(--color-muted-foreground)]">
+          <p className="mt-4 max-w-3xl text-base leading-relaxed text-[var(--color-muted-foreground)]">
             To my, polskie społeczeństwo, które ma już dość chorego systemu, jaki stworzyły nam tzw.
             „elity III RP”. Zabetonowanemu układowi partyjnemu i obecnej klasie politycznej już
             dziękujemy! Dość hipokryzji, obłudy i zakłamania polityków oraz mediów. Tu ustalimy
@@ -116,7 +116,7 @@ export function HomePage() {
               onChange={(e) => setTerm(e.target.value)}
               placeholder={t("home.searchPlaceholder")}
               aria-label={t("home.searchPlaceholder")}
-              className="h-11 flex-1 text-[14px]"
+              className="h-11 flex-1 text-sm"
             />
             <Button type="submit" size="lg" className="h-11">
               <Search className="size-4" aria-hidden />
@@ -151,7 +151,7 @@ export function HomePage() {
                   <Link key={d.id} to={`/proposals/${d.id}`} className="group">
                     <Card className="h-full transition-colors group-hover:border-[var(--color-primary)]">
                       <CardContent className="flex h-full flex-col p-5">
-                        <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-[var(--color-primary-soft)] px-2 py-0.5 text-[11px] font-medium text-[var(--color-primary)]">
+                        <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-[var(--color-primary-soft)] px-2 py-0.5 text-xs font-medium text-[var(--color-primary)]">
                           <ThumbsUp className="size-3" aria-hidden />
                           {t("proposals.votes", { count: d.voteCount })}
                         </span>
@@ -185,7 +185,7 @@ export function HomePage() {
           <h2 className="font-display text-2xl font-semibold tracking-tight">
             Lista społeczna – co to takiego?
           </h2>
-          <p className="mt-3 max-w-3xl text-[15px] leading-relaxed text-[var(--color-muted-foreground)]">
+          <p className="mt-3 max-w-3xl text-base leading-relaxed text-[var(--color-muted-foreground)]">
             Lista Społeczna to wspólna, niezależna lista wyborcza tworzona oddolnie w 41 okręgach,
             dzięki której obywatele mogą startować do Sejmu na równych zasadach, bez narzucanych
             odgórnie kandydatów przez partie. Kandydatów w okręgach wyłaniają jawne prawybory, a wyborcy
