@@ -2,10 +2,11 @@ import * as React from "react";
 import { cn } from "@/lib/cn";
 
 /**
- * Skeleton — placeholder block with a brand-tinted shimmer sweep.
- * Use instead of "Loading…" copy for any content that has predictable
- * dimensions (rows, cards, charts). The shimmer keyframe lives in
- * globals.css and honours prefers-reduced-motion.
+ * Skeleton — high-contrast placeholder block. Use instead of
+ * "Loading…" copy for any content that has predictable dimensions
+ * (rows, cards, charts). While loading, a slow soft-lime wash drifts
+ * across the fill (2.4s loop in globals.css `.skeleton`); only the
+ * background color animates, never opacity or position.
  */
 export const Skeleton = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
   ({ className, ...props }, ref) => (

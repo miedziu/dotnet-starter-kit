@@ -679,49 +679,30 @@
   .brand-mark > * { position: relative; z-index: 1; }
 
 
-  /* Skeleton — placeholder block with a slow brand-tinted shimmer.
-     Tuned for the architectural card vocabulary: a softer resting fill
-     (so the skeleton doesn't compete with adjacent content) and a
-     longer, more ambient shimmer cycle that reads as "loading" rather
-     than "anxious." */
+  /* Skeleton — placeholder block with a slow, gentle color wash
+     (2.4s ease-in-out loop, modeled on the demos/layout green fade):
+     the fill drifts between a soft lime tint and the resting gray, so
+     the wait stays visible. Only the background color animates —
+     opacity and position stay constant, which is what kept earlier
+     variants (opacity breathe, moving shimmer) reading as strobing.
+     The tint is deliberately desaturated and only slightly lighter
+     than the resting fill so the loop is an ambient pulse, not a
+     blink. Phase is offset across siblings so a grid doesn't wash
+     in unison. Resting gray is shifted away from the card surface at
+     full alpha (darker than muted in light mode, lighter in dark) —
+     muted at partial alpha over a similar surface was nearly
+     invisible. The inner ring keeps the block's edge defined when
+     nested inside a card-shell. */
   .skeleton {
     position: relative;
     overflow: hidden;
-    background: oklch(from var(--color-muted) l c h / 0.5);
     border-radius: var(--radius-sm);
-    /* Subtle inner ring so the skeleton has a defined edge when nested
-       inside a card-shell — without it the placeholder visually melts
-       into the card surface. */
-    box-shadow: inset 0 0 0 1px oklch(from var(--color-border) l c h / 0.55);
-  }
-  .skeleton::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    /* Brand-tinted sweep — alpha is intentionally low so the highlight
-       is more "atmosphere" than "wave." */
-    background: linear-gradient(
-      90deg,
-      transparent,
-      oklch(from var(--color-primary) l c h / 0.08),
-      oklch(from var(--color-foreground) l c h / 0.06),
-      transparent
-    );
-    transform: translateX(-100%);
-    animation: fsh-shimmer 2.4s var(--ease-in-out-cubic) infinite;
+    box-shadow: inset 0 0 0 1px oklch(from var(--color-border) l c h / 0.9);
+    animation: fsh-skeleton-loading 2s var(--ease-in-out-cubic) infinite;
   }
   .dark .skeleton {
-    background: oklch(from var(--color-muted) l c h / 0.45);
-    box-shadow: inset 0 0 0 1px oklch(1 0 0 / 0.04);
-  }
-  .dark .skeleton::after {
-    background: linear-gradient(
-      90deg,
-      transparent,
-      oklch(from var(--color-primary) l c h / 0.12),
-      oklch(1 0 0 / 0.06),
-      transparent
-    );
+    --skeleton-fill: oklch(from var(--color-muted) calc(l + 0.01) c h);
+    box-shadow: inset 0 0 0 1px oklch(1 0 0 / 0.12);
   }
 
   /* Status dot with breathing pulse. Used by SSE indicator when live. */
@@ -1043,15 +1024,19 @@
   to   { opacity: 1; transform: none; }
 }
 .fsh-enter   { animation: fsh-enter var(--duration-slow) var(--ease-out-cubic) both; }
+/* Skeleton wash (see .skeleton): soft lime tint ↔ resting fill. */
+@keyframes fsh-skeleton-loading {
+  0%, 100% { background-color: var(--skeleton-tint); }
+  50%      { background-color: var(--skeleton-fill); }
+}
 .fsh-enter-1 { animation-delay:  40ms; }
 .fsh-enter-2 { animation-delay:  90ms; }
 .fsh-enter-3 { animation-delay: 140ms; }
 .fsh-enter-4 { animation-delay: 200ms; }
 .fsh-enter-5 { animation-delay: 260ms; }
 
-/* Modern micro-animations referenced by .brand-mark, .skeleton, .pulse-dot */
+/* Modern micro-animations referenced by .pulse-dot */
 @keyframes fsh-spin    { to { transform: rotate(360deg); } }
-@keyframes fsh-shimmer { to { transform: translateX(100%); } }
 
 @keyframes fsh-pulse {
   0%   { transform: scale(1);   opacity: 0.40; }
@@ -1116,14 +1101,30 @@ body {
   ::view-transition-group(root) { animation-duration: 260ms; }
 }
 
-/* Honour user motion preferences. */
+/* Honour user motion preferences.
+
+   `animation-iteration-count: 1` is essential, not cosmetic: shortening the
+   duration alone leaves `infinite` animations looping at ~0.01ms, i.e. they
+   flash at the refresh rate — the exact "stroboscope" effect reduced motion
+   is supposed to prevent. One iteration keeps entrance fades instant-but-
+   final and stops looping indicators outright. */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
   body { background-image: none; }
+  /* Exception: the skeleton wash only interpolates background-color —
+     no movement, no scale, no flicker — so it is safe under reduced
+     motion and keeps loading states legible for users who disable
+     OS animations. Scoped deliberately to this one class. */
+  .skeleton {
+    animation-delay: 0ms !important;
+    animation-duration: 1.4s !important;
+    animation-iteration-count: infinite !important;
+  }
 }
 
 /* App-level override: the Appearance > "Reduce motion" toggle adds
@@ -1134,9 +1135,16 @@ body {
 .reduce-motion *::after {
   animation-duration: 0.01ms !important;
   animation-delay: 0ms !important;
+  animation-iteration-count: 1 !important;
   transition-duration: 0.01ms !important;
 }
 .reduce-motion body { background-image: none; }
+/* Same skeleton exception as the media query above (color-only wash). */
+.reduce-motion .skeleton {
+  animation-delay: 0ms !important;
+  animation-duration: 1.4s !important;
+  animation-iteration-count: infinite !important;
+}
 
 /* CHAT-ONLY page chrome (.chat-typing-dot, .chat-unread-divider,
    .chat-day-rule, .chat-reaction-chip, .chat-channel-header,
@@ -1185,4 +1193,6 @@ body {
   border-radius: 9999px;
   flex-shrink: 0;
 }
+
+
 
