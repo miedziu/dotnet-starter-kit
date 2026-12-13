@@ -43,7 +43,7 @@ export function StorageConsentBanner() {
         <p className="flex-1 leading-relaxed">
           Serwis przechowuje w ciasteczkach Twojej przeglądarki dane niezbędne do logowania
           (token sesji). Szczegóły:{" "}
-          <Link to="/privacy-policy" className="font-medium text-[var(--color-primary)] hover:underline">
+          <Link to="/polityka-prywatnosci" className="font-medium text-[var(--color-primary)] hover:underline">
             polityka prywatności
           </Link>
           .

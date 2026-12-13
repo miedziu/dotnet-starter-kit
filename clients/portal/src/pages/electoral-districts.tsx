@@ -120,7 +120,7 @@ export function ElectoralDistrictsPage() {
                       key={`${area.number}-${area.coords}`}
                       shape={area.shape}
                       coords={area.coords}
-                      href={`/electoral-districts/${district.id}`}
+                      href={`/okregi-wyborcze/${district.id}`}
                       alt={area.label}
                       title={area.label}
                     />
@@ -153,7 +153,7 @@ export function ElectoralDistrictsPage() {
           ? Array.from({ length: 9 }).map((_, i) => <Skeleton key={i} className="h-28 rounded-xl" />)
           : districts.data?.length
             ? districts.data.map((d) => (
-                <Link key={d.id} to={`/electoral-districts/${d.id}`} className="group">
+                <Link key={d.id} to={`/okregi-wyborcze/${d.id}`} className="group">
                   <Card className="h-full transition-colors group-hover:border-[var(--color-primary)]">
                     <CardContent className="flex h-full flex-col p-4">
                       <div className="flex items-center justify-between">

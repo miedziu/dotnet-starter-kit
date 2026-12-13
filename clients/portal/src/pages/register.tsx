@@ -130,7 +130,7 @@ export function RegisterPage() {
       setError(null);
       setPendingReferralHighlight(getReferralUsernames().length > 0);
       void queryClient.invalidateQueries({ queryKey: ["civic"] });
-      navigate("/app/settings/profile", { replace: true });
+      navigate("/ustawienia/profil", { replace: true });
     },
     onError: (e) => setError(errorMessage(e, t("register.step3Error"))),
   });
@@ -262,11 +262,11 @@ export function RegisterPage() {
                 />
                 <span>
                   Zapoznałem się i akceptuję{" "}
-                  <Link to="/terms" className="font-medium text-[var(--color-primary)] hover:underline">
+                  <Link to="/regulamin" className="font-medium text-[var(--color-primary)] hover:underline">
                     regulamin
                   </Link>{" "}
                   oraz{" "}
-                  <Link to="/privacy-policy" className="font-medium text-[var(--color-primary)] hover:underline">
+                  <Link to="/polityka-prywatnosci" className="font-medium text-[var(--color-primary)] hover:underline">
                     politykę prywatności
                   </Link>
                   .

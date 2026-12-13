@@ -28,16 +28,16 @@ type Tab = {
 };
 
 const TABS: Tab[] = [
-  { to: "/app/settings/profile", labelKey: "tab.profile.label", hintKey: "tab.profile.hint", icon: UserRound },
-  { to: "/app/settings/privacy", labelKey: "tab.privacy.label", hintKey: "tab.privacy.hint", icon: Eye },
-  { to: "/app/settings/security", labelKey: "tab.security.label", hintKey: "tab.security.hint", icon: Shield },
+  { to: "/ustawienia/profil", labelKey: "tab.profile.label", hintKey: "tab.profile.hint", icon: UserRound },
+  { to: "/ustawienia/prywatnosc", labelKey: "tab.privacy.label", hintKey: "tab.privacy.hint", icon: Eye },
+  { to: "/ustawienia/bezpieczenstwo", labelKey: "tab.security.label", hintKey: "tab.security.hint", icon: Shield },
 ];
 
 const pad2 = (n: number) => n.toString().padStart(2, "0");
 
 /**
  * Settings shell — editorial left nav + content. Each tab is a deep-linkable
- * nested route, so /settings/security stays bookmarkable. Visually mirrors
+ * nested route, so /ustawienia/bezpieczenstwo stays bookmarkable. Visually mirrors
  * the dentalOS settings page: numbered vertical nav on the left, "Section 0X"
  * masthead at the top of the content, sections rendered as warm-paper cards.
  */

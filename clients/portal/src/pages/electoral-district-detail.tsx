@@ -34,7 +34,7 @@ export function ElectoralDistrictDetailPage() {
       <div className="mx-auto w-full max-w-3xl px-4 py-16 md:px-6">
         <p className="text-sm text-[var(--color-muted-foreground)]">{t("district.notFound")}</p>
         <Button asChild variant="outline" size="sm" className="mt-4">
-          <Link to="/electoral-districts">{t("district.back")}</Link>
+          <Link to="/okregi-wyborcze">{t("district.back")}</Link>
         </Button>
       </div>
     );
@@ -45,7 +45,7 @@ export function ElectoralDistrictDetailPage() {
   return (
     <div className="mx-auto w-full max-w-3xl space-y-6 px-4 py-12 md:px-6">
       <Link
-        to="/electoral-districts"
+        to="/okregi-wyborcze"
         className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)]"
       >
         <ArrowLeft className="size-3.5" aria-hidden />
@@ -69,7 +69,7 @@ export function ElectoralDistrictDetailPage() {
             </Badge>
           </div>
           <Button asChild size="sm" className="mt-5">
-            <Link to={`/candidates?electoralDistrictId=${d.id}`}>
+            <Link to={`/kandydaci?electoralDistrictId=${d.id}`}>
               {t("districts.view")}
               <ArrowRight className="size-4" aria-hidden />
             </Link>

@@ -98,7 +98,7 @@ export function ProposalDetailPage() {
     onSuccess: () => {
       toast.success(t("proposal.deleted"));
       void queryClient.invalidateQueries({ queryKey: ["civic", "proposals"] });
-      navigate("/proposals");
+      navigate("/postulaty");
     },
     onError: mutationError,
   });
@@ -108,7 +108,7 @@ export function ProposalDetailPage() {
       toast.success(t("proposal.deleted"));
       void queryClient.invalidateQueries({ queryKey: ["civic", "proposals"] });
       void queryClient.invalidateQueries({ queryKey: ["civic", "profile"] });
-      navigate("/proposals");
+      navigate("/postulaty");
     },
     onError: mutationError,
   });
@@ -206,7 +206,7 @@ export function ProposalDetailPage() {
       <div className="mx-auto w-full max-w-3xl px-4 py-16 md:px-6">
         <p className="text-sm text-[var(--color-muted-foreground)]">{t("proposal.notFound")}</p>
         <Button asChild variant="outline" size="sm" className="mt-4">
-          <Link to="/proposals">{t("proposal.back")}</Link>
+          <Link to="/postulaty">{t("proposal.back")}</Link>
         </Button>
       </div>
     );
@@ -218,7 +218,7 @@ export function ProposalDetailPage() {
   return (
     <div className="mx-auto w-full max-w-3xl px-4 py-12 md:px-6">
       <Link
-        to="/proposals"
+        to="/postulaty"
         className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)]"
       >
         <ArrowLeft className="size-3.5" aria-hidden />

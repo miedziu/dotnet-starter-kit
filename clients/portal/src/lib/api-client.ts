@@ -41,7 +41,7 @@ const TENANT_DEACTIVATED_CODE = "Multitenancy.TenantDeactivated";
  * the ProblemDetails `code` — the server's MessageKey — because `detail` is
  * localized under the request's Accept-Language and matching prose would only
  * work for English readers. A global query/mutation error hook uses this to
- * route the user to the dedicated `/tenant-deactivated` page rather than leaving
+ * route the user to the dedicated `/dostep-wylaczony` page rather than leaving
  * the dead 403 banner stuck under a half-loaded surface.
  */
 export function isTenantDeactivatedError(error: unknown): boolean {

@@ -206,7 +206,7 @@ export function CandidateDetailPage() {
       <div className="mx-auto w-full max-w-3xl px-4 py-16 md:px-6">
         <p className="text-sm text-[var(--color-muted-foreground)]">{t("profile.notFound")}</p>
         <Button asChild variant="outline" size="sm" className="mt-4">
-          <Link to="/candidates">{t("profile.back")}</Link>
+          <Link to="/kandydaci">{t("profile.back")}</Link>
         </Button>
       </div>
     );
@@ -244,7 +244,7 @@ export function CandidateDetailPage() {
   return (
     <div className="mx-auto w-full max-w-3xl px-4 py-12 md:px-6">
       <Link
-        to="/candidates"
+        to="/kandydaci"
         className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)]"
       >
         <ArrowLeft className="size-3.5" aria-hidden />

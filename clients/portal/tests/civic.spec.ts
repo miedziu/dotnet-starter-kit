@@ -137,13 +137,13 @@ test("home page renders the Polish landing copy and top proposals", async ({ pag
 
 test("district list links to a district detail page", async ({ page }) => {
   await mockCivicApi(page);
-  await page.goto("/electoral-districts");
+  await page.goto("/okregi-wyborcze");
 
   await expect(page.getByRole("heading", { name: "Okręgi wyborcze" }).first()).toBeVisible();
   await expect(page.getByText("Okręg wyborczy nr 2")).toBeVisible();
 
   await page.getByText("Okręg wyborczy nr 1").click();
-  await expect(page).toHaveURL(/\/electoral-districts\/11111111/);
+  await expect(page).toHaveURL(/\/okregi-wyborcze\/11111111/);
   // Anonymous visitors must be able to read the unit chat (regression guard:
   // the public read sends no token, so it must not fail client-side).
   await expect(page.getByText("Brak wiadomości. Napisz pierwszy.")).toBeVisible();
@@ -151,7 +151,7 @@ test("district list links to a district detail page", async ({ page }) => {
 
 test("candidate search shows profiles returned by the public API", async ({ page }) => {
   await mockCivicApi(page);
-  await page.goto("/candidates");
+  await page.goto("/kandydaci");
 
   await expect(page.getByText("Anna Kowalska")).toBeVisible();
   await expect(page.getByText("Partia Przykładowa")).toBeVisible();
@@ -160,7 +160,7 @@ test("candidate search shows profiles returned by the public API", async ({ page
 
 test("proposals page lists the public proposals with their vote counts", async ({ page }) => {
   await mockCivicApi(page);
-  await page.goto("/proposals");
+  await page.goto("/postulaty");
 
   await expect(page.getByRole("heading", { name: "Propozycje obywatelskie" })).toBeVisible();
   await expect(page.getByText("Publikowanie protokołów głosowań rad")).toBeVisible();
@@ -169,7 +169,7 @@ test("proposals page lists the public proposals with their vote counts", async (
 
 test("proposal detail asks anonymous visitors to sign in before voting", async ({ page }) => {
   await mockCivicApi(page);
-  await page.goto(`/proposals/${PROPOSAL.id}`);
+  await page.goto(`/postulaty/${PROPOSAL.id}`);
 
   await expect(
     page.getByRole("heading", { name: "Publikowanie protokołów głosowań rad" }),
@@ -179,7 +179,7 @@ test("proposal detail asks anonymous visitors to sign in before voting", async (
 
 test("registration wizard starts on the account step", async ({ page }) => {
   await mockCivicApi(page);
-  await page.goto("/register");
+  await page.goto("/rejestracja");
 
   await expect(page.getByRole("heading", { name: "Utwórz swoje konto" })).toBeVisible();
   await expect(page.getByLabel("E-mail")).toBeVisible();
@@ -187,7 +187,7 @@ test("registration wizard starts on the account step", async ({ page }) => {
 
 test("registration keeps the main menu", async ({ page }) => {
   await mockCivicApi(page);
-  await page.goto("/register");
+  await page.goto("/rejestracja");
 
   // Regression: /register used to sit outside PublicShell, so clicking
   // "Zarejestruj się" dropped the whole chrome.
@@ -204,9 +204,9 @@ test("login, password reset, e-mail confirmation and 404 keep the main menu", as
   // inside PublicShell. AuthShell supplies only the centered card.
   const headings: Array<[string, string]> = [
     ["/login", "Witamy ponownie"],
-    ["/forgot-password", "Zresetuj swoje hasło"],
-    ["/reset-password", "Ten link jest niekompletny"],
-    ["/confirm-email", "Nie udało się potwierdzić adresu e-mail"],
+    ["/zapomniane-haslo", "Zresetuj swoje hasło"],
+    ["/reset-hasla", "Ten link jest niekompletny"],
+    ["/potwierdz-email", "Nie udało się potwierdzić adresu e-mail"],
     ["/nieistnieje-xyz", "Nie znaleziono strony"],
   ];
   for (const [path, heading] of headings) {
@@ -282,7 +282,7 @@ test("referral links accumulate in the browser, banner names the most recent ref
   });
 
   await page.goto("/r/alice");
-  await expect(page).toHaveURL(/\/register$/);
+  await expect(page).toHaveURL(/\/rejestracja$/);
   await expect(page.getByRole("heading", { name: "Utwórz swoje konto" })).toBeVisible();
   await expect(page.getByText("Zaprosił Cię użytkownik alice.")).toBeVisible();
   expect(await page.evaluate(() => localStorage.getItem("fsh.portal.referralUsernames"))).toBe(
@@ -290,7 +290,7 @@ test("referral links accumulate in the browser, banner names the most recent ref
   );
 
   await page.goto("/r/bob");
-  await expect(page).toHaveURL(/\/register$/);
+  await expect(page).toHaveURL(/\/rejestracja$/);
   await expect(page.getByText("Zaprosił Cię użytkownik bob.")).toBeVisible();
   expect(await page.evaluate(() => localStorage.getItem("fsh.portal.referralUsernames"))).toBe(
     JSON.stringify(["alice", "bob"]),
@@ -388,7 +388,7 @@ test("profile highlights the last stored referrer user, decrements once, and off
     }),
   );
 
-  await page.goto("/app/settings/profile");
+  await page.goto("/ustawienia/profil");
 
   await expect(page.getByText("Polecił Cię użytkownik bob! Witamy!")).toBeVisible();
   await expect(page.getByRole("button", { name: "Udostępnij link" })).toBeVisible();

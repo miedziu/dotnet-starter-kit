@@ -1,5 +1,5 @@
 import { lazy, Suspense, type ComponentType } from "react";
-import { createBrowserRouter, Navigate, useLocation, useParams } from "react-router-dom";
+import { createBrowserRouter, Navigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { PublicShell } from "@/components/layout/public-shell";
 import { AppShell } from "@/components/layout/app-shell";
@@ -67,50 +67,42 @@ function withSuspense(node: React.ReactNode) {
   return <Suspense fallback={<RouteFallback />}>{node}</Suspense>;
 }
 
-/** Polish slug -> canonical English slug, preserving params and query. */
-function LegacyRedirect({ pattern }: { pattern: string }) {
-  const params = useParams();
-  const { search, hash } = useLocation();
-  const target = pattern.replace(/:(\w+)/g, (_, key: string) => params[key] ?? "");
-  return <Navigate to={`${target}${search}${hash}`} replace />;
-}
-
 export const router = createBrowserRouter([
   {
     element: <PublicShell />,
     errorElement: <RouteError />,
     children: [
       { index: true, element: <HomePage /> },
-      { path: "units", element: withSuspense(<UnitsPage />) },
-      { path: "units/:kind/:code", element: withSuspense(<UnitDetailPage />) },
-      { path: "electoral-districts", element: <ElectoralDistrictsPage /> },
+      { path: "rejony", element: withSuspense(<UnitsPage />) },
+      { path: "rejony/:kind/:code", element: withSuspense(<UnitDetailPage />) },
+      { path: "okregi-wyborcze", element: <ElectoralDistrictsPage /> },
       {
-        path: "electoral-districts/:electoralDistrictId",
+        path: "okregi-wyborcze/:electoralDistrictId",
         element: withSuspense(<ElectoralDistrictDetailPage />),
       },
-      { path: "proposals", element: <ProposalsPage /> },
-      { path: "proposals/:proposalId", element: <ProposalDetailPage /> },
-      { path: "candidates", element: <CandidatesPage /> },
-      { path: "candidates/:candidateId", element: <CandidateDetailPage /> },
-      { path: "about", element: <AboutPage /> },
-      { path: "privacy-policy", element: <PrivacyPolicyPage /> },
-      { path: "terms", element: <TermsPage /> },
-      { path: "legal", element: <LegalPage /> },
+      { path: "postulaty", element: <ProposalsPage /> },
+      { path: "postulaty/:proposalId", element: <ProposalDetailPage /> },
+      { path: "kandydaci", element: <CandidatesPage /> },
+      { path: "kandydaci/:candidateId", element: <CandidateDetailPage /> },
+      { path: "o-co-chodzi", element: <AboutPage /> },
+      { path: "polityka-prywatnosci", element: <PrivacyPolicyPage /> },
+      { path: "regulamin", element: <TermsPage /> },
+      { path: "prawne", element: <LegalPage /> },
       // The whole auth flow (register, login, password reset, e-mail
       // confirmation) lives inside PublicShell too, so the main menu and
       // footer stay put on every public page — AuthShell only supplies
       // the centered card, not the chrome.
-      { path: "register", element: withSuspense(<RegisterPage />) },
+      { path: "rejestracja", element: withSuspense(<RegisterPage />) },
       { path: "login", element: withSuspense(<LoginPage />) },
-      { path: "forgot-password", element: withSuspense(<ForgotPasswordPage />) },
-      { path: "reset-password", element: withSuspense(<ResetPasswordPage />) },
-      { path: "confirm-email", element: withSuspense(<ConfirmEmailPage />) },
+      { path: "zapomniane-haslo", element: withSuspense(<ForgotPasswordPage />) },
+      { path: "reset-hasla", element: withSuspense(<ResetPasswordPage />) },
+      { path: "potwierdz-email", element: withSuspense(<ConfirmEmailPage />) },
       { path: "*", element: withSuspense(<NotFoundPage />) },
     ],
   },
   {
     // Referral entry point only records the referrer and forwards to
-    // /register (renders null) — no visible page, so no chrome needed.
+    // /rejestracja (renders null) — no visible page, so no chrome needed.
     path: "/r/:username",
     element: withSuspense(<ReferralPage />),
     errorElement: <RouteError />,
@@ -120,51 +112,24 @@ export const router = createBrowserRouter([
     errorElement: <RouteError />,
     children: [
       {
-        path: "/app",
+        // Pathless layout: signed-in pages live at the root (/konto,
+        // /ustawienia/...) with no common prefix.
         element: <AppShell />,
         errorElement: <RouteError />,
         children: [
-          { index: true, element: withSuspense(<AppHomePage />) },
+          { path: "konto", element: withSuspense(<AppHomePage />) },
           {
-            path: "settings",
+            path: "ustawienia",
             element: withSuspense(<SettingsLayout />),
             children: [
-              { index: true, element: <Navigate to="profile" replace /> },
-              { path: "profile", element: withSuspense(<ProfileSettings />) },
-              { path: "security", element: withSuspense(<SecuritySettings />) },
-              // Appearance settings were removed; keep old links working.
-              { path: "appearance", element: <Navigate to="/app/settings/profile" replace /> },
-              { path: "privacy", element: withSuspense(<PrivacySettings />) },
+              { index: true, element: <Navigate to="profil" replace /> },
+              { path: "profil", element: withSuspense(<ProfileSettings />) },
+              { path: "bezpieczenstwo", element: withSuspense(<SecuritySettings />) },
+              { path: "prywatnosc", element: withSuspense(<PrivacySettings />) },
             ],
           },
         ],
       },
     ],
   },
-  // Polish slugs redirect to canonical English ones (URLs/code stay English).
-  { path: "/jednostki", element: <LegacyRedirect pattern="/units" /> },
-  { path: "/jednostki/:kind/:code", element: <LegacyRedirect pattern="/units/:kind/:code" /> },
-  { path: "/okregi-wyborcze", element: <LegacyRedirect pattern="/electoral-districts" /> },
-  {
-    path: "/okregi-wyborcze/:electoralDistrictId",
-    element: <LegacyRedirect pattern="/electoral-districts/:electoralDistrictId" />,
-  },
-  { path: "/postulaty", element: <LegacyRedirect pattern="/proposals" /> },
-  { path: "/postulaty/:proposalId", element: <LegacyRedirect pattern="/proposals/:proposalId" /> },
-  { path: "/reprezentanci", element: <LegacyRedirect pattern="/candidates" /> },
-  { path: "/reprezentanci/:candidateId", element: <LegacyRedirect pattern="/candidates/:candidateId" /> },
-  { path: "/rejestracja", element: <LegacyRedirect pattern="/register" /> },
-  { path: "/zaloguj", element: <LegacyRedirect pattern="/login" /> },
-  { path: "/zapomniane-haslo", element: <LegacyRedirect pattern="/forgot-password" /> },
-  { path: "/reset-hasla", element: <LegacyRedirect pattern="/reset-password" /> },
-  { path: "/potwierdz-email", element: <LegacyRedirect pattern="/confirm-email" /> },
-  { path: "/o-co-chodzi", element: <LegacyRedirect pattern="/about" /> },
-  { path: "/polityka-prywatnosci", element: <LegacyRedirect pattern="/privacy-policy" /> },
-  { path: "/regulamin", element: <LegacyRedirect pattern="/terms" /> },
-  { path: "/prawne", element: <LegacyRedirect pattern="/legal" /> },
-  { path: "/app/ustawienia", element: <LegacyRedirect pattern="/app/settings" /> },
-  { path: "/app/ustawienia/profil", element: <LegacyRedirect pattern="/app/settings/profile" /> },
-  { path: "/app/ustawienia/bezpieczenstwo", element: <LegacyRedirect pattern="/app/settings/security" /> },
-  { path: "/app/ustawienia/wyglad", element: <LegacyRedirect pattern="/app/settings/profile" /> },
-  { path: "/app/ustawienia/prywatnosc", element: <LegacyRedirect pattern="/app/settings/privacy" /> },
 ]);

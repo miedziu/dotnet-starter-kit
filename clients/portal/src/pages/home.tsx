@@ -74,7 +74,7 @@ export function HomePage() {
 
   const submit = (event: React.FormEvent) => {
     event.preventDefault();
-    navigate(term.trim() ? `/candidates?search=${encodeURIComponent(term.trim())}` : "/candidates");
+    navigate(term.trim() ? `/kandydaci?search=${encodeURIComponent(term.trim())}` : "/kandydaci");
   };
 
   return (
@@ -101,11 +101,11 @@ export function HomePage() {
 
           <div className="mt-6 flex flex-wrap gap-2">
             <Button asChild size="lg">
-              <Link to="/about">Zobacz więcej</Link>
+              <Link to="/o-co-chodzi">Zobacz więcej</Link>
             </Button>
             {!isAuthenticated ? (
               <Button asChild size="lg" variant="outline">
-                <Link to="/register">Przyłącz się</Link>
+                <Link to="/rejestracja">Przyłącz się</Link>
               </Button>
             ) : null}
           </div>
@@ -148,7 +148,7 @@ export function HomePage() {
             ? Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="h-40 rounded-xl" />)
             : proposals.data?.items.length
               ? proposals.data.items.map((d) => (
-                  <Link key={d.id} to={`/proposals/${d.id}`} className="group">
+                  <Link key={d.id} to={`/postulaty/${d.id}`} className="group">
                     <Card className="h-full transition-colors group-hover:border-[var(--color-primary)]">
                       <CardContent className="flex h-full flex-col p-5">
                         <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-[var(--color-primary-soft)] px-2 py-0.5 text-xs font-medium text-[var(--color-primary)]">
@@ -172,7 +172,7 @@ export function HomePage() {
 
         <div className="mt-6">
           <Button asChild>
-            <Link to="/proposals">
+            <Link to="/postulaty">
               Zobacz propozycje użytkowników
               <ArrowRight className="size-4" aria-hidden />
             </Link>
@@ -194,7 +194,7 @@ export function HomePage() {
           </p>
           <div className="mt-5">
             <Button asChild variant="outline">
-              <Link to="/about">
+              <Link to="/o-co-chodzi">
                 Poznaj zasady Listy Społecznej
                 <ArrowRight className="size-4" aria-hidden />
               </Link>
@@ -219,7 +219,7 @@ export function HomePage() {
             ? Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="h-44 rounded-xl" />)
             : candidates.data?.items.length
               ? candidates.data.items.map((r) => (
-                  <Link key={r.id} to={`/candidates/${r.id}`} className="group">
+                  <Link key={r.id} to={`/kandydaci/${r.id}`} className="group">
                     <Card className="h-full transition-colors group-hover:border-[var(--color-primary)]">
                       <CardContent className="flex h-full flex-col p-5">
                         <div className="flex items-center gap-3">
@@ -257,7 +257,7 @@ export function HomePage() {
 
         <div className="mt-6">
           <Button asChild>
-            <Link to="/candidates">
+            <Link to="/kandydaci">
               Zobacz wszystkich reprezentantów
               <ArrowRight className="size-4" aria-hidden />
             </Link>
@@ -267,7 +267,7 @@ export function HomePage() {
 
       <section className="border-t border-[var(--color-border)]">
         <div className="mx-auto w-full max-w-6xl px-4 py-14 md:px-6">
-          <Link to="/electoral-districts" className="group block">
+          <Link to="/okregi-wyborcze" className="group block">
             <Card className="transition-colors group-hover:border-[var(--color-primary)]">
               <CardContent className="flex items-center justify-between gap-4 p-5">
                 <div>

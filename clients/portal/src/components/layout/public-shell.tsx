@@ -25,16 +25,16 @@ export function PublicShell() {
 
           <nav className="hidden items-center gap-1 md:flex" aria-label={t("nav.primary")}>
             <NavItem to="/">{t("nav.home")}</NavItem>
-            <NavItem to="/units">{t("nav.units")}</NavItem>
-            <NavItem to="/electoral-districts">{t("nav.districts")}</NavItem>
-            <NavItem to="/proposals">{t("nav.proposals")}</NavItem>
-            <NavItem to="/candidates">{t("nav.candidates")}</NavItem>
+            <NavItem to="/rejony">{t("nav.units")}</NavItem>
+            <NavItem to="/okregi-wyborcze">{t("nav.districts")}</NavItem>
+            <NavItem to="/postulaty">{t("nav.proposals")}</NavItem>
+            <NavItem to="/kandydaci">{t("nav.candidates")}</NavItem>
           </nav>
 
           <div className="ml-auto flex items-center gap-2">
             {isAuthenticated ? (
               <Button asChild size="sm" variant="outline" className="border-white/60 text-white hover:bg-white/10">
-                <Link to="/app">
+                <Link to="/konto">
                   <UserRound className="size-4" aria-hidden />
                   {t("nav.account")}
                 </Link>
@@ -42,7 +42,7 @@ export function PublicShell() {
             ) : (
               <>
                 <Button asChild size="sm" variant="outline" className="border-white/60 text-white hover:bg-white/10">
-                  <Link to="/register">{t("nav.register")}</Link>
+                  <Link to="/rejestracja">{t("nav.register")}</Link>
                 </Button>
                 <Button asChild size="sm" className="bg-white text-[#044687] hover:bg-white/90">
                   <Link to="/login">
@@ -59,7 +59,7 @@ export function PublicShell() {
               className="md:hidden"
               aria-label={t("nav.primary")}
             >
-              <Link to="/candidates">
+              <Link to="/kandydaci">
                 <Menu className="size-5" aria-hidden />
               </Link>
             </Button>
@@ -80,8 +80,8 @@ export function PublicShell() {
         <div className="mx-auto flex w-full max-w-6xl flex-col gap-3 px-4 text-xs text-[var(--color-muted-foreground)] md:flex-row md:items-center md:justify-between md:px-6">
           <span>{t("footer.rights")}</span>
           <nav className="flex flex-wrap items-center gap-x-4 gap-y-1" aria-label="Informacje prawne">
-            <Link to="/about" className="hover:text-[var(--color-foreground)]">O co chodzi?</Link>
-            <Link to="/legal" className="hover:text-[var(--color-foreground)]">Informacje prawne</Link>
+            <Link to="/o-co-chodzi" className="hover:text-[var(--color-foreground)]">O co chodzi?</Link>
+            <Link to="/prawne" className="hover:text-[var(--color-foreground)]">Informacje prawne</Link>
           </nav>
           <span>{t("footer.note")}</span>
         </div>

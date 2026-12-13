@@ -70,7 +70,7 @@ export function LoginPage() {
     setSubmitting(true);
     try {
       await login(creds);
-      navigate(checkReferralHighlight() ? "/app/settings/profile" : from, { replace: true });
+      navigate(checkReferralHighlight() ? "/ustawienia/profil" : from, { replace: true });
     } catch (err) {
       if (isTwoFactorRequiredError(err)) {
         // Right password, 2FA on: hold the credentials for the retry and drop
@@ -97,7 +97,7 @@ export function LoginPage() {
       await login(attempt);
       setPending(null);
       setCode("");
-      navigate(checkReferralHighlight() ? "/app/settings/profile" : from, { replace: true });
+      navigate(checkReferralHighlight() ? "/ustawienia/profil" : from, { replace: true });
     } catch (err) {
       setCode("");
       setCodeError(isTwoFactorInvalidError(err) ? t("twoFactor.invalidCode") : errorMessage(err));
@@ -198,7 +198,7 @@ export function LoginPage() {
                     {t("login.password")}
                   </Label>
                   <Link
-                    to="/forgot-password"
+                    to="/zapomniane-haslo"
                     className="text-xs font-medium text-[var(--color-muted-foreground)] underline-offset-4 transition-colors hover:text-[var(--color-primary)] hover:underline"
                   >
                     {t("login.forgot")}

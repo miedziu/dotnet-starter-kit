@@ -163,7 +163,7 @@ export function ResetPasswordPage() {
             </p>
           </div>
           <div className="flex gap-2 pt-1">
-            <Link to="/forgot-password">
+            <Link to="/zapomniane-haslo">
               <Button type="button" variant="outline">
                 {t("reset.requestNewLink")}
               </Button>

@@ -23,7 +23,7 @@ export function LegalPage() {
 
       <div className="mt-8 grid gap-4 sm:grid-cols-2">
         <Link
-          to="/terms"
+          to="/regulamin"
           className="group rounded-xl border border-[var(--color-border)] p-5 transition-colors hover:border-[var(--color-primary)]"
         >
           <FileText className="size-6 text-[var(--color-primary)]" aria-hidden />
@@ -41,7 +41,7 @@ export function LegalPage() {
         </Link>
 
         <Link
-          to="/privacy-policy"
+          to="/polityka-prywatnosci"
           className="group rounded-xl border border-[var(--color-border)] p-5 transition-colors hover:border-[var(--color-primary)]"
         >
           <ShieldCheck className="size-6 text-[var(--color-primary)]" aria-hidden />

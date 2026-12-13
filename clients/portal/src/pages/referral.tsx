@@ -13,7 +13,7 @@ export function ReferralPage() {
 
   useEffect(() => {
     addReferralUsername(username);
-    navigate("/register", { replace: true });
+    navigate("/rejestracja", { replace: true });
   }, [username, navigate]);
 
   return null;

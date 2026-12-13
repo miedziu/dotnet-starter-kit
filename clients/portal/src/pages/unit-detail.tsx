@@ -10,16 +10,20 @@ import { UnitChat } from "@/components/civic/unit-chat";
 
 type UnitKind = "voivodeship" | "district" | "commune";
 
-function isUnitKind(value: string): value is UnitKind {
-  return value === "voivodeship" || value === "district" || value === "commune";
-}
+// Polish URL segment -> internal (API) chat kind.
+const URL_KINDS: Partial<Record<string, UnitKind>> = {
+  wojewodztwo: "voivodeship",
+  powiat: "district",
+  gmina: "commune",
+};
 
 export function UnitDetailPage() {
   const { t } = useTranslation("civic");
-  const { kind = "", code = "" } = useParams();
+  const { kind: kindSlug = "", code = "" } = useParams();
+  const kind = URL_KINDS[kindSlug];
 
   const numericCode = Number(code);
-  const valid = isUnitKind(kind) && Number.isFinite(numericCode) && numericCode > 0;
+  const valid = kind !== undefined && Number.isFinite(numericCode) && numericCode > 0;
 
   const commune = useQuery({
     queryKey: ["civic", "commune", numericCode],
@@ -33,7 +37,7 @@ export function UnitDetailPage() {
       <div className="mx-auto w-full max-w-3xl px-4 py-16 md:px-6">
         <p className="text-sm text-[var(--color-muted-foreground)]">{t("units.notFound")}</p>
         <Button asChild variant="outline" size="sm" className="mt-4">
-          <Link to="/units">{t("units.back")}</Link>
+          <Link to="/rejony">{t("units.back")}</Link>
         </Button>
       </div>
     );
@@ -54,7 +58,7 @@ export function UnitDetailPage() {
       <div className="mx-auto w-full max-w-3xl px-4 py-16 md:px-6">
         <p className="text-sm text-[var(--color-muted-foreground)]">{t("units.notFound")}</p>
         <Button asChild variant="outline" size="sm" className="mt-4">
-          <Link to="/units">{t("units.back")}</Link>
+          <Link to="/rejony">{t("units.back")}</Link>
         </Button>
       </div>
     );
@@ -82,7 +86,7 @@ export function UnitDetailPage() {
   return (
     <div className="mx-auto w-full max-w-3xl space-y-6 px-4 py-12 md:px-6">
       <Link
-        to="/units"
+        to="/rejony"
         className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)]"
       >
         <ArrowLeft className="size-3.5" aria-hidden />

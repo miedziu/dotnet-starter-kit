@@ -165,7 +165,7 @@ ${tenant}`;
                 {t("confirm.backToSignIn")}
               </Button>
             </Link>
-            <Link to="/forgot-password">
+            <Link to="/zapomniane-haslo">
               <Button type="button" variant="ghost">
                 {t("confirm.resetInstead")}
               </Button>

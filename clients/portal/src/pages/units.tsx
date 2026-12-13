@@ -109,14 +109,14 @@ export function UnitsPage() {
       {voivodeship ? (
         <div className="mt-6 flex flex-wrap gap-2">
           <Button asChild variant="outline" size="sm">
-            <Link to={`/units/voivodeship/${voivodeship.code}`}>
+            <Link to={`/rejony/wojewodztwo/${voivodeship.code}`}>
               <MessageSquare className="size-4" aria-hidden />
               {t("units.openVoivodeshipChat", { name: voivodeship.name })}
             </Link>
           </Button>
           {powiat ? (
             <Button asChild variant="outline" size="sm">
-              <Link to={`/units/district/${powiat.code}`}>
+              <Link to={`/rejony/powiat/${powiat.code}`}>
                 <MessageSquare className="size-4" aria-hidden />
                 {t("units.openDistrictChat", { name: powiat.name })}
               </Link>
@@ -148,7 +148,7 @@ export function UnitsPage() {
 function CommuneCard({ commune }: { commune: CommuneDto }) {
   const { t } = useTranslation("civic");
   return (
-    <Link to={`/units/commune/${commune.code}`} className="group">
+    <Link to={`/rejony/gmina/${commune.code}`} className="group">
       <Card className="h-full transition-colors group-hover:border-[var(--color-primary)]">
         <CardContent className="flex h-full flex-col p-4">
           <p className="flex items-center gap-2 font-medium">

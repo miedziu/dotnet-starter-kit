@@ -52,7 +52,7 @@ export function AppHomePage() {
               {districts.isLoading ? "—" : districts.data?.length ?? 0}
             </p>
             <Button asChild variant="outline" size="sm" className="mt-4">
-              <Link to="/electoral-districts">
+              <Link to="/okregi-wyborcze">
                 {t("account.browseDistricts")}
                 <ArrowRight className="size-4" aria-hidden />
               </Link>
@@ -69,7 +69,7 @@ export function AppHomePage() {
               {candidates.isLoading ? "—" : candidates.data?.totalCount ?? 0}
             </p>
             <Button asChild variant="outline" size="sm" className="mt-4">
-              <Link to="/candidates">
+              <Link to="/kandydaci">
                 {t("account.browseCandidates")}
                 <ArrowRight className="size-4" aria-hidden />
               </Link>
@@ -87,7 +87,7 @@ export function AppHomePage() {
             candidates.data.items.map((r) => (
               <Link
                 key={r.id}
-                to={`/candidates/${r.id}`}
+                to={`/kandydaci/${r.id}`}
                 className="flex items-center justify-between rounded-lg border border-[var(--color-border)] bg-[var(--color-card)] px-4 py-3 transition-colors hover:border-[var(--color-primary)]"
               >
                 <span className="min-w-0">
@@ -117,13 +117,13 @@ export function AppHomePage() {
         </p>
         <div className="mt-4 flex flex-wrap gap-2">
           <Button asChild variant="outline" size="sm">
-            <Link to="/proposals">
+            <Link to="/postulaty">
               Postulaty
               <ArrowRight className="size-4" aria-hidden />
             </Link>
           </Button>
           <Button asChild variant="outline" size="sm">
-            <Link to="/candidates">
+            <Link to="/kandydaci">
               Reprezentanci
               <ArrowRight className="size-4" aria-hidden />
             </Link>

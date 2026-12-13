@@ -336,7 +336,7 @@ export function CandidatesPage() {
                     ) : null}
 
                     <Button asChild size="sm" variant="outline" className="mt-auto self-start pt-0">
-                      <Link to={`/candidates/${r.id}`}>{t("candidates.viewProfile")}</Link>
+                      <Link to={`/kandydaci/${r.id}`}>{t("candidates.viewProfile")}</Link>
                     </Button>
                   </CardContent>
                 </Card>

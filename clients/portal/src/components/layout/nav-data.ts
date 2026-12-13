@@ -26,11 +26,11 @@ export type NavSection = {
 // permission gate in the product yet. When one is added, mirror the permission
 // the endpoint enforces - the sidebar must never offer a page the API rejects.
 export const topNavTop: NavSpec[] = [
-  { to: "/app", labelKey: "nav.app", icon: LayoutDashboard },
+  { to: "/konto", labelKey: "nav.app", icon: LayoutDashboard },
 ];
 
 export const topNavBottom: NavSpec[] = [
-  { to: "/app/settings", labelKey: "nav.settings", icon: Settings },
+  { to: "/ustawienia", labelKey: "nav.settings", icon: Settings },
 ];
 
 export const sections: NavSection[] = [
@@ -39,10 +39,10 @@ export const sections: NavSection[] = [
     captionKey: "nav.section.browse",
     icon: MapPin,
     items: [
-      { to: "/units", labelKey: "nav.units", icon: MapPin },
-      { to: "/electoral-districts", labelKey: "nav.districts", icon: MapPin },
-      { to: "/proposals", labelKey: "nav.proposals", icon: Megaphone },
-      { to: "/candidates", labelKey: "nav.candidates", icon: UserRound },
+      { to: "/rejony", labelKey: "nav.units", icon: MapPin },
+      { to: "/okregi-wyborcze", labelKey: "nav.districts", icon: MapPin },
+      { to: "/postulaty", labelKey: "nav.proposals", icon: Megaphone },
+      { to: "/kandydaci", labelKey: "nav.candidates", icon: UserRound },
     ],
   },
 ];

@@ -6,8 +6,8 @@ import {
 } from "@/lib/api-client";
 import { router } from "@/routes";
 
-const TENANT_DEACTIVATED_PATH = "/tenant-deactivated";
-const IMPERSONATION_ENDED_PATH = "/impersonation-ended";
+const TENANT_DEACTIVATED_PATH = "/dostep-wylaczony";
+const IMPERSONATION_ENDED_PATH = "/podglad-zakonczony";
 
 // Both terminal states share the same shape: once they trip, *every* request
 // fails the same way, so this hook fires from many queries/mutations at once.

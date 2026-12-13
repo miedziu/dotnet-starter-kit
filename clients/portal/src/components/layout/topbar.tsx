@@ -297,8 +297,8 @@ export function Topbar() {
             {t("account.title")}
           </DropdownMenuLabel>
           <div className="px-1 pb-1">
-            <SimpleMenuItem icon={UserRound} label={t("account.profile")} onSelect={() => navigate("/app/settings/profile")} />
-            <SimpleMenuItem icon={SettingsIcon} label={t("account.settings")} onSelect={() => navigate("/app/settings")} />
+            <SimpleMenuItem icon={UserRound} label={t("account.profile")} onSelect={() => navigate("/ustawienia/profil")} />
+            <SimpleMenuItem icon={SettingsIcon} label={t("account.settings")} onSelect={() => navigate("/ustawienia")} />
           </div>
 
           <DropdownMenuSeparator className="!my-0" />

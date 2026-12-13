@@ -372,7 +372,7 @@ export function ProposalsPage() {
                       </ul>
                     ) : null}
                     <Link
-                      to={`/proposals/${d.id}`}
+                      to={`/postulaty/${d.id}`}
                       className="mt-auto inline-flex items-center gap-1 pt-4 text-xs font-medium text-[var(--color-primary)] hover:underline"
                     >
                       {t("proposals.view")}
@@ -426,7 +426,7 @@ export function ProposalsPage() {
                     ) : null}
                     <div className="mt-auto flex flex-wrap gap-2 pt-4">
                       <Link
-                        to={`/proposals/${d.id}`}
+                        to={`/postulaty/${d.id}`}
                         className="inline-flex items-center text-xs font-medium text-[var(--color-primary)] hover:underline"
                       >
                         {t("proposals.view")}
