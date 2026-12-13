@@ -3,14 +3,13 @@
 @custom-variant dark (&:is(.dark *));
 
 /* Design tokens. Single brand palette (1Polska blue), light + dark.
-   Compact-by-default for older readers: root font is 18px (see html below)
-   while --spacing is shrunk, so text grows ~12% but layout spacing shrinks. */
+   For older readers: 18px root + compressed type scale (see @theme), and
+   compact spacing on desktop only (media query below). */
 
 :root {
   --brand-400: oklch(0.720 0.170 232);
   --brand-500: oklch(0.620 0.180 232);
   --brand-600: oklch(0.555 0.180 232);
-  --brand-700: oklch(0.485 0.170 232);
   --saffron-400: oklch(0.815 0.115 72);
   --saffron-500: oklch(0.760 0.137 72);
   --success-500: oklch(0.660 0.155 162);
@@ -30,9 +29,7 @@
   --popover-foreground: oklch(0.110 0 0);
   --primary: var(--brand-600);
   --primary-foreground: oklch(from var(--brand-600) 0.990 0.005 h);
-  --primary-hover: var(--brand-700);
   --primary-soft: oklch(from var(--brand-600) l c h / 0.10);
-  --overlay: oklch(0 0 0 / 0.55);
   --overlay-foreground: oklch(1 0 0);
   --secondary: oklch(0.960 0 0);
   --secondary-foreground: oklch(0.155 0 0);
@@ -41,17 +38,13 @@
   --accent: oklch(0.940 0 0);
   --accent-foreground: oklch(0.245 0 0);
   --saffron: var(--saffron-500);
-  --saffron-foreground: oklch(0.250 0.060 68);
   --destructive: var(--danger-600);
   --destructive-foreground: oklch(0.990 0.005 20);
   --success: var(--success-600);
-  --success-foreground: oklch(0.990 0.005 162);
   --warning: var(--warning-600);
-  --warning-foreground: oklch(0.110 0 0);
   --info: var(--info-600);
-  --info-foreground: oklch(0.990 0.005 232);
-  --skeleton-a: oklch(0.960 0 0);
-  --skeleton-b: oklch(0.920 0 0);
+  --skeleton-a: oklch(0.950 0 0);
+  --skeleton-b: oklch(0.900 0 0);
   --border: oklch(0.895 0 0 / 0.85);
   --border-strong: oklch(0.840 0 0);
   --input: oklch(0.920 0 0);
@@ -66,12 +59,10 @@
   --ease-out-cubic: cubic-bezier(0.215, 0.610, 0.355, 1);
   --duration-fast: 120ms;
   --duration-default: 200ms;
-  --duration-slow: 320ms;
 
   --shadow-xs: 0 1px 2px 0 oklch(0 0 0 / 0.05);
   --shadow-sm: 0 1px 2px 0 oklch(0 0 0 / 0.06), 0 1px 3px 0 oklch(0 0 0 / 0.07);
   --shadow-md: 0 4px 6px -1px oklch(0 0 0 / 0.08), 0 2px 4px -2px oklch(0 0 0 / 0.06);
-  --shadow-lg: 0 10px 15px -3px oklch(0 0 0 / 0.10), 0 4px 6px -4px oklch(0 0 0 / 0.06);
   --shadow-lift: 0 12px 32px -16px oklch(0 0 0 / 0.22), 0 4px 8px -4px oklch(0 0 0 / 0.12);
 
   color-scheme: light;
@@ -86,7 +77,6 @@
   --popover-foreground: oklch(0.925 0 0);
   --primary: var(--brand-500);
   --primary-foreground: oklch(from var(--brand-500) 0.990 0.005 h);
-  --primary-hover: var(--brand-400);
   --primary-soft: oklch(from var(--brand-500) l c h / 0.18);
   --secondary: oklch(0.200 0 0);
   --secondary-foreground: oklch(0.925 0 0);
@@ -95,20 +85,18 @@
   --accent: oklch(0.245 0 0);
   --accent-foreground: oklch(0.925 0 0);
   --saffron: var(--saffron-400);
-  --saffron-foreground: oklch(0.115 0.025 62);
   --destructive: var(--danger-500);
   --success: var(--success-500);
   --warning: var(--warning-500);
   --info: var(--info-500);
-  --skeleton-a: oklch(0.200 0 0);
-  --skeleton-b: oklch(0.245 0 0);
+  --skeleton-a: oklch(0.185 0 0);
+  --skeleton-b: oklch(0.240 0 0);
   --border: oklch(0.260 0 0 / 0.85);
   --border-strong: oklch(0.380 0 0);
   --input: oklch(0.245 0 0);
   --ring: var(--brand-400);
   --shadow-sm: 0 1px 2px 0 oklch(0 0 0 / 0.20), 0 1px 3px 0 oklch(0 0 0 / 0.24);
   --shadow-md: 0 4px 6px -1px oklch(0 0 0 / 0.28), 0 2px 4px -2px oklch(0 0 0 / 0.20);
-  --shadow-lg: 0 10px 15px -3px oklch(0 0 0 / 0.34), 0 4px 6px -4px oklch(0 0 0 / 0.22);
   --shadow-lift: 0 16px 36px -18px oklch(0 0 0 / 0.55), 0 6px 12px -6px oklch(0 0 0 / 0.35);
 
   color-scheme: dark;
@@ -123,9 +111,7 @@
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
-  --color-primary-hover: var(--primary-hover);
   --color-primary-soft: var(--primary-soft);
-  --color-overlay: var(--overlay);
   --color-overlay-foreground: var(--overlay-foreground);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
@@ -134,15 +120,11 @@
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-saffron: var(--saffron);
-  --color-saffron-foreground: var(--saffron-foreground);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
   --color-success: var(--success);
-  --color-success-foreground: var(--success-foreground);
   --color-warning: var(--warning);
-  --color-warning-foreground: var(--warning-foreground);
   --color-info: var(--info);
-  --color-info-foreground: var(--info-foreground);
   --color-border: var(--border);
   --color-border-strong: var(--border-strong);
   --color-input: var(--input);
@@ -153,13 +135,30 @@
 }
 
 @theme {
-  /* Compact spacing: 0.205rem × 18px root ≈ 3.7px per unit (was 4px),
-     while rem-based text grows from the 18px root. */
-  --spacing: 0.205rem;
-  --text-display-page: 1.5rem;
-  --text-display-section: 1.25rem;
-  --text-display-card: 1.0625rem;
-  --text-display-stat: 1.75rem;
+  /* Mobile/tablet spacing (generous tap targets). Desktop gets a tighter
+     value via the media query below — Tailwind spacing utilities are
+     calc(var(--spacing) * N), so this one token drives all padding/gap. */
+  --spacing: 0.23rem;
+
+  /* Compressed type scale (rems × 18px root): body stays large for older
+     readers, but headings no longer explode — 5xl is 36px, not 54px. */
+  --text-xs: 0.722rem;  --text-xs--line-height: 1rem;
+  --text-sm: 0.889rem;  --text-sm--line-height: 1.35rem;
+  --text-base: 1rem;    --text-base--line-height: 1.5rem;
+  --text-lg: 1.056rem;  --text-lg--line-height: 1.5rem;
+  --text-xl: 1.167rem;  --text-xl--line-height: 1.65rem;
+  --text-2xl: 1.333rem; --text-2xl--line-height: 1.85rem;
+  --text-3xl: 1.5rem;   --text-3xl--line-height: 2.1rem;
+  --text-4xl: 1.722rem; --text-4xl--line-height: 2.4rem;
+  --text-5xl: 2rem;     --text-5xl--line-height: 2.7rem;
+
+  --text-display-page: 1.333rem;
+  --text-display-stat: 1.5rem;
+}
+
+/* Desktop-only compact density (mouse users, large screens). */
+@media (min-width: 1024px) {
+  :root { --spacing: 0.195rem; }
 }
 
 @layer base {
@@ -198,18 +197,9 @@
     outline-offset: 2px;
   }
 
-  ::selection {
-    background-color: oklch(from var(--color-primary) l c h / 0.30);
-  }
-
   * {
     scrollbar-width: thin;
     scrollbar-color: var(--color-border-strong) transparent;
-  }
-  *::-webkit-scrollbar { width: 8px; height: 8px; }
-  *::-webkit-scrollbar-thumb {
-    background-color: oklch(from var(--color-border-strong) l c h / 0.6);
-    border-radius: 9999px;
   }
 
   h1, h2, h3, h4, h5, h6 {
@@ -223,7 +213,6 @@
 @layer components {
   .brand-mark {
     background: var(--color-primary);
-    box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.18), 0 4px 14px -6px oklch(from var(--color-primary) l c h / 0.45);
   }
 
   /* Color-only wash (no opacity/position animation): the fill drifts
@@ -231,22 +220,7 @@
   .skeleton {
     border-radius: var(--radius);
     background: var(--color-muted);
-    box-shadow: inset 0 0 0 1px oklch(from var(--color-border) l c h / 0.9);
     animation: fsh-skeleton-loading 2s ease-in-out infinite;
-  }
-  .dark .skeleton {
-    box-shadow: inset 0 0 0 1px oklch(1 0 0 / 0.12);
-  }
-
-  .pulse-dot { position: relative; }
-  .pulse-dot::before {
-    content: "";
-    position: absolute;
-    inset: -4px;
-    border-radius: 9999px;
-    background: currentColor;
-    opacity: 0.35;
-    animation: fsh-pulse 2.2s var(--ease-out-cubic) infinite;
   }
 
   /* Sonner toasts — plain card matching the app surfaces. */
@@ -272,51 +246,27 @@
   }
 }
 
-@keyframes fsh-enter {
-  from { opacity: 0; transform: translateY(6px); }
-  to { opacity: 1; transform: none; }
-}
-.fsh-enter { animation: fsh-enter var(--duration-slow) var(--ease-out-cubic) both; }
-.fsh-enter-1 { animation-delay: 40ms; }
-.fsh-enter-2 { animation-delay: 90ms; }
-.fsh-enter-3 { animation-delay: 140ms; }
-.fsh-enter-4 { animation-delay: 200ms; }
-.fsh-enter-5 { animation-delay: 260ms; }
-
 @keyframes fsh-skeleton-loading {
   0%, 100% { background-color: var(--skeleton-a); }
   50% { background-color: var(--skeleton-b); }
 }
-@keyframes fsh-pulse {
-  0% { transform: scale(1); opacity: 0.40; }
-  70%, 100% { transform: scale(1.7); opacity: 0; }
+
+/* Dialogs/sheets just fade — no scale/slide choreography. Class names are
+   consumed by dialog.tsx / dropdown-menu.tsx via data-[state=...]. */
+@keyframes fsh-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes fsh-fade-out { from { opacity: 1; } to { opacity: 0; } }
+.animate-fsh-overlay-in { animation: fsh-fade-in var(--duration-default) var(--ease-out-cubic) both; }
+.animate-fsh-overlay-out { animation: fsh-fade-out var(--duration-fast) var(--ease-out-cubic) both; }
+.animate-fsh-dialog-in,
+.animate-fsh-sheet-in-right, .animate-fsh-sheet-in-left,
+.animate-fsh-sheet-in-top, .animate-fsh-sheet-in-bottom {
+  animation: fsh-fade-in var(--duration-default) var(--ease-out-cubic) both;
 }
-
-@keyframes fsh-overlay-in { from { opacity: 0; } to { opacity: 1; } }
-@keyframes fsh-overlay-out { from { opacity: 1; } to { opacity: 0; } }
-@keyframes fsh-dialog-in { from { opacity: 0; transform: translate(-50%, -48%) scale(0.96); } to { opacity: 1; transform: translate(-50%, -50%) scale(1); } }
-@keyframes fsh-dialog-out { from { opacity: 1; transform: translate(-50%, -50%) scale(1); } to { opacity: 0; transform: translate(-50%, -48%) scale(0.96); } }
-.animate-fsh-overlay-in { animation: fsh-overlay-in var(--duration-default) var(--ease-out-cubic) both; }
-.animate-fsh-overlay-out { animation: fsh-overlay-out var(--duration-fast) var(--ease-out-cubic) both; }
-.animate-fsh-dialog-in { animation: fsh-dialog-in var(--duration-slow) var(--ease-out-cubic) both; }
-.animate-fsh-dialog-out { animation: fsh-dialog-out var(--duration-fast) var(--ease-out-cubic) both; }
-
-@keyframes fsh-sheet-in-right { from { transform: translateX(100%); } to { transform: translateX(0); } }
-@keyframes fsh-sheet-out-right { from { transform: translateX(0); } to { transform: translateX(100%); } }
-@keyframes fsh-sheet-in-left { from { transform: translateX(-100%); } to { transform: translateX(0); } }
-@keyframes fsh-sheet-out-left { from { transform: translateX(0); } to { transform: translateX(-100%); } }
-@keyframes fsh-sheet-in-top { from { transform: translateY(-100%); } to { transform: translateY(0); } }
-@keyframes fsh-sheet-out-top { from { transform: translateY(0); } to { transform: translateY(-100%); } }
-@keyframes fsh-sheet-in-bottom { from { transform: translateY(100%); } to { transform: translateY(0); } }
-@keyframes fsh-sheet-out-bottom { from { transform: translateY(0); } to { transform: translateY(-100%); } }
-.animate-fsh-sheet-in-right { animation: fsh-sheet-in-right var(--duration-slow) var(--ease-out-cubic) both; }
-.animate-fsh-sheet-out-right { animation: fsh-sheet-out-right var(--duration-fast) var(--ease-out-cubic) both; }
-.animate-fsh-sheet-in-left { animation: fsh-sheet-in-left var(--duration-slow) var(--ease-out-cubic) both; }
-.animate-fsh-sheet-out-left { animation: fsh-sheet-out-left var(--duration-fast) var(--ease-out-cubic) both; }
-.animate-fsh-sheet-in-top { animation: fsh-sheet-in-top var(--duration-slow) var(--ease-out-cubic) both; }
-.animate-fsh-sheet-out-top { animation: fsh-sheet-out-top var(--duration-fast) var(--ease-out-cubic) both; }
-.animate-fsh-sheet-in-bottom { animation: fsh-sheet-in-bottom var(--duration-slow) var(--ease-out-cubic) both; }
-.animate-fsh-sheet-out-bottom { animation: fsh-sheet-out-bottom var(--duration-fast) var(--ease-out-cubic) both; }
+.animate-fsh-dialog-out,
+.animate-fsh-sheet-out-right, .animate-fsh-sheet-out-left,
+.animate-fsh-sheet-out-top, .animate-fsh-sheet-out-bottom {
+  animation: fsh-fade-out var(--duration-fast) var(--ease-out-cubic) both;
+}
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

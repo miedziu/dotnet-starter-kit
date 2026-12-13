@@ -120,7 +120,6 @@ export const Avatar = React.forwardRef<HTMLSpanElement, AvatarProps>(
             aria-hidden
             className={cn(
               "absolute bottom-0 right-0 rounded-full ring-2 ring-[var(--color-background)]",
-              status === "online" && "pulse-dot",
               dotSize[size],
             )}
             style={{ backgroundColor: dotColor, color: dotColor }}

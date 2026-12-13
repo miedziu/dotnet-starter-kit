@@ -183,7 +183,7 @@ export function ProfileSettings() {
   });
 
   return (
-    <form onSubmit={onSubmit} className="space-y-5 fsh-enter">
+    <form onSubmit={onSubmit} className="space-y-5 ">
       {profileQuery.isError && (
         <div
           role="alert"

@@ -269,10 +269,7 @@ export function Topbar() {
             <div className="mt-1.5 flex items-center gap-1.5">
               <span
                 aria-hidden
-                className={cn(
-                  "inline-flex size-1.5 rounded-full",
-                  sseStatus === "connected" && "pulse-dot",
-                )}
+                className="inline-flex size-1.5 rounded-full"
                 style={{ backgroundColor: presence.color, color: presence.color }}
               />
               <span className="text-xs text-[var(--color-muted-foreground)]">

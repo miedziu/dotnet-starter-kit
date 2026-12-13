@@ -69,7 +69,7 @@ export function AuthShell({
       </div>
 
       {/* Card column */}
-      <div className="relative z-10 w-full max-w-[420px] fsh-enter fsh-enter-1">
+      <div className="relative z-10 w-full max-w-[420px] ">
         {/* Brand lockup — FSH logo + Outfit wordmark + .NET 10 caption */}
         <div className="mb-8 flex flex-col items-center">
           <div className="flex items-center gap-2.5">

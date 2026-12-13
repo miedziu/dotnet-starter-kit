@@ -60,7 +60,7 @@ export function PrivacySettings() {
   };
 
   return (
-    <div className="space-y-6 fsh-enter">
+    <div className="space-y-6 ">
       <SettingsSection
         title="Widoczność głosów"
         icon={Eye}

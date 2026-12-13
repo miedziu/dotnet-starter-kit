@@ -53,7 +53,7 @@ const PrivacySettings = lazyNamed(() => import("@/pages/settings/privacy"), "Pri
 function RouteFallback() {
   const { t } = useTranslation("common");
   return (
-    <div className={cn("space-y-6 fsh-enter")} role="status" aria-busy="true">
+    <div className={cn("space-y-6 ")} role="status" aria-busy="true">
       <span className="sr-only">{t("list.loading")}</span>
       <Skeleton className="h-3 w-24" />
       <Skeleton className="h-8 w-64" />
