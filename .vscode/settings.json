@@ -5,6 +5,58 @@
     "editor.formatOnSave": true,
     "files.exclude": {
         "**/bin": true,
-        "**/obj": true
-    }
+        "**/obj": true,
+        "**/node_modules": true,
+        "**/wwwroot": true,
+        "**/Dockerfile": true,
+        "**/Properties": true,
+        "**/.git": true,
+        "**/.gitignore": true,
+        "**/.editorconfig": true,
+        "**/*.http": true,
+        "**/*.user": true,
+        "**/.vs": true,
+        "**/.[!v]*": true, // exclude all dotfiles except .vscode
+        //"**/*.json": true,
+        "**/global.json": true,
+        "**/*.md": true, //
+        "**/*.min.*": true,
+        ".vscode/l*": true,
+        ".vscode/t*": true,
+        //".agents": true
+        //".github": true,
+        "coverage.runsettings": true,
+        "LICENSE": true,
+        "clients/a*": true,
+        "clients/d*": true,
+        "clients/portal/v*": true,
+        "clients/portal/d*": true,
+        "clients/portal/test*": true,
+        "deploy": true,
+        "docs": true,
+        "superpowers": true,
+        "templates": true,
+        "**/*.tsbuildinfo": true,
+        //"**/*Migrations*/*": true, //
+    },
+    "diffEditor.renderGutterMenu": false,
+    "diffEditor.renderIndicators": true,
+    "diffEditor.renderMarginRevertIcon": true,
+    "diffEditor.renderSideBySide": true,
+    "diffEditor.useInlineViewWhenSpaceIsLimited": true,
+    "diffEditor.wordWrap": "inherit",
+    "editor.codeActionsOnSave": {
+        //"source.fixAll.eslint": "explicit"
+    },
+    "editor.defaultFormatter": "ms-dotnettools.csharp",
+    "editor.formatOnSaveMode": "modifications",
+    "editor.formatOnType": true,
+    "editor.formatOnPaste": true,
+    "gitlens.hovers.changesDiff": "line",
+    "gitlens.views.openChangesInMultiDiffEditor": true,
+    "mergeEditor.diffAlgorithm": "advanced",
+    "scm.diffDecorations": "all",
+    "[typescript]": {
+        "editor.defaultFormatter": "vscode.typescript-language-features"
+    },
 }
