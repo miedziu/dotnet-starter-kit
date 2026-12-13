@@ -52,6 +52,8 @@ export function RegisterPage() {
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [phone, setPhone] = useState("");
+  const [termsAccepted, setTermsAccepted] = useState(false);
+  const [privacyAccepted, setPrivacyAccepted] = useState(false);
   // RequiredName: a hidden field real users never see or fill. Bots that do fill
   // it get reputation -128 on their new profile.
   const [requiredName, setRequiredName] = useState("");
@@ -91,6 +93,8 @@ export function RegisterPage() {
         phoneNumber: phone.trim() || null,
         referralUsernames: storedReferralUsernames.length > 0 ? storedReferralUsernames : null,
         requiredName,
+        termsAccepted,
+        privacyAccepted,
       }),
     onSuccess: (result) => {
       tokenStore.setTokens(result.accessToken, result.refreshToken);
@@ -248,6 +252,41 @@ export function RegisterPage() {
                   {t("register.referredBy", { name: referralUserName })}
                 </p>
               ) : null}
+
+              <div className="space-y-2">
+                <label className="flex items-start gap-2 text-sm">
+                  <input
+                    type="checkbox"
+                    className="mt-0.5"
+                    checked={termsAccepted}
+                    onChange={(e) => setTermsAccepted(e.target.checked)}
+                    required
+                  />
+                  <span>
+                    Zapoznałem się i akceptuję{" "}
+                    <Link to="/terms" className="font-medium text-[var(--color-primary)] hover:underline">
+                      regulamin
+                    </Link>
+                    .
+                  </span>
+                </label>
+                <label className="flex items-start gap-2 text-sm">
+                  <input
+                    type="checkbox"
+                    className="mt-0.5"
+                    checked={privacyAccepted}
+                    onChange={(e) => setPrivacyAccepted(e.target.checked)}
+                    required
+                  />
+                  <span>
+                    Zapoznałem się i akceptuję{" "}
+                    <Link to="/privacy-policy" className="font-medium text-[var(--color-primary)] hover:underline">
+                      politykę prywatności
+                    </Link>
+                    .
+                  </span>
+                </label>
+              </div>
 
               <SubmitRow pending={pending} label={t("register.next")} error={error} />
 

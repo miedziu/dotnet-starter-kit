@@ -18,6 +18,9 @@ namespace FSH.Modules.Civic.Contracts.v1.Registration;
 /// </param>
 /// <param name="Origin">Request origin, used to build the email-confirmation link.</param>
 /// <param name="RequiredName">Hidden form field real users leave empty; filling it marks a bot-like registration (reputation -128).</param>
+/// <param name="TermsAccepted">Must be true: acceptance of the current terms version is recorded (ADR-0008).</param>
+/// <param name="PrivacyAccepted">Must be true: acceptance of the current privacy-policy version is recorded (ADR-0008).</param>
+/// <param name="DocumentsIpAddress">Client IP observed by the endpoint at acceptance time.</param>
 public sealed record StartRegistrationCommand(
     string Email,
     string Password,
@@ -25,7 +28,10 @@ public sealed record StartRegistrationCommand(
     string? PhoneNumber,
     string[]? ReferralUserNames,
     string Origin,
-    string? RequiredName = null) : ICommand<RegistrationStartedDto>;
+    string? RequiredName = null,
+    bool TermsAccepted = false,
+    bool PrivacyAccepted = false,
+    string? DocumentsIpAddress = null) : ICommand<RegistrationStartedDto>;
 
 /// <summary>Step 2: stores the chosen TERC unit and resolves the electoral district.</summary>
 public sealed record SetRegistrationTerritoryCommand(

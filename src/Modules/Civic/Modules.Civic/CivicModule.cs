@@ -35,6 +35,11 @@ using FSH.Modules.Civic.Features.v1.Profiles.ChangeTerritory;
 using FSH.Modules.Civic.Features.v1.Profiles.GetMyCivicProfile;
 using FSH.Modules.Civic.Features.v1.Profiles.SetReputation;
 using FSH.Modules.Civic.Features.v1.Profiles.SetVoteVisibilityDefaults;
+using FSH.Modules.Civic.Features.v1.Profiles.ExportMyData;
+using FSH.Modules.Civic.Features.v1.Profiles.RequestAccountErasure;
+using FSH.Modules.Civic.Features.v1.Profiles.CancelAccountErasure;
+using Hangfire;
+using Hangfire.Common;
 using FSH.Modules.Civic.Features.v1.Proposals.ChangeProposalEndDate;
 using FSH.Modules.Civic.Features.v1.Proposals.CloseProposal;
 using FSH.Modules.Civic.Features.v1.Proposals.CreateProposal;
@@ -93,6 +98,9 @@ public sealed class CivicModule : IModule
             ?? Path.Combine(sp.GetRequiredService<IHostEnvironment>().ContentRootPath, "data", "chat")));
         builder.Services.AddScoped<CivicChatRoomResolver>();
 
+        builder.Services.AddTransient<Features.v1.Profiles.AccountErasureJob>();
+        builder.Services.AddScoped<Features.v1.Profiles.AccountErasureFinalizer>();
+
         builder.Services.AddHealthChecks()
             .AddDbContextCheck<CivicDbContext>(
                 name: "db:civic",
@@ -142,6 +150,9 @@ public sealed class CivicModule : IModule
         group.MapChangeTerritoryEndpoint();
         group.MapSetVoteVisibilityDefaultsEndpoint();
         group.MapSetReputationEndpoint();
+        group.MapGetMyDataExportEndpoint();
+        group.MapRequestAccountErasureEndpoint();
+        group.MapDeleteAccountErasureRequestEndpoint();
 
         // Proposal concern (literal /pending before {id} catch-alls).
         group.MapSearchProposalsEndpoint();
@@ -187,5 +198,17 @@ public sealed class CivicModule : IModule
         // Chat concern.
         group.MapGetChatMessagesEndpoint();
         group.MapSendChatMessageEndpoint();
+
+        // Daily erasure finalisation (ADR-0008): anonymises accounts whose
+        // 30-day grace period has elapsed. No-op when nothing is due.
+        var jobManager = endpoints.ServiceProvider.GetService<Hangfire.IRecurringJobManager>();
+        if (jobManager is not null)
+        {
+            jobManager.AddOrUpdate(
+                "civic-account-erasure",
+                Job.FromExpression<Features.v1.Profiles.AccountErasureJob>(j => j.RunAsync(CancellationToken.None)),
+                "15 3 * * *",
+                new RecurringJobOptions { TimeZone = TimeZoneInfo.Utc });
+        }
     }
 }

@@ -19,4 +19,11 @@ public interface IUserPasswordService
     /// Changes the current user's password.
     /// </summary>
     Task ChangePasswordAsync(string password, string newPassword, string confirmNewPassword, string userId, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Verifies a password against the stored hash without any side effect
+    /// (no token issuance, no lockout bookkeeping beyond the check itself):
+    /// step-up authentication for sensitive self-service operations.
+    /// </summary>
+    Task<bool> VerifyPasswordAsync(string userId, string password, CancellationToken cancellationToken = default);
 }

@@ -214,6 +214,9 @@ namespace FSH.Starter.Migrations.PostgreSQL.Civic
                     b.Property<DateTime>("CreatedAtUtc")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<DateTime?>("DeletionRequestedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<string>("DisplayName")
                         .HasMaxLength(220)
                         .HasColumnType("character varying(220)");
@@ -221,12 +224,22 @@ namespace FSH.Starter.Migrations.PostgreSQL.Civic
                     b.Property<int?>("DistrictCode")
                         .HasColumnType("integer");
 
+                    b.Property<DateTime?>("DocumentsAcceptedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("DocumentsAcceptedIpAddress")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
                     b.Property<Guid?>("ElectoralDistrictId")
                         .HasColumnType("uuid");
 
                     b.Property<string>("FirstName")
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
+
+                    b.Property<bool>("IsErasedTombstone")
+                        .HasColumnType("boolean");
 
                     b.Property<bool>("IsRegistrationComplete")
                         .HasColumnType("boolean");
@@ -240,6 +253,10 @@ namespace FSH.Starter.Migrations.PostgreSQL.Civic
                     b.Property<string>("LastName")
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
+
+                    b.Property<string>("PrivacyVersion")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
 
                     b.Property<bool>("ProposalVotesPublicByDefault")
                         .HasColumnType("boolean");
@@ -256,6 +273,10 @@ namespace FSH.Starter.Migrations.PostgreSQL.Civic
 
                     b.Property<short>("Reputation")
                         .HasColumnType("smallint");
+
+                    b.Property<string>("TermsVersion")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
 
                     b.Property<DateTime?>("UpdatedAtUtc")
                         .HasColumnType("timestamp with time zone");

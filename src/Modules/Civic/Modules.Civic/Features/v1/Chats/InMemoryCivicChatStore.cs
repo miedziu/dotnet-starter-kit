@@ -25,6 +25,12 @@ public interface ICivicChatStore
         string text,
         DateTimeOffset now,
         TimeSpan cooldown);
+
+    /// <summary>
+    /// Erasure (ADR-0008): removes every message authored by the given user
+    /// from memory and from the persisted CSV files. Idempotent.
+    /// </summary>
+    void RemoveUserMessages(int userIntId);
 }
 
 public sealed class InMemoryCivicChatStore : ICivicChatStore
@@ -134,6 +140,32 @@ public sealed class InMemoryCivicChatStore : ICivicChatStore
             }
 
             return new ChatAppendResult(true, 0, message);
+        }
+    }
+
+    public void RemoveUserMessages(int userIntId)
+    {
+        foreach (var room in _rooms.Values)
+        {
+            lock (room.Sync)
+            {
+                room.Messages.RemoveAll(m => m.UserIntId == userIntId);
+            }
+        }
+
+        if (_chatDirectory is null)
+        {
+            return;
+        }
+
+        foreach (string path in Directory.EnumerateFiles(_chatDirectory, "*.csv"))
+        {
+            string[] kept = File.ReadLines(path)
+                .Where(line => !(TryParseCsvLine(line, out _, out int authorIntId, out _) && authorIntId == userIntId))
+                .ToArray();
+            string tempPath = path + ".tmp";
+            File.WriteAllLines(tempPath, kept);
+            File.Move(tempPath, path, overwrite: true);
         }
     }
 

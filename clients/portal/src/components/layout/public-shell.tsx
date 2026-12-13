@@ -4,6 +4,7 @@ import { LogIn, Menu, UserRound } from "lucide-react";
 import { useAuth } from "@/auth/use-auth";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
+import { StorageConsentBanner } from "@/components/storage-consent-banner";
 
 /**
  * Public shell — the marketing/browse chrome for visitors who are not signed
@@ -86,6 +87,7 @@ export function PublicShell() {
           <span>{t("footer.note")}</span>
         </div>
       </footer>
+      <StorageConsentBanner />
     </div>
   );
 }

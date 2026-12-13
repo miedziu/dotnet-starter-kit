@@ -9,6 +9,7 @@ import {
 import { SseProvider } from "@/sse/sse-context";
 import { InactivityGuard } from "@/components/auth/inactivity-guard";
 import { cn } from "@/lib/cn";
+import { StorageConsentBanner } from "@/components/storage-consent-banner";
 
 export function AppShell() {
   const { t } = useTranslation("common");
@@ -52,6 +53,8 @@ export function AppShell() {
             the Topbar. */}
         <MobileNavRoot />
       </MobileNavProvider>
+
+      <StorageConsentBanner />
 
       {/* Inactivity auto-logout - warning modal + countdown, signed-in only. */}
       <InactivityGuard />

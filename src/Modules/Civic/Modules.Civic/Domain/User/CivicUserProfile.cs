@@ -21,6 +21,12 @@ public sealed class CivicUserProfile : BaseEntity<int>, IGlobalEntity
     public const sbyte MaximumReputation = 127;
     public const int ModeratorReputationThreshold = 20;
 
+    /// <summary>Current version of the terms / privacy policy recorded at registration (ADR-0008).</summary>
+    public const string CurrentDocumentVersion = "1.0";
+
+    /// <summary>Days between an erasure request and its completion (ADR-0008).</summary>
+    public const int ErasureGraceDays = 30;
+
     /// <summary>Opaque single-use token carried in <c>X-Registration-Token</c>.</summary>
     public string? RegistrationToken { get; private set; }
 
@@ -71,6 +77,24 @@ public sealed class CivicUserProfile : BaseEntity<int>, IGlobalEntity
     /// <summary>Date of the last district-changing address move; all waits run from here.</summary>
     public DateTime? LastAddressChangeDateUtc { get; private set; }
 
+    /// <summary>Terms version accepted at registration, if any (pre-ADR-0008 accounts have none).</summary>
+    public string? TermsVersion { get; private set; }
+
+    /// <summary>Privacy-policy version accepted at registration, if any.</summary>
+    public string? PrivacyVersion { get; private set; }
+
+    /// <summary>When the current documents were accepted at registration.</summary>
+    public DateTime? DocumentsAcceptedAtUtc { get; private set; }
+
+    /// <summary>IP address observed at registration acceptance.</summary>
+    public string? DocumentsAcceptedIpAddress { get; private set; }
+
+    /// <summary>When erasure was requested; completion is due <see cref="ErasureGraceDays"/> later.</summary>
+    public DateTime? DeletionRequestedAtUtc { get; private set; }
+
+    /// <summary>True for the unattributable remainder profile created by an erasure (ADR-0008).</summary>
+    public bool IsErasedTombstone { get; private set; }
+
     public bool IsModerator => Reputation >= ModeratorReputationThreshold;
 
     public DateTime CreatedAtUtc { get; private set; }
@@ -83,20 +107,72 @@ public sealed class CivicUserProfile : BaseEntity<int>, IGlobalEntity
         int userIntId,
         string registrationToken,
         DateTime expiresAtUtc,
-        bool requiredNameFilled = false)
+        bool requiredNameFilled = false,
+        string? termsVersion = null,
+        string? privacyVersion = null,
+        string? acceptedIpAddress = null)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(userIntId);
         ArgumentException.ThrowIfNullOrWhiteSpace(registrationToken);
 
+        bool accepted = termsVersion is not null && privacyVersion is not null;
         return new CivicUserProfile
         {
             Id = userIntId,
             RegistrationToken = registrationToken,
             RegistrationTokenExpiresAtUtc = expiresAtUtc,
             Reputation = requiredNameFilled ? MinimumReputation : (sbyte)1,
+            TermsVersion = termsVersion,
+            PrivacyVersion = privacyVersion,
+            DocumentsAcceptedAtUtc = accepted ? DateTime.UtcNow : null,
+            DocumentsAcceptedIpAddress = accepted ? acceptedIpAddress : null,
             CreatedAtUtc = DateTime.UtcNow,
         };
     }
+
+    /// <summary>
+    /// The unattributable remainder of an erased account (ADR-0008): a fresh
+    /// random internal id with no link to the person, no completed registration
+    /// (so it can never act), and surviving content re-attributed to it.
+    /// </summary>
+    public static CivicUserProfile CreateErasedTombstone(int tombstoneId, DateTime utcNow)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(tombstoneId);
+
+        return new CivicUserProfile
+        {
+            Id = tombstoneId,
+            UserName = $"usuniety-{tombstoneId}",
+            FirstName = "Usunięty",
+            LastName = "Użytkownik",
+            DisplayName = "Usunięty użytkownik",
+            IsRegistrationComplete = false,
+            Reputation = 0,
+            IsErasedTombstone = true,
+            CreatedAtUtc = utcNow,
+            UpdatedAtUtc = utcNow,
+        };
+    }
+
+    /// <summary>Starts the erasure grace period (ADR-0008). Idempotent.</summary>
+    public void RequestErasure(DateTime utcNow)
+    {
+        DeletionRequestedAtUtc ??= utcNow;
+        UpdatedAtUtc = utcNow;
+    }
+
+    /// <summary>Cancels a pending erasure during the grace period.</summary>
+    public void CancelErasure(DateTime utcNow)
+    {
+        DeletionRequestedAtUtc = null;
+        UpdatedAtUtc = utcNow;
+    }
+
+    /// <summary>True once the grace period has fully elapsed.</summary>
+    public bool ErasureDue(DateTime utcNow) =>
+        DeletionRequestedAtUtc is { } requested
+        && requested.AddDays(ErasureGraceDays) <= utcNow
+        && !IsErasedTombstone;
 
     public bool IsTokenValid(string token, DateTime utcNow) =>
         !IsRegistrationComplete &&

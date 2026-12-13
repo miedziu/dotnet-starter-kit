@@ -13,7 +13,20 @@ public sealed class StartRegistrationCommandValidatorTests
         "password-123",
         null,
         referralUserNames,
-        "https://localhost:5175");
+        "https://localhost:5175",
+        TermsAccepted: true,
+        PrivacyAccepted: true);
+
+    [Theory]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    [InlineData(false, false)]
+    public void Should_Fail_When_Document_Acceptance_Missing(bool terms, bool privacy)
+    {
+        var result = _sut.Validate(Command(null) with { TermsAccepted = terms, PrivacyAccepted = privacy });
+
+        result.IsValid.ShouldBeFalse();
+    }
 
     [Fact]
     public void Should_Pass_When_ReferralUserNames_Null()

@@ -31,6 +31,17 @@ public interface IUserProfileService
     Task UpdateAsync(string userId, string firstName, string lastName, string phoneNumber, FileUploadRequest image, bool deleteCurrentImage, string? locale, IReadOnlyList<string>? expectedConcurrencyStamps, CancellationToken cancellationToken = default);
 
     /// <summary>
+    /// Erases the personal data of a deactivated account in place (GDPR erasure):
+    /// replaces the e-mail with <paramref name="erasedEmail"/>, clears names, phone
+    /// number and avatar, drops claims and the refresh token, rotates the security
+    /// stamp (invalidating outstanding tokens) and deactivates the account. The
+    /// random internal username is rotated too. Library/system operation: no
+    /// tenant or actor checks, because the caller has already completed its own
+    /// authorisation (confirmed erasure request) before invoking this.
+    /// </summary>
+    Task ErasePersonalDataAsync(string userId, string erasedEmail, CancellationToken cancellationToken = default);
+
+    /// <summary>
     /// Sets the profile image URL directly (no upload). Used by the presigned-upload flow:
     /// the client uploads via the Files module, then calls this with the resulting durable
     /// <c>publicUrl</c>. Passing <c>null</c> clears the image.

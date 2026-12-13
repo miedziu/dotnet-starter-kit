@@ -18,15 +18,22 @@ export function PrivacyPolicyPage() {
         <aside className="mt-6 rounded-xl border border-[var(--color-border)] bg-[var(--color-muted)]/40 p-4 text-sm leading-relaxed">
           <p>
             <strong className="font-semibold">Administrator danych:</strong>{" "}
-            [uzupełnij przed uruchomieniem — nazwa/podmiot i adres do korespondencji]
+            Administrator serwisu 1Polska
           </p>
           <p className="mt-2">
             <strong className="font-semibold">Kontakt w sprawach danych osobowych:</strong>{" "}
-            [uzupełnij przed uruchomieniem — adres e-mail administratora]
+            <a
+              href="mailto:admin@1polska.pl"
+              className="font-medium text-[var(--color-primary)] hover:underline"
+            >
+              admin@1polska.pl
+            </a>
           </p>
           <p className="mt-2 text-[var(--color-muted-foreground)]">
-            Powyższe pola mają charakter konfiguracyjny i muszą zostać uzupełnione właściwymi danymi
-            administratora przed publicznym uruchomieniem serwisu.
+            Wersja polityki: 1.0. Zarejestrowani użytkownicy akceptują tę wersję
+            przy zakładaniu konta (data i wersja są zapisywane); o istotnych
+            zmianach informujemy e-mailem, a dalsze korzystanie z serwisu
+            oznacza akceptację nowej wersji.
           </p>
         </aside>
 
@@ -93,10 +100,14 @@ export function PrivacyPolicyPage() {
             2. Pliki cookie i pamięć przeglądarki
           </h2>
           <p className="mt-3 text-base leading-relaxed">
-            Serwis używa plików cookie oraz danych zapisywanych w local storage przeglądarki w celu
-            logowania i utrzymania sesji zalogowanego użytkownika. Bez tych mechanizmów zalogowanie
-            i zarządzanie własnymi głosami nie byłoby możliwe. Usunięcie tych danych z przeglądarki
-            powoduje wylogowanie.
+            Serwis przechowuje w pamięci przeglądarki (local storage) dane niezbędne do
+            działania: token logowania utrzymujący sesję (do czasu wylogowania lub wygaśnięcia
+            sesji) oraz wybrany język interfejsu (bezterminowo, do zmiany przez użytkownika).
+            Bez tych mechanizmów zalogowanie i zarządzanie własnymi głosami nie byłoby możliwe;
+            usunięcie danych z przeglądarki powoduje wylogowanie. Osobno, za Twoją zgodą
+            wyrażoną w banerze informacyjnym, możemy dłużej przechowywać dane o odwiedzonych
+            linkach polecających (do czasu rejestracji lub wyczyszczenia danych przeglądarki).
+            Nie używamy obecnie narzędzi analitycznych ani reklamowych.
           </p>
         </section>
 
@@ -126,9 +137,14 @@ export function PrivacyPolicyPage() {
             <li>kontakt z użytkownikami w sprawach serwisu.</li>
           </ul>
           <p className="mt-3 text-base leading-relaxed">
-            Dane konta przechowujemy do czasu usunięcia konta. Wiadomości czatów powiatowych i
-            gminnych przechowujemy w plikach CSV na serwerze; czaty ogólnokrajowy, wojewódzkie i
-            okręgów wyborczych nie są trwale zapisywane.
+            Dane konta przechowujemy do czasu usunięcia konta (prawa do zapomnienia — patrz
+            §6). Wiadomości czatów powiatowych i gminnych przechowujemy w plikach CSV na
+            serwerze; czaty ogólnokrajowy, wojewódzkie i okręgów wyborczych nie są trwale
+            zapisywane. Zapisy audytu i bezpieczeństwa usuwamy automatycznie po okresach:
+            aktywność 30 dni, zmiany encji 90 dni, zdarzenia bezpieczeństwa (m.in. logowania,
+            z adresem IP) 365 dni, wyjątki 180 dni; sesje czyścimy 30 dni po ich wygaśnięciu,
+            a usunięte pliki — po 30 dniach. Kopie zapasowe mogą zawierać dane osobowe do
+            czasu ich rotacji, nie dłużej niż 30 dni od usunięcia danych z systemu.
           </p>
         </section>
 
@@ -148,10 +164,20 @@ export function PrivacyPolicyPage() {
             6. Usunięcie konta i eksport danych
           </h2>
           <p className="mt-3 text-base leading-relaxed">
-            Aby usunąć konto lub otrzymać kopię swoich danych, skontaktuj się z administratorem
-            serwisu. Po usunięciu konta dane konta zostaną usunięte lub zanonimizowane, z wyjątkiem
-            treści i zapisów, których dalsze przechowywanie jest niezbędne do moderacji, rozliczeń
-            punktów reputacji albo wypełnienia obowiązków prawnych administratora.
+            W ustawieniach konta (Prywatność) możesz samodzielnie pobrać eksport swoich danych
+            w formacie JSON (konto i profil, kandydatury oraz oddane głosy; po ponownym
+            podaniu hasła) oraz rozpocząć usunięcie konta. Usunięcie zaczyna się od 30-dniowego
+            okresu karencji: konto pozostaje aktywne, profil publiczny jest ukryty, a usunięcie
+            możesz w tym czasie anulować. Po okresie karencji dane osobowe są usuwane,
+            kandydatura znika całkowicie, oddane głosy (w tym głosy poparcia i punkty poleceń)
+            są usuwane, Twoje wiadomości czatów są wymazywane, a wgrane pliki trafiają do
+            usunięcia. Własne propozycje oraz notatki i głosy sentymentu wobec innych kandydatów
+            mogą pozostać, ale wyłącznie bez możliwości powiązania ich z Tobą (jako „Usunięty
+            użytkownik”); osoby, które poleciłeś, zachowują swoje punkty. Ten sam adres e-mail
+            możesz ponownie zarejestrować dopiero po zakończeniu zapomnienia. Bez danych z
+            konta nie da się cofnąć operacji po okresie karencji. Możesz też zawsze napisać do
+            administratora (admin@1polska.pl), np. w sprawie ograniczenia przetwarzania lub
+            sprzeciwu.
           </p>
         </section>
 

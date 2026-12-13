@@ -39,7 +39,9 @@ public sealed class SearchCandidatesQueryHandler(
         // rows are already filtered by the BaseDbContext query filter.
         var q = dbContext.Candidates
             .AsNoTracking()
-            .Where(c => c.IsActive && c.ElectionId == currentElectionId);
+            .Where(c => c.IsActive && c.ElectionId == currentElectionId
+                // ADR-0008: a candidacy whose owner requested erasure is hidden during grace.
+                && !(viewerUserIntId != c.UserIntId && dbContext.UserProfiles.Any(p => p.Id == c.UserIntId && p.DeletionRequestedAtUtc != null)));
 
         if (query.ElectoralDistrictId is { } electoralDistrictId && electoralDistrictId != Guid.Empty)
         {

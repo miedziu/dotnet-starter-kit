@@ -27,6 +27,7 @@ internal static class CivicProfileMapper
             AddressChangeEvaluator.BlockedUntil(profile, now),
             AddressChangeEvaluator.NextProposalAllowedAt(profile, lastProposalCreatedAtUtc, now),
             profile.ProposalVotesPublicByDefault,
-            profile.CandidateVotesPublicByDefault);
+            profile.CandidateVotesPublicByDefault,
+            profile.DeletionRequestedAtUtc);
     }
 }

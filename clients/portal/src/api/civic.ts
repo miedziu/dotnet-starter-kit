@@ -393,6 +393,35 @@ export type CivicProfileDto = {
   nextProposalAllowedAtUtc?: string | null;
   proposalVotesPublicByDefault: boolean;
   candidateVotesPublicByDefault: boolean;
+  deletionRequestedAtUtc?: string | null;
+};
+
+export type MyDataExportDto = {
+  exportedAtUtc: string;
+  userId: string;
+  email?: string | null;
+  profile: CivicProfileDto;
+  candidates: {
+    id: string;
+    fullName: string;
+    electionId: string;
+    electoralDistrictId: string;
+    isActive: boolean;
+    createdAtUtc: string;
+  }[];
+  proposalVotes: {
+    proposalId: string;
+    proposalTitle?: string | null;
+    isPublic: boolean;
+    createdAtUtc: string;
+  }[];
+  candidateVotes: {
+    electionId: string;
+    candidateId: string;
+    candidateFullName?: string | null;
+    isPublic: boolean;
+    createdAtUtc: string;
+  }[];
 };
 
 /** Step 1: create the account and start a registration. Public. */
@@ -403,6 +432,8 @@ export async function startRegistration(input: {
   phoneNumber?: string | null;
   referralUsernames?: string[] | null;
   requiredName?: string | null;
+  termsAccepted: boolean;
+  privacyAccepted: boolean;
 }): Promise<RegistrationStartedDto> {
   return apiFetch<RegistrationStartedDto>("/api/v1/civic/registration/step1", {
     method: "POST",
@@ -460,6 +491,34 @@ export async function setVoteVisibilityDefaults(input: {
   return apiFetch<CivicProfileDto>("/api/v1/civic/profile/vote-visibility", {
     method: "PUT",
     body: JSON.stringify(input),
+  });
+}
+
+/** Export the signed-in user's own data (minimal scope, password step-up). */
+export async function exportMyData(password: string): Promise<MyDataExportDto> {
+  return apiFetch<MyDataExportDto>("/api/v1/civic/profile/me/export-data", {
+    method: "POST",
+    body: JSON.stringify({ password }),
+  });
+}
+
+/** Request erasure of the signed-in user's account (30-day grace period). */
+export async function requestAccountErasure(input: {
+  password: string;
+  confirmDeletion: boolean;
+  confirmVotesDeleted: boolean;
+  confirmIrreversible: boolean;
+}): Promise<CivicProfileDto> {
+  return apiFetch<CivicProfileDto>("/api/v1/civic/profile/me/erasure-request", {
+    method: "POST",
+    body: JSON.stringify(input),
+  });
+}
+
+/** Cancel a pending erasure request during the grace period. */
+export async function cancelAccountErasure(): Promise<CivicProfileDto> {
+  return apiFetch<CivicProfileDto>("/api/v1/civic/profile/me/erasure-cancel", {
+    method: "POST",
   });
 }
 

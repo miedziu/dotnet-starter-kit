@@ -45,6 +45,51 @@ public sealed class CivicUserProfileTests
     }
 
     [Fact]
+    public void StartRegistration_Records_Document_Acceptance_When_Given()
+    {
+        var profile = CivicUserProfile.StartRegistration(
+            UserIntId, "token", DateTime.UtcNow.AddHours(1),
+            termsVersion: CivicUserProfile.CurrentDocumentVersion,
+            privacyVersion: CivicUserProfile.CurrentDocumentVersion,
+            acceptedIpAddress: "203.0.113.7");
+
+        profile.TermsVersion.ShouldBe(CivicUserProfile.CurrentDocumentVersion);
+        profile.PrivacyVersion.ShouldBe(CivicUserProfile.CurrentDocumentVersion);
+        profile.DocumentsAcceptedAtUtc.ShouldNotBeNull();
+        profile.DocumentsAcceptedIpAddress.ShouldBe("203.0.113.7");
+    }
+
+    [Fact]
+    public void Erasure_Request_Is_Cancellable_And_Due_After_Grace()
+    {
+        var requestedAt = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+        var profile = CivicUserProfile.StartRegistration(UserIntId, "token", requestedAt.AddHours(1));
+
+        profile.RequestErasure(requestedAt);
+
+        profile.DeletionRequestedAtUtc.ShouldBe(requestedAt);
+        profile.ErasureDue(requestedAt.AddDays(CivicUserProfile.ErasureGraceDays - 1)).ShouldBeFalse();
+        profile.ErasureDue(requestedAt.AddDays(CivicUserProfile.ErasureGraceDays)).ShouldBeTrue();
+
+        profile.CancelErasure(requestedAt.AddDays(1));
+        profile.DeletionRequestedAtUtc.ShouldBeNull();
+        profile.ErasureDue(requestedAt.AddDays(31)).ShouldBeFalse();
+    }
+
+    [Fact]
+    public void CreateErasedTombstone_Is_Incomplete_And_Unattributable()
+    {
+        var now = DateTime.UtcNow;
+
+        var tombstone = CivicUserProfile.CreateErasedTombstone(1_500_000_000, now);
+
+        tombstone.IsErasedTombstone.ShouldBeTrue();
+        tombstone.IsRegistrationComplete.ShouldBeFalse();
+        tombstone.DisplayName.ShouldBe("Usunięty użytkownik");
+        tombstone.ErasureDue(now.AddDays(365)).ShouldBeFalse();
+    }
+
+    [Fact]
     public void CompleteRegistration_Requires_All_Names()
     {
         CivicUserProfile profile = CivicUserProfile.StartRegistration(

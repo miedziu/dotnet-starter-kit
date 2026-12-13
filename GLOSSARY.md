@@ -104,3 +104,23 @@ _Avoid_: Public vote / private vote unqualified (say whose choice and which defa
 **Browsing scope**:
 The **Territory** level or **ElectoralDistrict** currently being viewed — by default the viewer's own chain and district, optionally a specific Territory, the same level anywhere, or everything. It decides what lists and searches show by default; it never changes a **Registered user**'s home **Territory** and grants no voting eligibility.
 _Avoid_: Territory switch (implies moving home), address change
+
+**Data controller** (PL: _Administrator danych_):
+The party deciding the purposes and means of processing **Registered users**' personal data, named in the privacy policy with a contact address for data-protection matters.
+_Avoid_: Admin (a platform permission, not the controller role), operator
+
+**Erasure** (PL: _prawo do zapomnienia_):
+The fulfilment of a **Registered user**'s request to be forgotten: after the **Grace period**, their identifying personal data is removed, their **Candidate** profile disappears entirely, and content that remains is no longer attributable to them. Erasure is not the same as deactivation.
+_Avoid_: Delete account, account removal (say erasure when the forgetting is complete)
+
+**Grace period** (PL: _okres karencji_):
+The 30 days between a **Registered user** requesting erasure and its completion, during which the account is inactive, its public profile is hidden, and signing in again cancels the request.
+_Avoid_: Cooling-off, cancellation period
+
+**Erased user** (PL: _Usunięty użytkownik_):
+The unattributable remainder left after an **Erasure**: one per erased **Registered user**, never a single shared placeholder for many people. Content attributed to an **Erased user** cannot be traced back to the person.
+_Avoid_: User 0, system user, anonymous account
+
+**Document acceptance**:
+A **Registered user**'s recorded acceptance of a specific version of the terms and privacy policy, captured at registration; for changes notified by email, continued use counts instead.
+_Avoid_: Consent (no marketing consent exists), checkbox

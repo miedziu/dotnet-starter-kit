@@ -34,6 +34,20 @@ public sealed class GetCandidateByIdQueryHandler(
                 .ConfigureAwait(false)
             : null;
 
+        // ADR-0008: during the erasure grace period the candidacy is hidden
+        // from everyone but its owner.
+        if (viewerUserIntId != candidate.UserIntId)
+        {
+            bool ownerPendingErasure = await dbContext.UserProfiles
+                .AsNoTracking()
+                .AnyAsync(p => p.Id == candidate.UserIntId && p.DeletionRequestedAtUtc != null, cancellationToken)
+                .ConfigureAwait(false);
+            if (ownerPendingErasure)
+            {
+                throw new NotFoundException($"Candidate {query.CandidateId} not found.");
+            }
+        }
+
         return await CandidateDtoFactory
             .ToDtoAsync(dbContext, candidate, viewerUserIntId, cancellationToken)
             .ConfigureAwait(false);

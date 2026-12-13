@@ -35,4 +35,5 @@ public sealed record CivicProfileDto(
     DateTime? AddressChangeBlockedUntilUtc = null,
     DateTime? NextProposalAllowedAtUtc = null,
     bool ProposalVotesPublicByDefault = false,
-    bool CandidateVotesPublicByDefault = false);
+    bool CandidateVotesPublicByDefault = false,
+    DateTime? DeletionRequestedAtUtc = null);

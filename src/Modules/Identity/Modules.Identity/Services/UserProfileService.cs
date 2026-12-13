@@ -197,6 +197,55 @@ internal sealed class UserProfileService(
             HttpStatusCode.PreconditionFailed)
             .Localized<IdentityResources>("Identity.ProfileChangedSinceLoaded");
 
+    public async Task ErasePersonalDataAsync(string userId, string erasedEmail, CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(erasedEmail);
+
+        var user = await userManager.FindByIdAsync(userId)
+            ?? throw new NotFoundException("user not found").Localized<IdentityResources>("Identity.UserNotFound");
+
+        string? replacedBlob = user.ImageUrl?.OriginalString;
+
+        user.FirstName = "Usunięty";
+        user.LastName = "Użytkownik";
+        user.ImageUrl = null;
+        user.RefreshToken = null;
+
+        var emailResult = await userManager.SetEmailAsync(user, erasedEmail);
+        if (!emailResult.Succeeded)
+        {
+            throw new CustomException("Erase profile failed")
+                .Localized<IdentityResources>("Identity.UpdateProfileFailed");
+        }
+
+        user.EmailConfirmed = false;
+        await userManager.SetUserNameAsync(user, $"usuniety_{Guid.NewGuid():N}");
+        await userManager.SetPhoneNumberAsync(user, null);
+        await userManager.SetTwoFactorEnabledAsync(user, false);
+
+        var claims = await userManager.GetClaimsAsync(user);
+        if (claims.Count > 0)
+        {
+            await userManager.RemoveClaimsAsync(user, claims);
+        }
+
+        user.Deactivate("system", "Account erasure completed", multiTenantContextAccessor?.MultiTenantContext?.TenantInfo?.Id);
+
+        var result = await userManager.UpdateAsync(user);
+        if (!result.Succeeded)
+        {
+            throw new CustomException("Erase profile failed")
+                .Localized<IdentityResources>("Identity.UpdateProfileFailed");
+        }
+
+        await userManager.UpdateSecurityStampAsync(user);
+
+        if (replacedBlob is not null && StorageUploadKeys.IsUploadOf<FshUser>(replacedBlob))
+        {
+            await storageService.RemoveAsync(replacedBlob, cancellationToken);
+        }
+    }
+
     public async Task SetImageUrlAsync(string userId, string? imageUrl, CancellationToken cancellationToken)
     {
         EnsureValidTenant();

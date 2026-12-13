@@ -120,6 +120,15 @@ internal sealed class UserPasswordService(
         await passwordHistoryService.SavePasswordHistoryAsync(userId, cancellationToken);
     }
 
+    public async Task<bool> VerifyPasswordAsync(string userId, string password, CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(password);
+        _ = cancellationToken; // CheckPasswordAsync has no cancellation overload.
+
+        var user = await userManager.FindByIdAsync(userId);
+        return user is not null && await userManager.CheckPasswordAsync(user, password);
+    }
+
     private void EnsureValidTenant()
     {
         if (string.IsNullOrWhiteSpace(multiTenantContextAccessor?.MultiTenantContext?.TenantInfo?.Id))

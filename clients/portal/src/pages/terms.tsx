@@ -146,10 +146,13 @@ export function TermsPage() {
             7. Usunięcie konta i eksport danych
           </h2>
           <p className="mt-3 text-base leading-relaxed">
-            Możesz w każdej chwili zwrócić się do administratora serwisu (kontakt wskazany w
-            polityce prywatności) z wnioskiem o usunięcie konta albo o eksport swoich danych. Po
-            usunięciu konta dane konta zostaną usunięte lub zanonimizowane, z zastrzeżeniem treści
-            i zapisów niezbędnych do moderacji i rozliczeń reputacji.
+            W ustawieniach konta (Prywatność) możesz samodzielnie pobrać eksport swoich danych
+            w formacie JSON albo rozpocząć usunięcie konta; oba działania wymagają ponownego
+            podania hasła. Usunięcie konta zaczyna się od 30-dniowego okresu karencji, który
+            możesz w tym czasie anulować; po jego upływie dane osobowe są usuwane, kandydatura
+            znika, a dzieli Cię od serwisu wyłącznie anonimowa pozostałość po treściach, które
+            mogą zostać (szczegóły w polityce prywatności). Możesz też zwrócić się do
+            administratora (admin@1polska.pl) z wnioskiem dotyczącym swoich danych.
           </p>
         </section>
 
