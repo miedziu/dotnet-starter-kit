@@ -20,7 +20,6 @@ export function PublicShell() {
         <div className="mx-auto flex h-16 w-full max-w-6xl items-center gap-6 px-4 md:px-6">
           <Link to="/" className="flex items-center gap-2 font-semibold tracking-tight">
             <img src="/logo-1polska.png" alt="" aria-hidden className="size-9 object-contain" />
-            <span className="font-display text-lg [&::first-letter]:[text-shadow:2px_0_0_#e12b31]">{t("brand")}</span>
           </Link>
 
           <nav className="hidden items-center gap-1 md:flex" aria-label={t("nav.primary")}>
