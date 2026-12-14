@@ -25,7 +25,7 @@ public sealed class GetCandidateByIdQueryHandler(
             .AsNoTracking()
             .FirstOrDefaultAsync(c => c.Id == query.CandidateId, cancellationToken)
             .ConfigureAwait(false)
-            ?? throw new NotFoundException($"Candidate {query.CandidateId} not found.");
+            ?? throw new NotFoundException($"Nie znaleziono kandydata {query.CandidateId}.");
 
         int? viewerUserIntId = currentUser.IsAuthenticated()
             ? await profileResolver.ResolveAsync(
@@ -44,7 +44,7 @@ public sealed class GetCandidateByIdQueryHandler(
                 .ConfigureAwait(false);
             if (ownerPendingErasure)
             {
-                throw new NotFoundException($"Candidate {query.CandidateId} not found.");
+                throw new NotFoundException($"Nie znaleziono kandydata {query.CandidateId}.");
             }
         }
 

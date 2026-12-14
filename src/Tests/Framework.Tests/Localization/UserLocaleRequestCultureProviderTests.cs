@@ -14,9 +14,12 @@ namespace Framework.Tests.Localization;
 
 public sealed class UserLocaleRequestCultureProviderTests
 {
-    private static IOptions<RequestLocalizationOptions> BuildOptions()
+    private static IOptions<RequestLocalizationOptions> BuildOptions(string? configuredDefault = null)
     {
-        var configuration = new ConfigurationBuilder().AddInMemoryCollection().Build();
+        var data = configuredDefault is null
+            ? new Dictionary<string, string?>()
+            : new Dictionary<string, string?> { ["LocalizationOptions:DefaultCulture"] = configuredDefault };
+        var configuration = new ConfigurationBuilder().AddInMemoryCollection(data).Build();
         var services = new ServiceCollection();
         services.AddHeroLocalization(configuration);
         return services.BuildServiceProvider().GetRequiredService<IOptions<RequestLocalizationOptions>>();
@@ -46,7 +49,9 @@ public sealed class UserLocaleRequestCultureProviderTests
     // Full culture-provider chain: Query -> user locale claim -> Accept-Language -> configured default -> en-US.
     [Theory]
     [InlineData("pt-BR", "en-US", null, "pt-BR")]    // supported claim wins over the header
+    [InlineData("pl-PL", "en-US", null, "pl-PL")]    // supported pl-PL claim wins over the header
     [InlineData(null, "pt-BR", null, "pt-BR")]       // header used when there is no claim
+    [InlineData(null, "pl-PL", null, "pl-PL")]       // pl-PL header used when there is no claim
     [InlineData(null, null, null, "en-US")]          // nothing set -> default fallback
     [InlineData("xx-YY", "pt-BR", null, "pt-BR")]    // unsupported claim ignored -> falls to header
     [InlineData(null, "pt-BR", "en-US", "en-US")]    // explicit query override wins over everything
@@ -123,9 +128,39 @@ public sealed class UserLocaleRequestCultureProviderTests
                 + "number and date rendering for every endpoint in the request.");
     }
 
+    // With no claim/header/query, the configured default (appsettings LocalizationOptions:DefaultCulture)
+    // is the culture anonymous requests negotiate — pl-PL for this product. An unsupported configured
+    // value would be discarded by AddHeroLocalization and fall back to en-US instead.
+    [Fact]
+    public async Task Resolves_configured_default_when_client_sends_no_culture()
+    {
+        var options = BuildOptions("pl-PL");
+        var context = BuildContext(claim: null, header: null, query: null);
+
+        string? resolved = null;
+        var middleware = new RequestLocalizationMiddleware(
+            _ => { resolved = CultureInfo.CurrentUICulture.Name; return Task.CompletedTask; },
+            options,
+            NullLoggerFactory.Instance);
+
+        var previous = (CultureInfo.CurrentCulture, CultureInfo.CurrentUICulture);
+        try
+        {
+            await middleware.Invoke(context);
+        }
+        finally
+        {
+            CultureInfo.CurrentCulture = previous.Item1;
+            CultureInfo.CurrentUICulture = previous.Item2;
+        }
+
+        resolved.ShouldBe("pl-PL");
+    }
+
     // The custom provider in isolation: emit the claim only when supported, otherwise fall through (null).
     [Theory]
     [InlineData("pt-BR", "pt-BR")]
+    [InlineData("pl-PL", "pl-PL")]
     [InlineData("en-US", "en-US")]
     [InlineData("xx-YY", null)]
     [InlineData(null, null)]

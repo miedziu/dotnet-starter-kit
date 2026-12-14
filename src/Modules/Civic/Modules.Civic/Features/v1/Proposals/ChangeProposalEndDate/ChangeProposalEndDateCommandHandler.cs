@@ -30,12 +30,12 @@ public sealed class ChangeProposalEndDateCommandHandler(
         Proposal proposal = await dbContext.Proposals
             .FirstOrDefaultAsync(p => p.Id == command.ProposalId, cancellationToken)
             .ConfigureAwait(false)
-            ?? throw new NotFoundException($"Proposal {command.ProposalId} not found.");
+            ?? throw new NotFoundException($"Nie znaleziono propozycji {command.ProposalId}.");
 
         if (proposal.ProposalType != ProposalType.Dated)
         {
             throw new CustomException(
-                "A perpetual proposal has no end date to change.",
+                "Propozycja „Zawsze otwarte” nie ma daty zakończenia do zmiany.",
                 (IEnumerable<string>?)null,
                 HttpStatusCode.BadRequest);
         }
@@ -48,7 +48,7 @@ public sealed class ChangeProposalEndDateCommandHandler(
 
         if (!isAdmin && !isAuthor && !ProposalModeration.IsModerator(viewer))
         {
-            throw new ForbiddenException("Only the author, a moderator or an admin can change the end date.");
+            throw new ForbiddenException("Datę zakończenia może zmienić wyłącznie autor, moderator lub administrator.");
         }
 
         proposal.ChangeEndDate(command.EndDateUtc);

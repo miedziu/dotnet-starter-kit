@@ -48,7 +48,7 @@ public sealed class StartRegistrationCommandHandler(
 
         if (!Guid.TryParse(userIdText, out Guid userId))
         {
-            throw new CustomException("Registration returned an unrecognised user id.");
+            throw new CustomException("Rejestracja zwróciła nierozpoznany identyfikator użytkownika.");
         }
 
         int userIntId = await identityIntIds

@@ -36,7 +36,7 @@ internal static class TerritoryValidator
         if (!voivodeshipExists || district is null || !communeMatches)
         {
             throw new CustomException(
-                "The selected voivodeship, district and commune do not form a valid TERC unit.",
+                "Wybrane województwo, powiat i gmina nie tworzą prawidłowej jednostki TERC.",
                 (IEnumerable<string>?)null,
                 HttpStatusCode.BadRequest);
         }

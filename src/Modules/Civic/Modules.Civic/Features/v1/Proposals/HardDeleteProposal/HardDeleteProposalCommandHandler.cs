@@ -27,7 +27,7 @@ public sealed class HardDeleteProposalCommandHandler(CivicDbContext dbContext)
             .IgnoreQueryFilters()
             .FirstOrDefaultAsync(p => p.Id == command.ProposalId, cancellationToken)
             .ConfigureAwait(false)
-            ?? throw new NotFoundException($"Proposal {command.ProposalId} not found.");
+            ?? throw new NotFoundException($"Nie znaleziono propozycji {command.ProposalId}.");
 
         await dbContext.ProposalApprovals
             .Where(a => a.ProposalId == command.ProposalId)

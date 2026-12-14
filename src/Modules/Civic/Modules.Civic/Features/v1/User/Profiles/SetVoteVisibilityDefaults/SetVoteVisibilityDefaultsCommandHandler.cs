@@ -32,7 +32,7 @@ public sealed class SetVoteVisibilityDefaultsCommandHandler(
         CivicUserProfile profile = await profileResolver
             .LoadTrackedProfileAsync(userId, cancellationToken)
             .ConfigureAwait(false)
-            ?? throw new NotFoundException("Civic profile not found.");
+            ?? throw new NotFoundException("Nie znaleziono profilu użytkownika.");
 
         profile.SetVoteVisibilityDefaults(
             command.ProposalVotesPublicByDefault,

@@ -1,0 +1,17 @@
+# Backend localization: `pl-PL` supported with partial catalogs, Civic messages hardcoded in Polish
+
+The API negotiates UI culture as `en-US` (neutral, ultimate fallback — `SupportedCultures.Default` stays `en-US`), `pt-BR`, and now `pl-PL`; requests without a supported culture resolve to the configured default, set to `pl-PL` in the API's base `appsettings.json`. Being a *supported culture* means the tag is negotiable — it does not mean every catalog is translated into it. Polish catalogs exist only for Core `SharedResources` and `IdentityResources`; every other module catalog falls back to neutral English at runtime, and `CatalogParityTests` tolerates a missing satellite (it fails only on orphan keys or placeholder drift). Identity error descriptions localize in exactly one place — a custom `IdentityErrorDescriber` registered in the Identity module, whose neutral entries reproduce the framework defaults verbatim and whose `Code` values are unchanged — so all eight sites that copy `result.Errors[].Description` into client responses localize without touching the services. The Civic module is the deliberate exception to the catalog model: it has no resource catalog, and its client-visible exception and validation messages are Polish literals at the throw site (79 exception sites and 10 validator messages translated; pre-existing Polish literals untouched). For Civic the client message and the log message are therefore the same Polish text, and Civic messages ignore the negotiated culture entirely — a deliberate extension of ADR-0005's Polish-only product to API messages. Civic API vocabulary follows the backend's existing Polish ("propozycja"), not portal UI labels ("Postulat"). Interpolated dates keep the `{value:O}` ISO format already present in the pre-existing Polish messages; human-friendly date formatting is known debt outside this decision. Email contents remain out of scope (see `.agents/rules/localization.md`).
+
+## Considered Options
+
+- `pl-PL` catalogs for every module up front — rejected: nine upstream catalogs of mostly admin-surface text for a Polish-only product; fallback to English is safe and incremental.
+- Civic messages through the standard pattern (English `Exception.Message` + `.Localized<CivicResources>(...)` + neutral/PL catalog) — rejected in favor of hardcoded literals for minimal change: separation of client message and English log message, an English fallback, and `LocalizedKeyReferenceTests` coverage were consciously traded away.
+- Translating `IdentityError.Description` at each copying site — rejected: eight sites in six flows, with future sites silently leaking English; one describer fixes all of them.
+- Changing `SupportedCultures.Default` to `pl-PL` — rejected: `Default` is the neutral-catalog fallback and the tag `CatalogParityTests` skips; the configured default carries Polish instead.
+
+## Consequences
+
+- Logs of Civic exceptions are Polish, breaking the "logs stay English" rule of `localization.md` for that module only; Shared/Identity localization keeps the separation (English log message, localized client body).
+- A non-Polish client receives Polish Civic messages inside otherwise English/Portuguese responses — accepted as culture-blind by design for this module.
+- New Identity describer keys have no `pt-BR` translation; `pt-BR` requests fall back to the neutral English descriptions.
+- The external docs site/changelog update is a mandatory follow-up after deployment, not part of this change.

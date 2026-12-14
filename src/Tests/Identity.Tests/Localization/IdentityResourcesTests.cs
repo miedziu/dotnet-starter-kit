@@ -54,6 +54,41 @@ public sealed class IdentityResourcesTests
     }
 
     [Fact]
+    public void Every_plPL_key_exists_in_the_neutral_catalog()
+    {
+        var neutral = KeysFor(string.Empty);   // IdentityResources.resx (English / fallback)
+        var pl = KeysFor("pl-PL");                 // IdentityResources.pl-PL.resx
+
+        neutral.ShouldNotBeEmpty();
+        pl.Except(neutral, StringComparer.Ordinal)
+            .OrderBy(k => k, StringComparer.Ordinal)
+            .ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void Known_key_resolves_in_pl_and_differs_from_en()
+    {
+        var localizer = BuildLocalizer();
+        var previous = CultureInfo.CurrentUICulture;
+        try
+        {
+            CultureInfo.CurrentUICulture = new CultureInfo("en-US");
+            var en = localizer["Identity.UserNotFound"];
+
+            CultureInfo.CurrentUICulture = new CultureInfo("pl-PL");
+            var pl = localizer["Identity.UserNotFound"];
+            pl.ResourceNotFound.ShouldBeFalse(
+                "resx did not resolve 'Identity.UserNotFound' for pl-PL — check the .pl-PL catalog manifest name.");
+            pl.Value.ShouldBe("Nie znaleziono użytkownika.");
+            pl.Value.ShouldNotBe(en.Value);
+        }
+        finally
+        {
+            CultureInfo.CurrentUICulture = previous;
+        }
+    }
+
+    [Fact]
     public void Known_key_resolves_and_differs_between_en_and_pt()
     {
         var localizer = BuildLocalizer();

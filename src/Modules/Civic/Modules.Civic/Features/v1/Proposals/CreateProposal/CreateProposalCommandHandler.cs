@@ -27,15 +27,15 @@ public sealed class CreateProposalCommandHandler(
         {
             scopeLevel = ProposalScope.ParseLevel(command.ScopeLevel);
         }
-        catch (ArgumentException ex)
+        catch (ArgumentException)
         {
-            throw new CustomException(ex.Message, (IEnumerable<string>?)null, HttpStatusCode.BadRequest);
+            throw new CustomException($"Nieprawidłowy poziom zakresu propozycji: '{command.ScopeLevel}'.", (IEnumerable<string>?)null, HttpStatusCode.BadRequest);
         }
 
         if (scopeLevel == ProposalScopeLevel.City)
         {
             throw new CustomException(
-                "City-scoped proposals are not available yet.",
+                "Propozycje ograniczone do miasta nie są jeszcze dostępne.",
                 (IEnumerable<string>?)null,
                 HttpStatusCode.BadRequest);
         }
@@ -58,7 +58,7 @@ public sealed class CreateProposalCommandHandler(
         else
         {
             throw new CustomException(
-                $"Unknown proposal type '{command.ProposalType}'.",
+                $"Nieznany typ propozycji '{command.ProposalType}'.",
                 (IEnumerable<string>?)null,
                 HttpStatusCode.BadRequest);
         }
@@ -66,7 +66,7 @@ public sealed class CreateProposalCommandHandler(
         if (proposalType == ProposalType.Dated && command.EndDateUtc is null)
         {
             throw new CustomException(
-                "A dated proposal requires an end date.",
+                "Propozycja „Do określonej daty końcowej” wymaga daty zakończenia.",
                 (IEnumerable<string>?)null,
                 HttpStatusCode.BadRequest);
         }
@@ -77,7 +77,7 @@ public sealed class CreateProposalCommandHandler(
         if (!scopeExists)
         {
             throw new CustomException(
-                "The scoped territory does not exist.",
+                "Wybrane terytorium nie istnieje.",
                 (IEnumerable<string>?)null,
                 HttpStatusCode.BadRequest);
         }
@@ -125,14 +125,14 @@ public sealed class CreateProposalCommandHandler(
                 .LoadTrackedProfileAsync(userId, cancellationToken)
                 .ConfigureAwait(false)
                 ?? throw new CustomException(
-                    "Complete registration before continuing.",
+                    "Dokończ rejestrację, aby kontynuować.",
                     (IEnumerable<string>?)null,
                     HttpStatusCode.BadRequest);
 
             if (!profile.IsRegistrationComplete)
             {
                 throw new CustomException(
-                    "Complete registration before continuing.",
+                    "Dokończ rejestrację, aby kontynuować.",
                     (IEnumerable<string>?)null,
                     HttpStatusCode.BadRequest);
             }
@@ -144,7 +144,7 @@ public sealed class CreateProposalCommandHandler(
                     profile.DistrictCode,
                     profile.CommuneCode))
             {
-                throw new ForbiddenException("You can only create proposals in your own territory scope.");
+                throw new ForbiddenException("Możesz tworzyć propozycje wyłącznie we własnym obszarze terytorialnym.");
             }
 
             DateTime utcNow = DateTime.UtcNow;
@@ -173,7 +173,7 @@ public sealed class CreateProposalCommandHandler(
                     DateTime.UtcNow) is { } allowedAt)
             {
                 throw new CustomException(
-                    $"Because of your reputation, you can create proposals again after {allowedAt:O}.",
+                    $"Ze względu na Twoją reputację będziesz mógł tworzyć propozycje ponownie po {allowedAt:O}.",
                     (IEnumerable<string>?)null,
                     HttpStatusCode.TooManyRequests);
             }

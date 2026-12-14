@@ -25,7 +25,7 @@ public sealed class ReopenProposalCommandHandler(
         Proposal proposal = await dbContext.Proposals
             .FirstOrDefaultAsync(p => p.Id == command.ProposalId, cancellationToken)
             .ConfigureAwait(false)
-            ?? throw new NotFoundException($"Proposal {command.ProposalId} not found.");
+            ?? throw new NotFoundException($"Nie znaleziono propozycji {command.ProposalId}.");
 
         proposal.Reopen();
         await dbContext.SaveChangesAsync(cancellationToken).ConfigureAwait(false);

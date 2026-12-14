@@ -25,7 +25,7 @@ public sealed class GetProposalPublicVotersQueryHandler(
             .ConfigureAwait(false);
         if (!published)
         {
-            throw new NotFoundException($"Proposal {query.ProposalId} not found.");
+            throw new NotFoundException($"Nie znaleziono propozycji {query.ProposalId}.");
         }
 
         List<ProposalPublicVoterDto> voters = await (

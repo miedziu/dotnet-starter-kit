@@ -1,0 +1,343 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Identity.GroupNotFound" xml:space="preserve">
+    <value>Nie znaleziono grupy o identyfikatorze '{0}'.</value>
+  </data>
+  <data name="Identity.UsersNotFound" xml:space="preserve">
+    <value>Nie znaleziono użytkowników: {0}</value>
+  </data>
+  <data name="Identity.GroupNameAlreadyExists" xml:space="preserve">
+    <value>Grupa o nazwie '{0}' już istnieje.</value>
+  </data>
+  <data name="Identity.RolesNotFoundWithIds" xml:space="preserve">
+    <value>Nie znaleziono ról: {0}</value>
+  </data>
+  <data name="Identity.SystemGroupsCannotBeDeleted" xml:space="preserve">
+    <value>Grup systemowych nie można usuwać.</value>
+  </data>
+  <data name="Identity.UserNotMemberOfGroup" xml:space="preserve">
+    <value>Użytkownik '{0}' nie należy do grupy '{1}'.</value>
+  </data>
+  <data name="Identity.CannotRemoveFromDefaultGroup" xml:space="preserve">
+    <value>Nie można usuwać użytkowników z grupy domyślnej.</value>
+  </data>
+  <data name="Identity.SystemGroupsCannotBeModified" xml:space="preserve">
+    <value>Grup systemowych nie można modyfikować.</value>
+  </data>
+  <data name="Identity.RoleNotFound" xml:space="preserve">
+    <value>Nie znaleziono roli.</value>
+  </data>
+  <data name="Identity.RolesNotFound" xml:space="preserve">
+    <value>Nie znaleziono ról.</value>
+  </data>
+  <data name="Identity.SystemRoleCannotBeModified" xml:space="preserve">
+    <value>Ról systemowych nie można modyfikować.</value>
+  </data>
+  <data name="Identity.CannotRenameToSystemRole" xml:space="preserve">
+    <value>Nie można zmienić nazwy roli na nazwę roli systemowej.</value>
+  </data>
+  <data name="Identity.CannotCreateWithSystemRoleName" xml:space="preserve">
+    <value>Nie można utworzyć roli o nazwie roli systemowej.</value>
+  </data>
+  <data name="Identity.SystemRolesCannotBeDeleted" xml:space="preserve">
+    <value>Ról systemowych nie można usuwać.</value>
+  </data>
+  <data name="Identity.SystemRolePermissionsManaged" xml:space="preserve">
+    <value>Uprawnieniami ról systemowych zarządza framework i nie można ich modyfikować.</value>
+  </data>
+  <data name="Identity.OperationFailed" xml:space="preserve">
+    <value>Operacja nie powiodła się.</value>
+  </data>
+  <data name="Identity.NotAnImpersonationSession" xml:space="preserve">
+    <value>Bieżąca sesja nie jest sesją podszywania się (impersonation).</value>
+  </data>
+  <data name="Identity.OriginalActorNotFound" xml:space="preserve">
+    <value>Nie znaleziono oryginalnego użytkownika.</value>
+  </data>
+  <data name="Identity.ImpersonationGrantNotFound" xml:space="preserve">
+    <value>Nie znaleziono uprawnienia do impersonation.</value>
+  </data>
+  <data name="Identity.CrossTenantImpersonationRestricted" xml:space="preserve">
+    <value>Impersonation między tenantami jest ograniczona do operatorów platformy.</value>
+  </data>
+  <data name="Identity.CannotImpersonateYourself" xml:space="preserve">
+    <value>Nie można podszyć się pod samego siebie.</value>
+  </data>
+  <data name="Identity.EndImpersonationFirst" xml:space="preserve">
+    <value>Zakończ bieżącą impersonation przed rozpoczęciem nowej.</value>
+  </data>
+  <data name="Identity.TargetUserNotFound" xml:space="preserve">
+    <value>Nie znaleziono użytkownika docelowego.</value>
+  </data>
+  <data name="Identity.UserNotFound" xml:space="preserve">
+    <value>Nie znaleziono użytkownika.</value>
+  </data>
+  <data name="Identity.UserNotFoundById" xml:space="preserve">
+    <value>Nie znaleziono użytkownika {0}.</value>
+  </data>
+  <data name="Identity.CurrentPasswordIncorrect" xml:space="preserve">
+    <value>Bieżące hasło jest nieprawidłowe.</value>
+  </data>
+  <data name="Identity.FailedToGenerateAuthenticatorKey" xml:space="preserve">
+    <value>Nie udało się wygenerować klucza autentykatora.</value>
+  </data>
+  <data name="Identity.AuthenticatorCodeInvalid" xml:space="preserve">
+    <value>Kod autentykatora jest nieprawidłowy.</value>
+  </data>
+  <data name="Identity.InvalidRefreshToken" xml:space="preserve">
+    <value>Nieprawidłowy token odświeżania.</value>
+  </data>
+  <data name="Identity.SessionRevoked" xml:space="preserve">
+    <value>Sesja została unieważniona.</value>
+  </data>
+  <data name="Identity.AccessTokenSubjectMismatch" xml:space="preserve">
+    <value>Niezgodność podmiotu tokenu dostępu.</value>
+  </data>
+  <data name="Identity.TwoFactorRequired" xml:space="preserve">
+    <value>two_factor_required: Aby dokończyć logowanie, wymagany jest kod autentykatora.</value>
+  </data>
+  <data name="Identity.TwoFactorInvalid" xml:space="preserve">
+    <value>two_factor_invalid: Kod autentykatora jest nieprawidłowy lub wygasł.</value>
+  </data>
+  <data name="Identity.AccountLocked" xml:space="preserve">
+    <value>Konto jest tymczasowo zablokowane z powodu zbyt wielu nieudanych prób logowania. Spróbuj ponownie później.</value>
+  </data>
+  <data name="Identity.RefreshTokenInvalidOrExpired" xml:space="preserve">
+    <value>Token odświeżania jest nieprawidłowy lub wygasł.</value>
+  </data>
+  <data name="Identity.UserDeactivated" xml:space="preserve">
+    <value>Użytkownik jest dezaktywowany.</value>
+  </data>
+  <data name="Identity.EmailNotConfirmed" xml:space="preserve">
+    <value>Adres e-mail nie został potwierdzony.</value>
+  </data>
+  <data name="Identity.TenantDeactivated" xml:space="preserve">
+    <value>Tenant {0} jest dezaktywowany.</value>
+  </data>
+  <data name="Identity.TenantValidityExpired" xml:space="preserve">
+    <value>Okres ważności tenanta {0} wygasł.</value>
+  </data>
+  <data name="Identity.ErrorResettingPassword" xml:space="preserve">
+    <value>Błąd podczas resetowania hasła.</value>
+  </data>
+  <data name="Identity.FailedToChangePassword" xml:space="preserve">
+    <value>Nie udało się zmienić hasła.</value>
+  </data>
+  <data name="Identity.UpdateProfileFailed" xml:space="preserve">
+    <value>Aktualizacja profilu nie powiodła się.</value>
+  </data>
+  <data name="Identity.ProfileChangedSinceLoaded" xml:space="preserve">
+    <value>Profil zmienił się od czasu jego wczytania. Wczytaj go ponownie i zastosuj zmiany jeszcze raz.</value>
+  </data>
+  <data name="Identity.UpdateProfileImageFailed" xml:space="preserve">
+    <value>Aktualizacja zdjęcia profilu nie powiodła się.</value>
+  </data>
+  <data name="Identity.ProfileImageUrlNotAllowed" xml:space="preserve">
+    <value>Ten adres URL obrazu wskazuje na zapisany plik. Wgraj zamiast tego nowy obraz.</value>
+  </data>
+  <data name="Identity.EmailConfirmationError" xml:space="preserve">
+    <value>Wystąpił błąd podczas potwierdzania adresu e-mail.</value>
+  </data>
+  <data name="Identity.EmailConfirmationFailedFor" xml:space="preserve">
+    <value>Wystąpił błąd podczas potwierdzania {0}.</value>
+  </data>
+  <data name="Identity.EmailConfirmed" xml:space="preserve">
+    <value>Twój adres e-mail {0} został potwierdzony. Możesz się teraz zalogować.</value>
+  </data>
+  <data name="Identity.EmailConfirmationFailedWithErrors" xml:space="preserve">
+    <value>Wystąpił błąd podczas potwierdzania adresu e-mail dla {0}: {1}</value>
+  </data>
+  <data name="Identity.EmailAlreadyConfirmed" xml:space="preserve">
+    <value>Adres e-mail dla {0} jest już potwierdzony.</value>
+  </data>
+  <data name="Identity.PhoneConfirmationError" xml:space="preserve">
+    <value>Wystąpił błąd podczas potwierdzania numeru telefonu.</value>
+  </data>
+  <data name="Identity.PhoneConfirmationFailedFor" xml:space="preserve">
+    <value>Wystąpił błąd podczas potwierdzania numeru telefonu {0}.</value>
+  </data>
+  <data name="Identity.EmailClaimRequired" xml:space="preserve">
+    <value>Do zewnętrznego uwierzytelnienia wymagany jest claim adresu e-mail.</value>
+  </data>
+  <data name="Identity.FailedToCreateUserFromPrincipal" xml:space="preserve">
+    <value>Nie udało się utworzyć użytkownika z zewnętrznego konta (principal).</value>
+  </data>
+  <data name="Identity.PasswordsDoNotMatch" xml:space="preserve">
+    <value>Hasła nie są zgodne.</value>
+  </data>
+  <data name="Identity.UnableToRegisterUser" xml:space="preserve">
+    <value>Nie można zarejestrować użytkownika.</value>
+  </data>
+  <data name="Identity.AdminCannotRemoveOwnRole" xml:space="preserve">
+    <value>Administratorzy nie mogą usuwać własnej roli administratora.</value>
+  </data>
+  <data name="Identity.RootAdminCannotBeDemoted" xml:space="preserve">
+    <value>Administratora tenanta głównego (root) nie można zdegradować.</value>
+  </data>
+  <data name="Identity.TenantMustRetainOneAdmin" xml:space="preserve">
+    <value>Tenant musi zachować co najmniej jednego administratora.</value>
+  </data>
+  <data name="Identity.OnlyAdminsCanChangeStatus" xml:space="preserve">
+    <value>Status użytkownika mogą zmieniać wyłącznie administratorzy.</value>
+  </data>
+  <data name="Identity.CannotDeactivateSelf" xml:space="preserve">
+    <value>Użytkownicy nie mogą sami się dezaktywować.</value>
+  </data>
+  <data name="Identity.AdminsCannotBeDeactivated" xml:space="preserve">
+    <value>Administratorów nie można dezaktywować.</value>
+  </data>
+  <data name="Identity.TenantMustHaveActiveAdmin" xml:space="preserve">
+    <value>Tenant musi mieć co najmniej jednego aktywnego administratora.</value>
+  </data>
+  <data name="Identity.ToggleStatusFailed" xml:space="preserve">
+    <value>Zmiana statusu nie powiodła się.</value>
+  </data>
+  <data name="Identity.InvalidCredentials" xml:space="preserve">
+    <value>Nieprawidłowe dane logowania.</value>
+  </data>
+  <data name="Identity.CannotViewOthersSessions" xml:space="preserve">
+    <value>Nie można przeglądać sesji innego użytkownika</value>
+  </data>
+  <data name="Identity.CannotRevokeOthersSession" xml:space="preserve">
+    <value>Nie można unieważniać sesji innego użytkownika</value>
+  </data>
+  <data name="Identity.CannotRevokeOthersSessions" xml:space="preserve">
+    <value>Nie można unieważniać sesji innego użytkownika</value>
+  </data>
+  <data name="Identity.RoleManagerNotResolved" xml:space="preserve">
+    <value>Nie rozwiązano RoleManager&lt;FshRole&gt;. Sprawdź rejestrację Identity.</value>
+  </data>
+  <data name="Identity.RoleStoreNotConfigured" xml:space="preserve">
+    <value>Nie skonfigurowano magazynu ról (Role store). Upewnij się, że dodano .AddRoles&lt;FshRole&gt;() oraz magazyny EF.</value>
+  </data>
+  <data name="Identity.InScopeInitializationOnly" xml:space="preserve">
+    <value>Metoda zastrzeżona do inicjalizacji w zakresie (in-scope)</value>
+  </data>
+  <data name="Identity.PhoneConfirmed" xml:space="preserve">
+    <value>Numer telefonu {0} został pomyślnie potwierdzony.</value>
+  </data>
+  <data name="Identity.Describer.ConcurrencyFailure" xml:space="preserve">
+    <value>Konflikt współbieżności — obiekt został zmieniony.</value>
+  </data>
+  <data name="Identity.Describer.DefaultError" xml:space="preserve">
+    <value>Wystąpił nieznany błąd.</value>
+  </data>
+  <data name="Identity.Describer.DuplicateEmail" xml:space="preserve">
+    <value>Adres e-mail '{0}' jest już zajęty.</value>
+  </data>
+  <data name="Identity.Describer.DuplicateRoleName" xml:space="preserve">
+    <value>Nazwa roli '{0}' jest już zajęta.</value>
+  </data>
+  <data name="Identity.Describer.DuplicateUserName" xml:space="preserve">
+    <value>Nazwa użytkownika '{0}' jest już zajęta.</value>
+  </data>
+  <data name="Identity.Describer.InvalidEmail" xml:space="preserve">
+    <value>Adres e-mail '{0}' jest nieprawidłowy.</value>
+  </data>
+  <data name="Identity.Describer.InvalidRoleName" xml:space="preserve">
+    <value>Nazwa roli '{0}' jest nieprawidłowa.</value>
+  </data>
+  <data name="Identity.Describer.InvalidToken" xml:space="preserve">
+    <value>Nieprawidłowy token.</value>
+  </data>
+  <data name="Identity.Describer.InvalidUserName" xml:space="preserve">
+    <value>Nazwa użytkownika '{0}' jest nieprawidłowa — może zawierać wyłącznie litery i cyfry.</value>
+  </data>
+  <data name="Identity.Describer.LoginAlreadyAssociated" xml:space="preserve">
+    <value>Użytkownik z tym loginem już istnieje.</value>
+  </data>
+  <data name="Identity.Describer.PasswordMismatch" xml:space="preserve">
+    <value>Nieprawidłowe hasło.</value>
+  </data>
+  <data name="Identity.Describer.PasswordRequiresDigit" xml:space="preserve">
+    <value>Hasło musi zawierać co najmniej jedną cyfrę ('0'-'9').</value>
+  </data>
+  <data name="Identity.Describer.PasswordRequiresLower" xml:space="preserve">
+    <value>Hasło musi zawierać co najmniej jedną małą literę ('a'-'z').</value>
+  </data>
+  <data name="Identity.Describer.PasswordRequiresNonAlphanumeric" xml:space="preserve">
+    <value>Hasło musi zawierać co najmniej jeden znak inny niż alfanumeryczny.</value>
+  </data>
+  <data name="Identity.Describer.PasswordRequiresUniqueChars" xml:space="preserve">
+    <value>Hasło musi używać co najmniej {0} różnych znaków.</value>
+  </data>
+  <data name="Identity.Describer.PasswordRequiresUpper" xml:space="preserve">
+    <value>Hasło musi zawierać co najmniej jedną wielką literę ('A'-'Z').</value>
+  </data>
+  <data name="Identity.Describer.PasswordTooShort" xml:space="preserve">
+    <value>Hasło musi mieć co najmniej {0} znaków.</value>
+  </data>
+  <data name="Identity.Describer.RecoveryCodeRedemptionFailed" xml:space="preserve">
+    <value>Nie udało się zrealizować kodu odzyskiwania.</value>
+  </data>
+  <data name="Identity.Describer.UserAlreadyHasPassword" xml:space="preserve">
+    <value>Użytkownik ma już ustawione hasło.</value>
+  </data>
+  <data name="Identity.Describer.UserAlreadyInRole" xml:space="preserve">
+    <value>Użytkownik już należy do roli '{0}'.</value>
+  </data>
+  <data name="Identity.Describer.UserLockoutNotEnabled" xml:space="preserve">
+    <value>Blokada konta nie jest włączona dla tego użytkownika.</value>
+  </data>
+  <data name="Identity.Describer.UserNotInRole" xml:space="preserve">
+    <value>Użytkownik nie należy do roli '{0}'.</value>
+  </data>
+</root>

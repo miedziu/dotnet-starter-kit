@@ -33,21 +33,21 @@ public sealed class CreateCandidateCommandHandler(
             .LoadTrackedProfileAsync(userId, cancellationToken)
             .ConfigureAwait(false)
             ?? throw new CustomException(
-                "Complete registration before continuing.",
+                "Dokończ rejestrację, aby kontynuować.",
                 (IEnumerable<string>?)null,
                 HttpStatusCode.BadRequest);
 
         if (!profile.IsRegistrationComplete)
         {
             throw new CustomException(
-                "Complete registration before continuing.",
+                "Dokończ rejestrację, aby kontynuować.",
                 (IEnumerable<string>?)null,
                 HttpStatusCode.BadRequest);
         }
 
         ElectionDefinition currentElection = CivicElections.CurrentAt(DateTimeOffset.UtcNow)
             ?? throw new CustomException(
-                "No election is currently scheduled.",
+                "Nie zaplanowano obecnie żadnych wyborów.",
                 (IEnumerable<string>?)null,
                 HttpStatusCode.BadRequest);
 
@@ -61,14 +61,14 @@ public sealed class CreateCandidateCommandHandler(
         if (alreadyExists)
         {
             throw new CustomException(
-                "You already have a candidate profile for this election.",
+                "Masz już profil kandydata w tej kadencji wyborczej.",
                 (IEnumerable<string>?)null,
                 HttpStatusCode.Conflict);
         }
 
         Guid electoralDistrictId = profile.ElectoralDistrictId
             ?? throw new CustomException(
-                "Your territory does not resolve to an electoral district yet.",
+                "Twoje terytorium nie jest jeszcze przypisane do okręgu wyborczego.",
                 (IEnumerable<string>?)null,
                 HttpStatusCode.BadRequest);
 

@@ -1,0 +1,265 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Error.Validation" xml:space="preserve">
+    <value>Wystąpił jeden lub więcej błędów walidacji.</value>
+  </data>
+  <data name="Error.Validation.Detail" xml:space="preserve">
+    <value>Wystąpił jeden lub więcej błędów walidacji.</value>
+  </data>
+  <data name="Error.Unauthorized" xml:space="preserve">
+    <value>Brak autoryzacji</value>
+  </data>
+  <data name="Error.AuthenticationRequired" xml:space="preserve">
+    <value>Aby uzyskać dostęp do tego zasobu, wymagane jest uwierzytelnienie.</value>
+  </data>
+  <data name="Error.NotFound" xml:space="preserve">
+    <value>Nie znaleziono</value>
+  </data>
+  <data name="Error.BadRequest" xml:space="preserve">
+    <value>Nieprawidłowe żądanie</value>
+  </data>
+  <data name="Error.Conflict" xml:space="preserve">
+    <value>Konflikt</value>
+  </data>
+  <data name="Error.PreconditionFailed" xml:space="preserve">
+    <value>Warunek wstępny niespełniony</value>
+  </data>
+  <data name="Frontend.OriginNotAllowed" xml:space="preserve">
+    <value>Żądanie pochodzi z niedozwolonego źródła (Origin).</value>
+  </data>
+  <data name="Idempotency.RequestInProgress" xml:space="preserve">
+    <value>Żądanie z tym kluczem idempotencji (Idempotency-Key) jest już przetwarzane. Spróbuj ponownie za chwilę.</value>
+  </data>
+  <data name="Error.Forbidden" xml:space="preserve">
+    <value>Dostęp zabroniony</value>
+  </data>
+  <data name="Error.NoCurrentUser" xml:space="preserve">
+    <value>Brak uwierzytelnionego użytkownika.</value>
+  </data>
+  <data name="Error.InvalidTenant" xml:space="preserve">
+    <value>Nieprawidłowy lub brakujący tenant.</value>
+  </data>
+  <data name="Error.TenantContextRequired" xml:space="preserve">
+    <value>Wymagany jest kontekst tenanta.</value>
+  </data>
+  <data name="Error.Unexpected" xml:space="preserve">
+    <value>Wystąpił nieoczekiwany błąd</value>
+  </data>
+  <data name="Error.Unexpected.Detail" xml:space="preserve">
+    <value>Wystąpił nieoczekiwany błąd. Spróbuj ponownie później.</value>
+  </data>
+  <data name="Error.AppBoundary" xml:space="preserve">
+    <value>Granica aplikacji</value>
+  </data>
+  <data name="Error.AppBoundary.Detail" xml:space="preserve">
+    <value>Konta SuperAdmin muszą korzystać z aplikacji administracyjnej. Zaloguj się tam zamiast w panelu tenanta.</value>
+  </data>
+  <data name="Error.AuthenticationFailed" xml:space="preserve">
+    <value>Uwierzytelnienie nie powiodło się.</value>
+  </data>
+  <data name="Error.ForbiddenAccess" xml:space="preserve">
+    <value>Dostęp niedozwolony.</value>
+  </data>
+  <data name="Storage.QuotaExceeded" xml:space="preserve">
+    <value>Przekroczono limit magazynu ({0}/{1} bajtów).</value>
+  </data>
+  <data name="Validation.ImpersonationTakeRange" xml:space="preserve">
+    <value>Parametr Take musi mieścić się w przedziale od 1 do {0}.</value>
+  </data>
+  <data name="Validation.ImpersonationDurationRange" xml:space="preserve">
+    <value>Czas trwania musi mieścić się w przedziale od 1 do {0} minut.</value>
+  </data>
+  <data name="Validation.AllowedExtensions" xml:space="preserve">
+    <value>Dozwolone są tylko następujące rozszerzenia: {0}</value>
+  </data>
+  <data name="Validation.MaxFileSize" xml:space="preserve">
+    <value>Rozmiar pliku musi być &lt;= {0} MB.</value>
+  </data>
+  <data name="Validation.FileContentMismatch" xml:space="preserve">
+    <value>Zawartość pliku nie odpowiada rozszerzeniu {0}.</value>
+  </data>
+  <data name="Validation.ImageUrlInvalid" xml:space="preserve">
+    <value>Adres URL obrazu musi być adresem http(s) albo ścieżką względną serwera.</value>
+  </data>
+  <data name="Jobs.DatabaseOptionsNotFound" xml:space="preserve">
+    <value>Nie znaleziono opcji bazy danych.</value>
+  </data>
+  <data name="Jobs.UnsupportedStorageProvider" xml:space="preserve">
+    <value>Dostawca magazynu Hangfire {0} nie jest obsługiwany.</value>
+  </data>
+  <data name="Validation.UserIdRequired" xml:space="preserve">
+    <value>Identyfikator użytkownika jest wymagany.</value>
+  </data>
+  <data name="Validation.ImageUploadDeleteConflict" xml:space="preserve">
+    <value>Nie można jednocześnie wgrać nowego obrazu i usunąć bieżącego.</value>
+  </data>
+  <data name="Validation.UnsupportedLocale" xml:space="preserve">
+    <value>Nieobsługiwana kultura.</value>
+  </data>
+  <data name="Validation.GroupIdRequired" xml:space="preserve">
+    <value>Identyfikator grupy jest wymagany.</value>
+  </data>
+  <data name="Validation.AtLeastOneUserIdRequired" xml:space="preserve">
+    <value>Wymagany jest co najmniej jeden identyfikator użytkownika.</value>
+  </data>
+  <data name="Validation.UserIdsNotEmptyOrWhitespace" xml:space="preserve">
+    <value>Identyfikatory użytkowników nie mogą być puste ani składać się wyłącznie z białych znaków.</value>
+  </data>
+  <data name="Validation.GroupNameRequired" xml:space="preserve">
+    <value>Nazwa grupy jest wymagana.</value>
+  </data>
+  <data name="Validation.GroupNameMaxLength" xml:space="preserve">
+    <value>Nazwa grupy nie może przekraczać 256 znaków.</value>
+  </data>
+  <data name="Validation.DescriptionMaxLength" xml:space="preserve">
+    <value>Opis nie może przekraczać 1024 znaków.</value>
+  </data>
+  <data name="Validation.RoleIdRequired" xml:space="preserve">
+    <value>Identyfikator roli jest wymagany.</value>
+  </data>
+  <data name="Validation.RoleNameRequired" xml:space="preserve">
+    <value>Nazwa roli jest wymagana.</value>
+  </data>
+  <data name="Validation.PageNumberMinimum" xml:space="preserve">
+    <value>Numer strony musi być większy lub równy 1.</value>
+  </data>
+  <data name="Validation.PageNumberRange" xml:space="preserve">
+    <value>Numer strony musi mieścić się w przedziale od 1 do {0}.</value>
+  </data>
+  <data name="Validation.PageSizeMinimum" xml:space="preserve">
+    <value>Rozmiar strony musi być większy lub równy 1.</value>
+  </data>
+  <data name="Validation.PageSizeRange" xml:space="preserve">
+    <value>Rozmiar strony musi mieścić się w przedziale od 1 do 100.</value>
+  </data>
+  <data name="Validation.SortMaxLength" xml:space="preserve">
+    <value>Wyrażenie sortowania nie może przekraczać 200 znaków.</value>
+  </data>
+  <data name="Validation.SessionIdRequired" xml:space="preserve">
+    <value>Identyfikator sesji jest wymagany.</value>
+  </data>
+  <data name="Validation.ReasonMaxLength" xml:space="preserve">
+    <value>Powód nie może przekraczać 500 znaków.</value>
+  </data>
+  <data name="Validation.UserRolesRequired" xml:space="preserve">
+    <value>Lista ról użytkownika jest wymagana.</value>
+  </data>
+  <data name="Validation.ConfirmationCodeRequired" xml:space="preserve">
+    <value>Kod potwierdzenia jest wymagany.</value>
+  </data>
+  <data name="Validation.TenantRequired" xml:space="preserve">
+    <value>Tenant jest wymagany.</value>
+  </data>
+  <data name="Validation.CurrentPasswordRequired" xml:space="preserve">
+    <value>Bieżące hasło jest wymagane.</value>
+  </data>
+  <data name="Validation.NewPasswordRequired" xml:space="preserve">
+    <value>Nowe hasło jest wymagane.</value>
+  </data>
+  <data name="Validation.NewPasswordMustDiffer" xml:space="preserve">
+    <value>Nowe hasło musi różnić się od bieżącego hasła.</value>
+  </data>
+  <data name="Validation.PasswordRecentlyUsed" xml:space="preserve">
+    <value>To hasło było ostatnio używane. Wybierz inne hasło.</value>
+  </data>
+  <data name="Validation.PasswordsDoNotMatch" xml:space="preserve">
+    <value>Hasła nie są zgodne.</value>
+  </data>
+  <data name="Validation.FirstNameRequired" xml:space="preserve">
+    <value>Imię jest wymagane.</value>
+  </data>
+  <data name="Validation.FirstNameMaxLength" xml:space="preserve">
+    <value>Imię nie może przekraczać 100 znaków.</value>
+  </data>
+  <data name="Validation.LastNameRequired" xml:space="preserve">
+    <value>Nazwisko jest wymagane.</value>
+  </data>
+  <data name="Validation.LastNameMaxLength" xml:space="preserve">
+    <value>Nazwisko nie może przekraczać 100 znaków.</value>
+  </data>
+  <data name="Validation.EmailRequired" xml:space="preserve">
+    <value>Adres e-mail jest wymagany.</value>
+  </data>
+  <data name="Validation.EmailInvalid" xml:space="preserve">
+    <value>Wymagany jest prawidłowy adres e-mail.</value>
+  </data>
+  <data name="Validation.UsernameRequired" xml:space="preserve">
+    <value>Nazwa użytkownika jest wymagana.</value>
+  </data>
+  <data name="Validation.UsernameMinLength" xml:space="preserve">
+    <value>Nazwa użytkownika musi mieć co najmniej 3 znaki.</value>
+  </data>
+  <data name="Validation.UsernameMaxLength" xml:space="preserve">
+    <value>Nazwa użytkownika nie może przekraczać 50 znaków.</value>
+  </data>
+  <data name="Validation.PasswordRequired" xml:space="preserve">
+    <value>Hasło jest wymagane.</value>
+  </data>
+  <data name="Validation.PasswordMinLength" xml:space="preserve">
+    <value>Hasło musi mieć co najmniej 6 znaków.</value>
+  </data>
+  <data name="Validation.PasswordConfirmationRequired" xml:space="preserve">
+    <value>Potwierdzenie hasła jest wymagane.</value>
+  </data>
+  <data name="Validation.PhoneNumberMaxLength" xml:space="preserve">
+    <value>Numer telefonu nie może przekraczać 20 znaków.</value>
+  </data>
+</root>

@@ -12,7 +12,7 @@ public sealed class CompleteRegistrationCommandValidator : AbstractValidator<Com
             .NotEmpty()
             .Length(3, 30)
             .Matches("^[a-zA-Z0-9._-]+$")
-            .WithMessage("Use letters, digits, dot, dash or underscore only.");
+            .WithMessage("Używaj wyłącznie liter, cyfr, kropki, myślnika lub podkreślenia.");
         RuleFor(x => x.FirstName).NotEmpty().MaximumLength(100);
         RuleFor(x => x.LastName).NotEmpty().MaximumLength(100);
         RuleFor(x => x.PhoneNumber).MaximumLength(32);

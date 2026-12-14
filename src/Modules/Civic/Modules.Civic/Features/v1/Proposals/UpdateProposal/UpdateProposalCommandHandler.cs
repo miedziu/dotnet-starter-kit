@@ -30,7 +30,7 @@ public sealed class UpdateProposalCommandHandler(
         Proposal proposal = await dbContext.Proposals
             .FirstOrDefaultAsync(p => p.Id == command.ProposalId, cancellationToken)
             .ConfigureAwait(false)
-            ?? throw new NotFoundException($"Proposal {command.ProposalId} not found.");
+            ?? throw new NotFoundException($"Nie znaleziono propozycji {command.ProposalId}.");
 
         CivicUserProfile? viewer = await ProposalModeration
             .LoadViewerAsync(dbContext, profileResolver, currentUser, tracked: false, cancellationToken)
@@ -46,7 +46,7 @@ public sealed class UpdateProposalCommandHandler(
 
         if (!canEdit)
         {
-            throw new ForbiddenException("You cannot edit this proposal.");
+            throw new ForbiddenException("Nie możesz edytować tej propozycji.");
         }
 
         static string NormalizeTitle(string title)

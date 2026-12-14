@@ -124,3 +124,7 @@ _Avoid_: User 0, system user, anonymous account
 **Document acceptance**:
 A **Registered user**'s recorded acceptance of a specific version of the terms and privacy policy, captured at registration; for changes notified by email, continued use counts instead.
 _Avoid_: Consent (no marketing consent exists), checkbox
+
+**Supported culture**:
+A specific culture tag (such as `pl-PL`) the API will negotiate for a request. Being supported says nothing about translation coverage: a message with no translation into that culture falls back to English.
+_Avoid_: Fully translated language, available language unqualified

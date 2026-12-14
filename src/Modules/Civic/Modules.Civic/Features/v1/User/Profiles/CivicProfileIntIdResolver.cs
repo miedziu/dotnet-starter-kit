@@ -105,7 +105,7 @@ internal sealed class CivicProfileIntIdResolver(
                 .ConfigureAwait(false);
 
         return intId ?? throw new CustomException(
-            "Complete registration before continuing.",
+            "Dokończ rejestrację, aby kontynuować.",
             (IEnumerable<string>?)null,
             HttpStatusCode.BadRequest);
     }

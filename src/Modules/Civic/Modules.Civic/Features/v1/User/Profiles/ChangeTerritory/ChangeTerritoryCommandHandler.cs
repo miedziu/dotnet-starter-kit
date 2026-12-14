@@ -36,18 +36,18 @@ public sealed class ChangeTerritoryCommandHandler(
         Guid userId = currentUser.GetUserId();
         if (userId == Guid.Empty)
         {
-            throw new UnauthorizedException("Changing your territory requires a signed-in account.");
+            throw new UnauthorizedException("Zmiana terytorium wymaga zalogowanego konta.");
         }
 
         CivicUserProfile profile = await profileResolver
             .LoadTrackedProfileAsync(userId, cancellationToken)
             .ConfigureAwait(false)
-            ?? throw new NotFoundException("Civic profile not found.");
+            ?? throw new NotFoundException("Nie znaleziono profilu użytkownika.");
 
         if (!profile.IsRegistrationComplete)
         {
             throw new CustomException(
-                "Complete registration before continuing.",
+                "Dokończ rejestrację, aby kontynuować.",
                 (IEnumerable<string>?)null,
                 HttpStatusCode.BadRequest);
         }
@@ -74,7 +74,7 @@ public sealed class ChangeTerritoryCommandHandler(
         if (AddressChangeEvaluator.BlockedUntil(profile, now) is { } blockedUntil)
         {
             throw new CustomException(
-                $"Address changes are blocked until {blockedUntil:O}.",
+                $"Zmiana adresu jest zablokowana do {blockedUntil:O}.",
                 (IEnumerable<string>?)null,
                 HttpStatusCode.TooManyRequests);
         }

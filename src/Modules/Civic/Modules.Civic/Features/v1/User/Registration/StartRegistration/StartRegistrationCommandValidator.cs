@@ -10,7 +10,7 @@ public sealed class StartRegistrationCommandValidator : AbstractValidator<StartR
         RuleFor(x => x.Email).NotEmpty().EmailAddress().MaximumLength(256);
         RuleFor(x => x.Password).NotEmpty().MinimumLength(8).MaximumLength(128);
         RuleFor(x => x.ConfirmPassword).Equal(x => x.Password)
-            .WithMessage("Passwords do not match.");
+            .WithMessage("Hasła nie są zgodne.");
         RuleFor(x => x.TermsAccepted)
             .Equal(true)
             .WithMessage("Musisz zaakceptować regulamin, aby założyć konto.");

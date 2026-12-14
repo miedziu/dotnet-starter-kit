@@ -26,7 +26,7 @@ public sealed class RestoreProposalCommandHandler(
             .IgnoreQueryFilters()
             .FirstOrDefaultAsync(p => p.Id == command.ProposalId, cancellationToken)
             .ConfigureAwait(false)
-            ?? throw new NotFoundException($"Proposal {command.ProposalId} not found.");
+            ?? throw new NotFoundException($"Nie znaleziono propozycji {command.ProposalId}.");
 
         CivicUserProfile? viewer = await ProposalModeration
             .LoadViewerAsync(dbContext, profileResolver, currentUser, tracked: false, cancellationToken)
@@ -35,7 +35,7 @@ public sealed class RestoreProposalCommandHandler(
 
         if (!isAdmin && !ProposalModeration.IsModerator(viewer))
         {
-            throw new ForbiddenException("Only moderators and admins can restore proposals.");
+            throw new ForbiddenException("Propozycje mogą przywracać wyłącznie moderatorzy i administratorzy.");
         }
 
         proposal.Restore();

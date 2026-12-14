@@ -36,7 +36,7 @@ internal static class CandidateSentimentSupport
         return await query
             .FirstOrDefaultAsync(c => c.Id == candidateId, cancellationToken)
             .ConfigureAwait(false)
-            ?? throw new NotFoundException($"Candidate {candidateId} was not found.");
+            ?? throw new NotFoundException($"Nie znaleziono kandydata {candidateId}.");
     }
 
     /// <summary>Sentiment can be cast only on an active candidate of the current election.</summary>

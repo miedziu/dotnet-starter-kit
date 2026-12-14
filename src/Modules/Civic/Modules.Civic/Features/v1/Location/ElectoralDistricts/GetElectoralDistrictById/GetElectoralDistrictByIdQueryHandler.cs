@@ -31,6 +31,6 @@ public sealed class GetElectoralDistrictByIdQueryHandler(CivicDbContext dbContex
                 dbContext.Candidates.Count(r => r.ElectoralDistrictId == d.Id && r.IsActive && r.ElectionId == currentElectionId)))
             .FirstOrDefaultAsync(cancellationToken)
             .ConfigureAwait(false)
-            ?? throw new NotFoundException($"Electoral district {query.ElectoralDistrictId} not found.");
+            ?? throw new NotFoundException($"Nie znaleziono okręgu wyborczego {query.ElectoralDistrictId}.");
     }
 }

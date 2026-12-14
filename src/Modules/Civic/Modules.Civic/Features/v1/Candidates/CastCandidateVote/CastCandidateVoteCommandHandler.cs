@@ -28,21 +28,21 @@ public sealed class CastCandidateVoteCommandHandler(
             .LoadTrackedProfileAsync(userId, cancellationToken)
             .ConfigureAwait(false)
             ?? throw new CustomException(
-                "Complete registration before continuing.",
+                "Dokończ rejestrację, aby kontynuować.",
                 (IEnumerable<string>?)null,
                 HttpStatusCode.BadRequest);
 
         if (!profile.IsRegistrationComplete)
         {
             throw new CustomException(
-                "Complete registration before continuing.",
+                "Dokończ rejestrację, aby kontynuować.",
                 (IEnumerable<string>?)null,
                 HttpStatusCode.BadRequest);
         }
 
         ElectionDefinition currentElection = CivicElections.CurrentAt(DateTimeOffset.UtcNow)
             ?? throw new CustomException(
-                "No election is currently scheduled.",
+                "Nie zaplanowano obecnie żadnych wyborów.",
                 (IEnumerable<string>?)null,
                 HttpStatusCode.BadRequest);
 
@@ -50,11 +50,11 @@ public sealed class CastCandidateVoteCommandHandler(
             .AsNoTracking()
             .FirstOrDefaultAsync(c => c.Id == command.CandidateId, cancellationToken)
             .ConfigureAwait(false)
-            ?? throw new NotFoundException($"Candidate {command.CandidateId} was not found.");
+            ?? throw new NotFoundException($"Nie znaleziono kandydata {command.CandidateId}.");
 
         if (!candidate.IsActive || candidate.ElectionId != currentElection.Id)
         {
-            throw new NotFoundException($"Candidate {command.CandidateId} was not found.");
+            throw new NotFoundException($"Nie znaleziono kandydata {command.CandidateId}.");
         }
 
         if (profile.ElectoralDistrictId is null

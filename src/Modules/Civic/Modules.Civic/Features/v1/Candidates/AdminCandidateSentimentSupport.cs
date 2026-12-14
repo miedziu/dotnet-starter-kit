@@ -21,7 +21,7 @@ internal static class AdminCandidateSentimentSupport
         return await dbContext.CandidateSentimentVotes
             .FirstOrDefaultAsync(r => r.Id == sentimentId, cancellationToken)
             .ConfigureAwait(false)
-            ?? throw new NotFoundException($"Candidate sentiment {sentimentId} was not found.");
+            ?? throw new NotFoundException($"Nie znaleziono sentymentu kandydata {sentimentId}.");
     }
 
     /// <summary>Charges the one-off −5 abuse penalty when the row still owes it.</summary>

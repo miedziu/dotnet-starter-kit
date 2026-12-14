@@ -20,5 +20,5 @@ public static class SupportedCultures
     /// Ordinal on purpose — a wrong-case tag is a client bug, not a variant.
     /// </summary>
     public static readonly FrozenSet<string> Tags =
-        new[] { "en-US", "pt-BR" }.ToFrozenSet(StringComparer.Ordinal);
+        new[] { "en-US", "pt-BR", "pl-PL" }.ToFrozenSet(StringComparer.Ordinal);
 }

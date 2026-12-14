@@ -22,6 +22,6 @@ public sealed class GetCommuneByCodeQueryHandler(CivicDbContext dbContext)
             .Select(c => new CommuneDto(c.Id, c.DistrictCode, c.Name, c.Type))
             .FirstOrDefaultAsync(cancellationToken)
             .ConfigureAwait(false)
-            ?? throw new NotFoundException($"Commune {query.Code} not found.");
+            ?? throw new NotFoundException($"Nie znaleziono gminy {query.Code}.");
     }
 }

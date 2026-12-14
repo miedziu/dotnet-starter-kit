@@ -23,7 +23,7 @@ public sealed class SetProposalVoteCommandHandler(CivicDbContext dbContext, ICur
         if (userId == Guid.Empty)
         {
             throw new CustomException(
-                "Voting requires an authenticated user.",
+                "Głosowanie wymaga zalogowanego konta.",
                 (IEnumerable<string>?)null,
                 HttpStatusCode.Unauthorized);
         }
@@ -31,12 +31,12 @@ public sealed class SetProposalVoteCommandHandler(CivicDbContext dbContext, ICur
         Proposal proposal = await dbContext.Proposals
             .FirstOrDefaultAsync(d => d.Id == command.ProposalId, cancellationToken)
             .ConfigureAwait(false)
-            ?? throw new NotFoundException($"Proposal {command.ProposalId} not found.");
+            ?? throw new NotFoundException($"Nie znaleziono propozycji {command.ProposalId}.");
 
         if (!proposal.IsPublished)
         {
             throw new CustomException(
-                "This proposal is not published yet.",
+                "Ta propozycja nie została jeszcze opublikowana.",
                 (IEnumerable<string>?)null,
                 HttpStatusCode.Conflict);
         }
@@ -45,21 +45,21 @@ public sealed class SetProposalVoteCommandHandler(CivicDbContext dbContext, ICur
             .LoadTrackedProfileAsync(userId, cancellationToken)
             .ConfigureAwait(false)
             ?? throw new CustomException(
-                "Complete registration before continuing.",
+                "Dokończ rejestrację, aby kontynuować.",
                 (IEnumerable<string>?)null,
                 HttpStatusCode.BadRequest);
 
         if (!profile.IsRegistrationComplete)
         {
             throw new CustomException(
-                "Complete registration before continuing.",
+                "Dokończ rejestrację, aby kontynuować.",
                 (IEnumerable<string>?)null,
                 HttpStatusCode.BadRequest);
         }
 
         if (!ProposalScope.Includes(proposal, profile))
         {
-            throw new ForbiddenException("You can only vote on proposals in your own territory scope.");
+            throw new ForbiddenException("Możesz głosować wyłącznie na propozycje z własnego obszaru terytorialnego.");
         }
 
         int userIntId = profile.Id;
@@ -77,7 +77,7 @@ public sealed class SetProposalVoteCommandHandler(CivicDbContext dbContext, ICur
             if (!proposal.IsOpenAt(now))
             {
                 throw new CustomException(
-                    "Voting on this proposal is closed.",
+                    "Głosowanie nad tą propozycją zostało zamknięte.",
                     (IEnumerable<string>?)null,
                     HttpStatusCode.Conflict);
             }

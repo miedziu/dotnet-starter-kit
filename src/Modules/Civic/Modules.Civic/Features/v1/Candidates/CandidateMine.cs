@@ -15,7 +15,7 @@ internal static class CandidateMine
     {
         return CivicElections.CurrentAt(DateTimeOffset.UtcNow)
             ?? throw new CustomException(
-                "No election is currently scheduled.",
+                "Nie zaplanowano obecnie żadnych wyborów.",
                 (IEnumerable<string>?)null,
                 HttpStatusCode.BadRequest);
     }
@@ -31,14 +31,14 @@ internal static class CandidateMine
             .LoadTrackedProfileAsync(userId, cancellationToken)
             .ConfigureAwait(false)
             ?? throw new CustomException(
-                "Complete registration before continuing.",
+                "Dokończ rejestrację, aby kontynuować.",
                 (IEnumerable<string>?)null,
                 HttpStatusCode.BadRequest);
 
         if (!profile.IsRegistrationComplete)
         {
             throw new CustomException(
-                "Complete registration before continuing.",
+                "Dokończ rejestrację, aby kontynuować.",
                 (IEnumerable<string>?)null,
                 HttpStatusCode.BadRequest);
         }
@@ -62,7 +62,7 @@ internal static class CandidateMine
         }
 
         return await query.FirstOrDefaultAsync(cancellationToken).ConfigureAwait(false)
-            ?? throw new NotFoundException("You have no candidate profile for this election.");
+            ?? throw new NotFoundException("Nie masz profilu kandydata w tej kadencji wyborczej.");
     }
 
     public static void ThrowIfElectionEnded(string electionId)
@@ -70,7 +70,7 @@ internal static class CandidateMine
         if (CivicElections.IsEnded(electionId, DateTimeOffset.UtcNow))
         {
             throw new CustomException(
-                "This election has ended; candidacies are frozen for retrospection.",
+                "Ta kadencja wyborcza dobiegła końca; kandydatury są zamrożone do celów retrospekcji.",
                 (IEnumerable<string>?)null,
                 HttpStatusCode.Conflict);
         }

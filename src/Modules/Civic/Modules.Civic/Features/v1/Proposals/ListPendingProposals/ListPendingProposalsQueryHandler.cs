@@ -33,7 +33,7 @@ public sealed class ListPendingProposalsQueryHandler(
 
         if (!currentUser.IsAuthenticated())
         {
-            throw new UnauthorizedException("Listing pending proposals requires a signed-in account.");
+            throw new UnauthorizedException("Wyświetlanie propozycji oczekujących wymaga zalogowanego konta.");
         }
 
         CivicUserProfile? viewer = await ProposalModeration

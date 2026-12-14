@@ -23,11 +23,11 @@ public sealed class PostChatMessageCommandHandler(
         ChatRoomContext room = await resolver
             .ResolveAsync(command.Kind, command.Id, cancellationToken)
             .ConfigureAwait(false)
-            ?? throw new NotFoundException($"Chat room {command.Kind}/{command.Id} was not found.");
+            ?? throw new NotFoundException($"Nie znaleziono pokoju czatu {command.Kind}/{command.Id}.");
 
         if (!room.CanPost)
         {
-            throw new ForbiddenException("You can only post in your own unit's chat.");
+            throw new ForbiddenException("Możesz pisać wyłącznie na czacie własnej jednostki.");
         }
 
         ChatAppendResult result = store.TryAppend(

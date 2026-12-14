@@ -20,17 +20,17 @@ internal static class RegistrationGuard
         Guid userId = currentUser.GetUserId();
         if (userId == Guid.Empty)
         {
-            throw new UnauthorizedException("Registration requires a signed-in account.");
+            throw new UnauthorizedException("Rejestracja wymaga zalogowanego konta.");
         }
 
         CivicUserProfile profile = await profileResolver
             .LoadTrackedProfileAsync(userId, cancellationToken)
             .ConfigureAwait(false)
-            ?? throw new NotFoundException("Registration has not been started for this account.");
+            ?? throw new NotFoundException("Rejestracja nie została rozpoczęta dla tego konta.");
 
         if (!profile.IsTokenValid(registrationToken, DateTime.UtcNow))
         {
-            throw new UnauthorizedException("The registration token is invalid or has expired.");
+            throw new UnauthorizedException("Token rejestracji jest nieprawidłowy lub wygasł.");
         }
 
         return profile;

@@ -29,6 +29,8 @@ public sealed class SharedResourcesLocalizationTests
     [InlineData("pt-BR", "Não encontrado")]   // specific pt-BR resolves directly
     [InlineData("pt", "Not Found")]           // bare pt has no catalog -> neutral English
     [InlineData("pt-PT", "Not Found")]         // unsupported variant -> neutral English, NOT pt-BR
+    [InlineData("pl-PL", "Nie znaleziono")]   // specific pl-PL resolves directly
+    [InlineData("pl", "Not Found")]            // bare pl has no catalog -> neutral English
     [InlineData("en-US", "Not Found")]        // en-US falls back to the neutral (default) catalog
     public void Localizer_resolves_error_key_per_culture(string culture, string expected)
     {

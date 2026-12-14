@@ -31,7 +31,7 @@ public sealed class CompleteRegistrationCommandHandler(
         if (profile.DistrictCode is null || profile.CommuneCode is null)
         {
             throw new CustomException(
-                "Choose a voivodeship, district and commune before finishing registration.",
+                "Wybierz województwo, powiat i gminę przed zakończeniem rejestracji.",
                 (IEnumerable<string>?)null,
                 HttpStatusCode.BadRequest);
         }
@@ -45,7 +45,7 @@ public sealed class CompleteRegistrationCommandHandler(
         if (handleTaken)
         {
             throw new CustomException(
-                $"The username '{handle}' is already taken.",
+                $"Nazwa użytkownika '{handle}' jest już zajęta.",
                 (IEnumerable<string>?)null,
                 HttpStatusCode.Conflict);
         }

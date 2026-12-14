@@ -54,6 +54,18 @@ public sealed class SharedResourcesKeyParityTests
             .ShouldBeEmpty();
     }
 
+    [Fact]
+    public void Every_plPL_key_exists_in_the_neutral_catalog()
+    {
+        var neutral = KeysFor(string.Empty);   // SharedResources.resx (English / fallback)
+        var pl = KeysFor("pl-PL");                 // SharedResources.pl-PL.resx
+
+        neutral.ShouldNotBeEmpty();
+        pl.Except(neutral, StringComparer.Ordinal)
+            .OrderBy(k => k, StringComparer.Ordinal)
+            .ShouldBeEmpty();
+    }
+
     // Matching keys are not enough. A translation that drops {0}, or renumbers it, either
     // swallows the argument or throws FormatException at the point the message is built —
     // and neither shows up as a missing key.
@@ -73,6 +85,27 @@ public sealed class SharedResourcesKeyParityTests
             })
             .Where(x => !string.Equals(x.Neutral, x.PtBR, StringComparison.Ordinal))
             .Select(x => $"{x.Key}: neutral [{x.Neutral}] vs pt-BR [{x.PtBR}]")
+            .ToList();
+
+        divergent.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void Neutral_and_plPL_messages_take_the_same_arguments()
+    {
+        var neutral = EntriesFor(string.Empty);
+        var pl = EntriesFor("pl-PL");
+
+        var divergent = neutral
+            .Where(entry => pl.ContainsKey(entry.Key))
+            .Select(entry => new
+            {
+                entry.Key,
+                Neutral = PlaceholderSignature(entry.Value),
+                PlPL = PlaceholderSignature(pl[entry.Key]),
+            })
+            .Where(x => !string.Equals(x.Neutral, x.PlPL, StringComparison.Ordinal))
+            .Select(x => $"{x.Key}: neutral [{x.Neutral}] vs pl-PL [{x.PlPL}]")
             .ToList();
 
         divergent.ShouldBeEmpty();

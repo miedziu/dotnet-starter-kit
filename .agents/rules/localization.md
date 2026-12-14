@@ -10,6 +10,8 @@
 
 `SupportedCultures.Tags` is **specific tags only**, no neutrals. A request asking for a bare `pt`, or for an unsupported variant like `pt-PT`, resolves to the configured default rather than being served a language it was not translated into. The React apps canonicalize variants onto supported tags (`CANON` in `clients/*/src/i18n.ts`) before calling the API, so app traffic is unaffected; a hand-rolled client sending bare `pt` gets the default. Adding a language means: add its specific tag to `Tags`, add a `*.{tag}.resx` per catalog, add its JSON catalogs to both apps, and remove it from `CANON` if it was being folded into another tag.
 
+**`pl-PL` exception (ADR-0009):** `pl-PL` is a supported tag whose "per catalog" step is intentionally partial — Polish satellites exist only for Core `SharedResources` and `IdentityResources` (fully translated, including the Identity error-describer keys); every other catalog falls back to neutral English, which `CatalogParityTests` permits. `SupportedCultures.Default` stays `en-US` (neutral fallback + the tag parity tests skip); the Polish default for anonymous/unsupported requests comes from `LocalizationOptions:DefaultCulture = "pl-PL"` in the API's base `appsettings.json`. Portal traffic needs no `CANON` change (the portal has no `CANON` map). The external docs/changelog in the separate docs repo is a mandatory follow-up after deployment.
+
 ## Catalogs — hybrid, one marker per catalog
 
 - **Core (`SharedResources`)** — generic / cross-cutting messages: ProblemDetails titles (`Error.*`), cross-module errors (`Error.TenantContextRequired`, `Error.NoCurrentUser`, …), and shared validation (`Validation.*`).
@@ -40,6 +42,8 @@ throw new UnauthorizedException("Tenant context is required.")
 `GlobalExceptionHandler` resolves `Title` (by status) and `Detail` (via `MessageKey` + `ResourceSource`) under the request culture, and falls back to `Exception.Message` when the key is missing (`ResourceNotFound`) or malformed (`FormatException`). Migration is therefore incremental: an un-migrated `throw new NotFoundException("...")` still renders its English literal.
 
 **Do NOT** set `ProblemDetails` from a localized string in logs — the handler logs `Exception.Message` (English) and the type name, never the translated body.
+
+**Civic exception (ADR-0009):** the Civic module has **no resource catalog**. Its client-visible exception and validation messages are Polish literals at the throw/`WithMessage` site, so for Civic the client message and the logged `Exception.Message` are the same Polish text, and the messages ignore the negotiated culture (an `en-US`/`pt-BR` client still receives Polish Civic errors). This consciously breaks the English-log rule above for that module only — do not "fix" Civic throws with `.Localized(...)` or add a `CivicResources` catalog without revisiting ADR-0009. Keep the backend's existing Polish vocabulary ("propozycja", not the portal label "Postulat") and the existing `{value:O}` date interpolation; wrapped BCL messages (`ProposalScope.ParseLevel`) map to a fixed Polish sentence at the two catch sites, never `ex.Message` passthrough. Identity is the opposite pattern: error *descriptions* localize centrally in `LocalizedIdentityErrorDescriber` (registered via `AddErrorDescriber`), because services copy `result.Errors[].Description` verbatim — never re-describe at the copying sites.
 
 ## Validators — inject the localizer, defer resolution
 

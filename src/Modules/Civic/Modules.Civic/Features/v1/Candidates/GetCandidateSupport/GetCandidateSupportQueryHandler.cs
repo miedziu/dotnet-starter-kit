@@ -26,7 +26,7 @@ public sealed class GetCandidateSupportQueryHandler(
             .AsNoTracking()
             .FirstOrDefaultAsync(c => c.Id == query.CandidateId, cancellationToken)
             .ConfigureAwait(false)
-            ?? throw new NotFoundException($"Candidate {query.CandidateId} was not found.");
+            ?? throw new NotFoundException($"Nie znaleziono kandydata {query.CandidateId}.");
 
         // Withdrawn candidates are retained but uncounted: report zeros while
         // their vote rows wait out the election. Active candidates of an ended

@@ -31,12 +31,12 @@ public sealed class SetProposalApprovalCommandHandler(
         Proposal proposal = await dbContext.Proposals
             .FirstOrDefaultAsync(p => p.Id == command.ProposalId, cancellationToken)
             .ConfigureAwait(false)
-            ?? throw new NotFoundException($"Proposal {command.ProposalId} not found.");
+            ?? throw new NotFoundException($"Nie znaleziono propozycji {command.ProposalId}.");
 
         if (proposal.IsPublished)
         {
             throw new CustomException(
-                "This proposal is already published.",
+                "Ta propozycja jest już opublikowana.",
                 (IEnumerable<string>?)null,
                 HttpStatusCode.Conflict);
         }
@@ -62,26 +62,26 @@ public sealed class SetProposalApprovalCommandHandler(
             .LoadTrackedProfileAsync(userId, cancellationToken)
             .ConfigureAwait(false)
             ?? throw new CustomException(
-                "Complete registration before continuing.",
+                "Dokończ rejestrację, aby kontynuować.",
                 (IEnumerable<string>?)null,
                 HttpStatusCode.BadRequest);
 
         if (!profile.IsRegistrationComplete)
         {
             throw new CustomException(
-                "Complete registration before continuing.",
+                "Dokończ rejestrację, aby kontynuować.",
                 (IEnumerable<string>?)null,
                 HttpStatusCode.BadRequest);
         }
 
         if (proposal.AuthorUserIntId == profile.Id)
         {
-            throw new ForbiddenException("You cannot approve your own proposal.");
+            throw new ForbiddenException("Nie możesz zatwierdzać własnej propozycji.");
         }
 
         if (!ProposalScope.Includes(proposal, profile))
         {
-            throw new ForbiddenException("You can only approve proposals in your own territory scope.");
+            throw new ForbiddenException("Możesz zatwierdzać wyłącznie propozycje z własnego obszaru terytorialnego.");
         }
 
         int weight = Math.Max(0, (int)profile.Reputation);

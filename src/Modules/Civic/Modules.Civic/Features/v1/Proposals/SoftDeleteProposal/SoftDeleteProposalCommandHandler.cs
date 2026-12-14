@@ -28,7 +28,7 @@ public sealed class SoftDeleteProposalCommandHandler(
         Proposal proposal = await dbContext.Proposals
             .FirstOrDefaultAsync(p => p.Id == command.ProposalId, cancellationToken)
             .ConfigureAwait(false)
-            ?? throw new NotFoundException($"Proposal {command.ProposalId} not found.");
+            ?? throw new NotFoundException($"Nie znaleziono propozycji {command.ProposalId}.");
 
         CivicUserProfile? viewer = await ProposalModeration
             .LoadViewerAsync(dbContext, profileResolver, currentUser, tracked: false, cancellationToken)
@@ -37,7 +37,7 @@ public sealed class SoftDeleteProposalCommandHandler(
 
         if (!isAdmin && !ProposalModeration.IsModerator(viewer))
         {
-            throw new ForbiddenException("Only moderators and admins can delete proposals.");
+            throw new ForbiddenException("Propozycje mogą usuwać wyłącznie moderatorzy i administratorzy.");
         }
 
         dbContext.Proposals.Remove(proposal);

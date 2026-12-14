@@ -23,7 +23,7 @@ public sealed class GetChatMessagesQueryHandler(
         ChatRoomContext room = await resolver
             .ResolveAsync(query.Kind, query.Id, cancellationToken)
             .ConfigureAwait(false)
-            ?? throw new NotFoundException($"Chat room {query.Kind}/{query.Id} was not found.");
+            ?? throw new NotFoundException($"Nie znaleziono pokoju czatu {query.Kind}/{query.Id}.");
 
         IReadOnlyList<ChatMessageDto> messages = store.GetMessages(room.Key);
         messages = await EnrichPersistedAuthorNamesAsync(messages, cancellationToken).ConfigureAwait(false);

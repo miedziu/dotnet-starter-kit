@@ -50,9 +50,9 @@ public sealed class SearchProposalsQueryHandler(CivicDbContext dbContext, ICurre
             {
                 level = ProposalScope.ParseLevel(query.ScopeLevel);
             }
-            catch (ArgumentException ex)
+            catch (ArgumentException)
             {
-                throw new CustomException(ex.Message, (IEnumerable<string>?)null, HttpStatusCode.BadRequest);
+                throw new CustomException($"Nieprawidłowy poziom zakresu propozycji: '{query.ScopeLevel}'.", (IEnumerable<string>?)null, HttpStatusCode.BadRequest);
             }
 
             proposals = query.ScopeId is { } scopeId

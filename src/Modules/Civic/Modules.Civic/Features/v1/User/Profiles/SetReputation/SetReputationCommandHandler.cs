@@ -28,7 +28,7 @@ public sealed class SetReputationCommandHandler(
         CivicUserProfile profile = await profileResolver
             .LoadTrackedProfileAsync(command.UserId, cancellationToken)
             .ConfigureAwait(false)
-            ?? throw new NotFoundException($"Civic profile for user {command.UserId} was not found.");
+            ?? throw new NotFoundException($"Nie znaleziono profilu użytkownika {command.UserId}.");
 
         profile.SetReputation(command.Value);
         await dbContext.SaveChangesAsync(cancellationToken).ConfigureAwait(false);

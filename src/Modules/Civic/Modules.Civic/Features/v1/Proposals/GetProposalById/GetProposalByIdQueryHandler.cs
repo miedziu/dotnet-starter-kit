@@ -22,7 +22,7 @@ public sealed class GetProposalByIdQueryHandler(CivicDbContext dbContext, ICurre
             .AsNoTracking()
             .FirstOrDefaultAsync(d => d.Id == query.ProposalId, cancellationToken)
             .ConfigureAwait(false)
-            ?? throw new NotFoundException($"Proposal {query.ProposalId} not found.");
+            ?? throw new NotFoundException($"Nie znaleziono propozycji {query.ProposalId}.");
 
         CivicUserProfile? viewerProfile = await ProposalModeration
             .LoadViewerAsync(dbContext, profileResolver, currentUser, tracked: false, cancellationToken)
@@ -32,7 +32,7 @@ public sealed class GetProposalByIdQueryHandler(CivicDbContext dbContext, ICurre
         if (!proposal.IsPublished && !CanViewPending(proposal, viewerProfile, isAdmin))
         {
             // Pending proposals are invisible outside creator/approvers.
-            throw new NotFoundException($"Proposal {query.ProposalId} not found.");
+            throw new NotFoundException($"Nie znaleziono propozycji {query.ProposalId}.");
         }
 
         return await ProposalDtoFactory
