@@ -18,7 +18,8 @@ public sealed class SessionCleanupHostedService : BackgroundService
     private readonly IServiceScopeFactory _scopeFactory;
     private readonly ILogger<SessionCleanupHostedService> _logger;
     private readonly TimeProvider _timeProvider;
-    private readonly TimeSpan _cleanupInterval = TimeSpan.FromHours(1);
+    //private readonly TimeSpan _cleanupInterval = TimeSpan.FromHours(1);
+    private readonly TimeSpan _cleanupInterval = TimeSpan.FromMinutes(2); // TODO: For testing purposes, run every 2 minutes instead of every hour
     private readonly int _retentionDays = 30;
 
     public SessionCleanupHostedService(
@@ -88,6 +89,7 @@ public sealed class SessionCleanupHostedService : BackgroundService
 
             var db = scope.ServiceProvider.GetRequiredService<IdentityDbContext>();
             var deleted = await db.UserSessions
+                //.IgnoreQueryFilters()
                 .Where(s => s.ExpiresAt < cutoffDate)
                 .ExecuteDeleteAsync(cancellationToken)
                 .ConfigureAwait(false);
