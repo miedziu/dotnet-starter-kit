@@ -63,10 +63,13 @@ export default defineConfig(({ mode }) => {
       },
       // The vendor chunk is ~560 KB minified (~175 KiB gzip) on purpose, see above.
       chunkSizeWarningLimit: 600,
+      sourcemap: true,
     },
     server: {
       port: 5175,
       strictPort: true,
+      // Enable source maps in dev server for debugging
+      sourcemap: true,
       proxy: {
         // ws: true forwards the WebSocket upgrade used by SignalR's hub
         // transport at /api/v1/realtime/hub. Without it the negotiate
