@@ -12,6 +12,7 @@ using FSH.Modules.Catalog.Data;
 using FSH.Modules.Catalog.Domain;
 using FSH.Modules.Chat.Data;
 using FSH.Modules.Chat.Domain;
+using FSH.Modules.Civic.Data;
 using FSH.Modules.Identity.Contracts.Authorization;
 using FSH.Modules.Identity.Data;
 using FSH.Modules.Identity.Domain;
@@ -81,6 +82,7 @@ internal sealed class DemoSeeder
 
         await EnsureDemoTenantsExistAsync(cancellationToken).ConfigureAwait(false);
         await SeedRootSuperAdminAsync(cancellationToken).ConfigureAwait(false);
+        await SeedCivicDemoAsync(cancellationToken).ConfigureAwait(false);
 
         foreach (var demo in new[] { Acme, Globex })
         {
@@ -270,15 +272,31 @@ internal sealed class DemoSeeder
 
     private async Task SeedRootSuperAdminAsync(CancellationToken cancellationToken)
     {
-        var rootTenant = new AppTenantInfo(
-            id: MultitenancyConstants.Root.Id,
-            name: MultitenancyConstants.Root.Name,
-            connectionString: string.Empty,
-            adminEmail: MultitenancyConstants.Root.EmailAddress,
-            issuer: MultitenancyConstants.Root.Issuer);
-
-        await SeedUsersInTenantAsync(rootTenant, BuildRootUsers(), [], cancellationToken).ConfigureAwait(false);
+        await SeedUsersInTenantAsync(CreateRootTenantInfo(), BuildRootUsers(), [], cancellationToken).ConfigureAwait(false);
     }
+
+    /// <summary>
+    /// Seeds the dev-only civic demo content (fictional candidates and the
+    /// starter proposal set in every scope). The data lives in the module;
+    /// this host-side verb is the only caller. Civic rows are platform-wide
+    /// (<c>IGlobalEntity</c>), so they are seeded once under the root tenant.
+    /// </summary>
+    private async Task SeedCivicDemoAsync(CancellationToken cancellationToken)
+    {
+        using var scope = _services.CreateScope();
+        scope.ServiceProvider.GetRequiredService<IMultiTenantContextSetter>()
+            .MultiTenantContext = new MultiTenantContext<AppTenantInfo>(CreateRootTenantInfo());
+
+        var dbContext = scope.ServiceProvider.GetRequiredService<CivicDbContext>();
+        await CivicDemoSeedData.SeedAsync(dbContext, _logger, cancellationToken).ConfigureAwait(false);
+    }
+
+    private static AppTenantInfo CreateRootTenantInfo() => new(
+        id: MultitenancyConstants.Root.Id,
+        name: MultitenancyConstants.Root.Name,
+        connectionString: string.Empty,
+        adminEmail: MultitenancyConstants.Root.EmailAddress,
+        issuer: MultitenancyConstants.Root.Issuer);
 
     private async Task SeedTenantUsersAsync(DemoTenant demo, CancellationToken cancellationToken)
     {

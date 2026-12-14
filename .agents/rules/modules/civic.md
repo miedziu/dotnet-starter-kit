@@ -44,6 +44,12 @@ territories (Country/Voivodeship/District/Commune, City later), never to an elec
 - `CivicSeedData` seeds the 41 electoral districts, the Country row (Polska) and starter proposals
   (Country-scoped, Perpetual, Published, no author) idempotently, then runs `TercSeed.SeedAsync`.
   Missing CSVs log a warning and leave the tables empty instead of failing startup.
+- `CivicDemoSeedData` is dev-only demo content, invoked solely by the DbMigrator `seed-demo` verb
+  (never by `CivicDbInitializer`): 7 fictional candidates per electoral district (profiles in the
+  reserved `1_000_001+` id block) and the 7-title starter proposal set in every scope (Country,
+  each Voivodeship, powiat zielonogórski `809`, gmina Sulechów `809063`), plus a minimal activity
+  layer (votes/sentiments/tags/referrals/approvals, ≥1 per seeded entity). Idempotent per entity;
+  proposal dedup is by normalized (Title, ScopeLevel, ScopeId).
 - Aggregates are `AggregateRoot<Guid>` / `BaseEntity<int>` + `ISoftDeletable` where applicable;
   indexes are filtered on `"IsDeleted" = FALSE`.
 - Migration folder: `src/Host/FSH.Starter.Migrations.PostgreSQL/Civic/`, with five sequential
