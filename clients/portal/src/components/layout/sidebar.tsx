@@ -1,6 +1,5 @@
 import { useCallback, useState } from "react";
 import { NavLink, useLocation } from "react-router-dom";
-import { useTranslation } from "react-i18next";
 import {
   ChevronDown,
   PanelLeftClose,
@@ -16,6 +15,7 @@ import {
   type NavSection,
   type NavSpec,
 } from "@/components/layout/nav-data";
+import { t } from "@/locales/pl";
 
 const COLLAPSED_KEY = "fsh.sidebar.collapsed";
 
@@ -44,7 +44,6 @@ function useCollapsedSidebar() {
 }
 
 export function Sidebar() {
-  const { t } = useTranslation("common");
   const { collapsed, toggle } = useCollapsedSidebar();
   const location = useLocation();
 
@@ -70,7 +69,7 @@ export function Sidebar() {
   return (
     <aside
       data-collapsed={collapsed || undefined}
-      aria-label={t("nav.primary")}
+      aria-label={t("common.nav.primary")}
       className={cn(
         "hidden shrink-0 flex-col border-r border-[var(--color-border)]",
         "bg-[oklch(from_var(--color-card)_l_c_h_/_0.85)] backdrop-blur-xl backdrop-saturate-150 md:flex",
@@ -98,7 +97,7 @@ export function Sidebar() {
                 1Polska
               </span>
               <span className="mt-1 text-xs font-semibold uppercase tracking-wider text-[oklch(from_var(--color-muted-foreground)_l_c_h_/_0.7)]">
-                {t("brand.dashboard")}
+                {t("common.brand.dashboard")}
               </span>
             </div>
           )}
@@ -108,9 +107,9 @@ export function Sidebar() {
           <button
             type="button"
             onClick={toggle}
-            aria-label={t("sidebar.collapse")}
+            aria-label={t("common.sidebar.collapse")}
             aria-expanded={!collapsed}
-            title={t("sidebar.collapse")}
+            title={t("common.sidebar.collapse")}
             className={cn(
               "grid h-7 w-7 shrink-0 cursor-pointer place-items-center rounded-md",
               "text-[var(--color-muted-foreground)] hover:bg-[var(--color-accent)] hover:text-[var(--color-foreground)]",
@@ -140,9 +139,9 @@ export function Sidebar() {
           <button
             type="button"
             onClick={toggle}
-            aria-label={t("sidebar.expand")}
+            aria-label={t("common.sidebar.expand")}
             aria-expanded={false}
-            title={t("sidebar.expand")}
+            title={t("common.sidebar.expand")}
             className={cn(
               "grid h-7 w-7 shrink-0 cursor-pointer place-items-center rounded-md",
               "text-[var(--color-muted-foreground)] hover:bg-[var(--color-accent)] hover:text-[var(--color-foreground)]",
@@ -279,7 +278,6 @@ function AccordionSection({
   onToggle: () => void;
   onNavigate?: () => void;
 }) {
-  const { t } = useTranslation("common");
   const SectionIcon = section.icon;
   return (
     <div
@@ -388,7 +386,6 @@ function NavItemLink({
    *  itself once the user navigates somewhere. */
   onNavigate?: () => void;
 }) {
-  const { t } = useTranslation("common");
   const Icon = item.icon;
   const label = t(item.labelKey);
   return (

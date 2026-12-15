@@ -1,6 +1,5 @@
 import { useMemo, useState, type FormEvent } from "react";
 import { Link, Navigate, useNavigate, useSearchParams } from "react-router-dom";
-import { useTranslation } from "react-i18next";
 import { useMutation } from "@tanstack/react-query";
 import {
   AlertCircle,
@@ -20,6 +19,7 @@ import { AuthHeadline, AuthShell } from "@/components/auth/auth-shell";
 import { resetPassword } from "@/api/identity";
 import { ApiRequestError } from "@/lib/api-client";
 import { cn } from "@/lib/cn";
+import { t } from "@/locales/pl";
 
 /**
  * Reset-password — step 2 of the reset flow. The user lands here from a
@@ -67,7 +67,6 @@ const STRENGTH_META: Record<Strength, { fill: string; bar: string }> = {
 };
 
 export function ResetPasswordPage() {
-  const { t } = useTranslation("auth");
   const { isAuthenticated } = useAuth();
   const navigate = useNavigate();
   const [params] = useSearchParams();
@@ -102,8 +101,8 @@ export function ResetPasswordPage() {
   const mutation = useMutation({
     mutationFn: () => resetPassword({ email, password, token, tenant }),
     onSuccess: () => {
-      toast.success(t("reset.toastTitle"), {
-        description: t("reset.toastDesc"),
+      toast.success(t("auth.reset.toastTitle"), {
+        description: t("auth.reset.toastDesc"),
       });
       navigate("/login", { replace: true });
     },
@@ -125,11 +124,11 @@ export function ResetPasswordPage() {
   const onSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!matches) {
-      setError(t("reset.errMismatch"));
+      setError(t("auth.reset.errMismatch"));
       return;
     }
     if (password.length < 8) {
-      setError(t("reset.errTooShort"));
+      setError(t("auth.reset.errTooShort"));
       return;
     }
     mutation.mutate();
@@ -139,12 +138,12 @@ export function ResetPasswordPage() {
     <AuthShell
       footer={
         <span>
-          {t("reset.changedMind")}{" "}
+          {t("auth.reset.changedMind")}{" "}
           <Link
             to="/login"
             className="text-[var(--color-foreground)] underline-offset-4 hover:underline"
           >
-            {t("reset.signIn")}
+            {t("auth.reset.signIn")}
           </Link>
         </span>
       }
@@ -152,25 +151,25 @@ export function ResetPasswordPage() {
       {malformed ? (
         <div className="space-y-4">
           <div className="mb-2">
-            <AuthHeadline lead={t("reset.incompleteLead")} accent={t("reset.incompleteAccent")} />
+            <AuthHeadline lead={t("auth.reset.incompleteLead")} accent={t("auth.reset.incompleteAccent")} />
             <p className="text-sm leading-relaxed text-[var(--color-muted-foreground)]">
-              {t("reset.incompletePre")}{" "}
-              <span className="text-[var(--color-foreground)]">{t("reset.fieldToken")}</span>,{" "}
-              <span className="text-[var(--color-foreground)]">{t("reset.fieldEmail")}</span>,{" "}
-              {t("reset.or")}{" "}
-              <span className="text-[var(--color-foreground)]">{t("reset.fieldTenant")}</span>.{" "}
-              {t("reset.incompletePost")}
+              {t("auth.reset.incompletePre")}{" "}
+              <span className="text-[var(--color-foreground)]">{t("auth.reset.fieldToken")}</span>,{" "}
+              <span className="text-[var(--color-foreground)]">{t("auth.reset.fieldEmail")}</span>,{" "}
+              {t("auth.reset.or")}{" "}
+              <span className="text-[var(--color-foreground)]">{t("auth.reset.fieldTenant")}</span>.{" "}
+              {t("auth.reset.incompletePost")}
             </p>
           </div>
           <div className="flex gap-2 pt-1">
             <Link to="/zapomniane-haslo">
               <Button type="button" variant="outline">
-                {t("reset.requestNewLink")}
+                {t("auth.reset.requestNewLink")}
               </Button>
             </Link>
             <Link to="/login">
               <Button type="button" variant="ghost">
-                {t("reset.backToSignIn")}
+                {t("auth.reset.backToSignIn")}
               </Button>
             </Link>
           </div>
@@ -178,11 +177,11 @@ export function ResetPasswordPage() {
       ) : (
         <>
           <div className="mb-6 sm:mb-8">
-            <AuthHeadline lead={t("reset.titleLead")} accent={t("reset.titleAccent")} />
+            <AuthHeadline lead={t("auth.reset.titleLead")} accent={t("auth.reset.titleAccent")} />
             <p className="text-sm text-[var(--color-muted-foreground)]">
-              {t("reset.subtitlePre")}{" "}
-              <span className="text-[var(--color-foreground)]">{email}</span> {t("reset.subtitleMid")}{" "}
-              <span className="text-[var(--color-foreground)]">{tenant}</span>{t("reset.subtitlePost")}
+              {t("auth.reset.subtitlePre")}{" "}
+              <span className="text-[var(--color-foreground)]">{email}</span> {t("auth.reset.subtitleMid")}{" "}
+              <span className="text-[var(--color-foreground)]">{tenant}</span>{t("auth.reset.subtitlePost")}
             </p>
           </div>
 
@@ -192,7 +191,7 @@ export function ResetPasswordPage() {
                 htmlFor="new-password"
                 className="block text-xs font-semibold uppercase tracking-wider text-[var(--color-muted-foreground)]"
               >
-                {t("reset.newPassword")}
+                {t("auth.reset.newPassword")}
               </Label>
               <div className="relative">
                 <Input
@@ -200,7 +199,7 @@ export function ResetPasswordPage() {
                   type={showPassword ? "text" : "password"}
                   value={password}
                   onChange={(e) => onPasswordChange(e.target.value)}
-                  placeholder={t("reset.newPasswordPlaceholder")}
+                  placeholder={t("auth.reset.newPasswordPlaceholder")}
                   required
                   autoComplete="new-password"
                   autoFocus
@@ -212,7 +211,7 @@ export function ResetPasswordPage() {
                 <button
                   type="button"
                   onClick={() => setShowPassword((v) => !v)}
-                  aria-label={showPassword ? t("reset.hidePassword") : t("reset.showPassword")}
+                  aria-label={showPassword ? t("auth.reset.hidePassword") : t("auth.reset.showPassword")}
                   className="absolute right-3.5 top-1/2 grid h-6 w-6 -translate-y-1/2 cursor-pointer place-items-center rounded text-[var(--color-muted-foreground)] transition-colors hover:text-[var(--color-foreground)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-ring)]"
                 >
                   {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
@@ -231,7 +230,7 @@ export function ResetPasswordPage() {
                     />
                   </div>
                   <span className="min-w-[3.5rem] text-right text-xs font-semibold uppercase tracking-wider text-[var(--color-muted-foreground)]">
-                    {t(`reset.strength_${strength}`)}
+                    {t(`auth.reset.strength_${strength}`)}
                   </span>
                 </div>
               )}
@@ -242,7 +241,7 @@ export function ResetPasswordPage() {
                 htmlFor="confirm-password"
                 className="block text-xs font-semibold uppercase tracking-wider text-[var(--color-muted-foreground)]"
               >
-                {t("reset.confirmPassword")}
+                {t("auth.reset.confirmPassword")}
               </Label>
               <div className="relative">
                 <Input
@@ -250,7 +249,7 @@ export function ResetPasswordPage() {
                   type={showConfirm ? "text" : "password"}
                   value={confirm}
                   onChange={(e) => onConfirmChange(e.target.value)}
-                  placeholder={t("reset.confirmPasswordPlaceholder")}
+                  placeholder={t("auth.reset.confirmPasswordPlaceholder")}
                   required
                   autoComplete="new-password"
                   minLength={8}
@@ -261,7 +260,7 @@ export function ResetPasswordPage() {
                 <button
                   type="button"
                   onClick={() => setShowConfirm((v) => !v)}
-                  aria-label={showConfirm ? t("reset.hidePassword") : t("reset.showPassword")}
+                  aria-label={showConfirm ? t("auth.reset.hidePassword") : t("auth.reset.showPassword")}
                   className="absolute right-3.5 top-1/2 grid h-6 w-6 -translate-y-1/2 cursor-pointer place-items-center rounded text-[var(--color-muted-foreground)] transition-colors hover:text-[var(--color-foreground)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-ring)]"
                 >
                   {showConfirm ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
@@ -283,7 +282,7 @@ export function ResetPasswordPage() {
                       matches ? "opacity-100" : "opacity-40",
                     )}
                   />
-                  <span>{matches ? t("reset.matches") : t("reset.notMatchYet")}</span>
+                  <span>{matches ? t("auth.reset.matches") : t("auth.reset.notMatchYet")}</span>
                 </div>
               )}
             </div>
@@ -313,12 +312,12 @@ export function ResetPasswordPage() {
                 {mutation.isPending ? (
                   <>
                     <Loader2 className="size-4 animate-spin" />
-                    <span>{t("reset.submitting")}</span>
+                    <span>{t("auth.reset.submitting")}</span>
                   </>
                 ) : (
                   <>
                     <ShieldCheck className="size-4" />
-                    <span>{t("reset.submit")}</span>
+                    <span>{t("auth.reset.submit")}</span>
                     <ArrowRight className="size-[14px] opacity-60 transition-all duration-200 group-hover:translate-x-0.5 group-hover:opacity-100" />
                   </>
                 )}

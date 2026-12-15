@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
-import { useTranslation } from "react-i18next";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, Check, Loader2, ThumbsDown, ThumbsUp } from "lucide-react";
 import { toast } from "sonner";
@@ -27,6 +26,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
 import { MarkdownBody } from "@/components/civic/markdown-body";
+import { t } from "@/locales/pl";
 
 function parseTags(value: string): string[] {
   return value
@@ -36,7 +36,6 @@ function parseTags(value: string): string[] {
 }
 
 export function ProposalDetailPage() {
-  const { t } = useTranslation("civic");
   const { proposalId = "" } = useParams();
   const location = useLocation();
   const navigate = useNavigate();
@@ -54,7 +53,7 @@ export function ProposalDetailPage() {
     toast.error(
       e instanceof ApiRequestError
         ? (e.problem?.detail ?? e.problem?.title ?? e.message)
-        : t("proposal.moderationError"),
+        : t("civic.proposal.moderationError"),
     );
 
   const approval = useMutation({
@@ -70,7 +69,7 @@ export function ProposalDetailPage() {
       tags?: string[] | null;
     }) => updateProposal(proposalId, input),
     onSuccess: (next) => {
-      toast.success(t("proposal.saved"));
+      toast.success(t("civic.proposal.saved"));
       applyProposal(next);
     },
     onError: mutationError,
@@ -78,7 +77,7 @@ export function ProposalDetailPage() {
   const endDate = useMutation({
     mutationFn: (value: string) => changeProposalEndDate(proposalId, new Date(value).toISOString()),
     onSuccess: (next) => {
-      toast.success(t("proposal.endDateSaved"));
+      toast.success(t("civic.proposal.endDateSaved"));
       applyProposal(next);
     },
     onError: mutationError,
@@ -96,7 +95,7 @@ export function ProposalDetailPage() {
   const softDelete = useMutation({
     mutationFn: () => softDeleteProposal(proposalId),
     onSuccess: () => {
-      toast.success(t("proposal.deleted"));
+      toast.success(t("civic.proposal.deleted"));
       void queryClient.invalidateQueries({ queryKey: ["civic", "proposals"] });
       navigate("/postulaty");
     },
@@ -105,7 +104,7 @@ export function ProposalDetailPage() {
   const hardDelete = useMutation({
     mutationFn: () => hardDeleteProposal(proposalId),
     onSuccess: () => {
-      toast.success(t("proposal.deleted"));
+      toast.success(t("civic.proposal.deleted"));
       void queryClient.invalidateQueries({ queryKey: ["civic", "proposals"] });
       void queryClient.invalidateQueries({ queryKey: ["civic", "profile"] });
       navigate("/postulaty");
@@ -204,9 +203,9 @@ export function ProposalDetailPage() {
   if (proposal.isError || !proposal.data) {
     return (
       <div className="mx-auto w-full max-w-3xl px-4 py-16 md:px-6">
-        <p className="text-sm text-[var(--color-muted-foreground)]">{t("proposal.notFound")}</p>
+        <p className="text-sm text-[var(--color-muted-foreground)]">{t("civic.proposal.notFound")}</p>
         <Button asChild variant="outline" size="sm" className="mt-4">
-          <Link to="/postulaty">{t("proposal.back")}</Link>
+          <Link to="/postulaty">{t("civic.proposal.back")}</Link>
         </Button>
       </div>
     );
@@ -222,7 +221,7 @@ export function ProposalDetailPage() {
         className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)]"
       >
         <ArrowLeft className="size-3.5" aria-hidden />
-        {t("proposal.back")}
+        {t("civic.proposal.back")}
       </Link>
 
       <Card className="mt-4">
@@ -230,13 +229,13 @@ export function ProposalDetailPage() {
           <div className="flex flex-wrap items-center gap-2">
             <Badge variant="brand">
               <ThumbsUp className="mr-1 size-3" aria-hidden />
-              {t("proposals.votes", { count: d.voteCount })}
+              {t("civic.proposals.votes", { count: d.voteCount })}
             </Badge>
             <Badge variant={d.isOpen ? "success" : "outline"}>
-              {d.isOpen ? t("proposals.open") : t("proposals.closed")}
+              {d.isOpen ? t("civic.proposals.open") : t("civic.proposals.closed")}
             </Badge>
             {!d.isPublished ? (
-              <Badge variant="danger">{t("proposal.pendingBadge")}</Badge>
+              <Badge variant="danger">{t("civic.proposal.pendingBadge")}</Badge>
             ) : null}
             <Badge variant="outline">
               {d.scopeName} · {d.scopeLevel} · {d.proposalType}
@@ -271,13 +270,13 @@ export function ProposalDetailPage() {
           {!d.isPublished ? (
             <div className="mt-5 rounded-lg border border-[var(--color-border)] bg-[var(--color-muted)] p-4">
               <p className="text-sm font-medium">
-                {t("proposals.approvalProgress", {
+                {t("civic.proposals.approvalProgress", {
                   weight: d.approvalWeight,
                   threshold: d.approvalThreshold,
                 })}
               </p>
               <p className="mt-1 text-xs text-[var(--color-muted-foreground)]">
-                {t("proposals.pendingBody")}
+                {t("civic.proposals.pendingBody")}
               </p>
               {isAuthenticated && !d.isAuthor ? (
                 <div className="mt-3 flex gap-2">
@@ -288,7 +287,7 @@ export function ProposalDetailPage() {
                     onClick={() => approval.mutate(true)}
                   >
                     {approval.isPending ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <ThumbsUp className="size-4" aria-hidden />}
-                    {t("proposals.approve")}
+                    {t("civic.proposals.approve")}
                   </Button>
                   <Button
                     type="button"
@@ -298,7 +297,7 @@ export function ProposalDetailPage() {
                     onClick={() => approval.mutate(false)}
                   >
                     <ThumbsDown className="size-4" aria-hidden />
-                    {t("proposals.disapprove")}
+                    {t("civic.proposals.disapprove")}
                   </Button>
                 </div>
               ) : null}
@@ -320,7 +319,7 @@ export function ProposalDetailPage() {
                 });
               }}
             >
-              <h2 className="text-sm font-medium">{t("proposal.editTitle")}</h2>
+              <h2 className="text-sm font-medium">{t("civic.proposal.editTitle")}</h2>
               <Input name="title" required maxLength={200} defaultValue={d.title} className="h-10" />
               <textarea
                 name="description"
@@ -331,7 +330,7 @@ export function ProposalDetailPage() {
               />
               <label className="grid gap-1 text-sm">
                 <span className="text-[var(--color-muted-foreground)]">
-                  Treść szczegółowa (Markdown, opcjonalnie)
+                  {t("civic.proposals.bodyLabel")}
                 </span>
                 <textarea
                   name="bodyMarkdown"
@@ -342,22 +341,22 @@ export function ProposalDetailPage() {
               </label>
               <label className="grid gap-1 text-sm" htmlFor="proposal-edit-tags">
                 <span className="text-[var(--color-muted-foreground)]">
-                  Etykiety (po przecinku)
+                  {t("civic.proposals.tagsLabel")}
                 </span>
                 <Input
                   id="proposal-edit-tags"
                   name="tags"
                   defaultValue={(d.tags ?? []).join(", ")}
-                  aria-label="Etykiety (po przecinku)"
+                  aria-label={t("civic.proposals.tagsLabel")}
                   className="h-10"
                 />
                 <span className="text-xs text-[var(--color-muted-foreground)]">
-                  np. drogi, oświetlenie
+                  {t("civic.proposals.tagsPlaceholder")}
                 </span>
               </label>
               <Button type="submit" size="sm" disabled={moderationBusy}>
                 {edit.isPending ? <Loader2 className="size-4 animate-spin" aria-hidden /> : null}
-                {t("proposal.saveCta")}
+                {t("civic.proposal.saveCta")}
               </Button>
             </form>
           ) : null}
@@ -373,7 +372,7 @@ export function ProposalDetailPage() {
             >
               <label className="text-sm">
                 <span className="mb-1 block text-[var(--color-muted-foreground)]">
-                  {t("proposal.endDateTitle")}
+                  {t("civic.proposal.endDateTitle")}
                 </span>
                 <input
                   name="endDate"
@@ -384,7 +383,7 @@ export function ProposalDetailPage() {
                 />
               </label>
               <Button type="submit" size="sm" variant="outline" disabled={moderationBusy}>
-                {t("proposal.endDateSave")}
+                {t("civic.proposal.endDateSave")}
               </Button>
             </form>
           ) : null}
@@ -394,11 +393,11 @@ export function ProposalDetailPage() {
               {d.canCloseReopen ? (
                 d.isOpen ? (
                   <Button type="button" size="sm" variant="outline" disabled={moderationBusy} onClick={() => close.mutate()}>
-                    {t("proposal.closeCta")}
+                    {t("civic.proposal.closeCta")}
                   </Button>
                 ) : (
                   <Button type="button" size="sm" variant="outline" disabled={moderationBusy} onClick={() => reopen.mutate()}>
-                    {t("proposal.reopenCta")}
+                    {t("civic.proposal.reopenCta")}
                   </Button>
                 )
               ) : null}
@@ -409,10 +408,10 @@ export function ProposalDetailPage() {
                   variant="outline"
                   disabled={moderationBusy}
                   onClick={() => {
-                    if (window.confirm(t("proposal.softDeleteCta") + "?")) softDelete.mutate();
+                    if (window.confirm(t("civic.proposal.softDeleteCta") + "?")) softDelete.mutate();
                   }}
                 >
-                  {t("proposal.softDeleteCta")}
+                  {t("civic.proposal.softDeleteCta")}
                 </Button>
               ) : null}
               {d.canHardDelete ? (
@@ -422,10 +421,10 @@ export function ProposalDetailPage() {
                   variant="destructive"
                   disabled={moderationBusy}
                   onClick={() => {
-                    if (window.confirm(t("proposal.hardDeleteCta") + "? -10 reputation")) hardDelete.mutate();
+                    if (window.confirm(t("civic.proposal.hardDeleteCta") + "? -10 reputation")) hardDelete.mutate();
                   }}
                 >
-                  {t("proposal.hardDeleteCta")}
+                  {t("civic.proposal.hardDeleteCta")}
                 </Button>
               ) : null}
             </div>
@@ -433,9 +432,9 @@ export function ProposalDetailPage() {
 
           {isAuthenticated ? (
             <div className="mt-6 flex items-center justify-between gap-4 border-t border-[var(--color-border)] pt-5">
-              <span className="text-sm font-medium">Publiczny głos</span>
+              <span className="text-sm font-medium">{t("civic.proposal.publicVote")}</span>
               <Switch
-                aria-label="Publiczny głos"
+                aria-label={t("civic.proposal.publicVote")}
                 checked={voteIsPublic}
                 disabled={vote.isPending || !d.isOpen}
                 onCheckedChange={(next) => {
@@ -450,14 +449,14 @@ export function ProposalDetailPage() {
 
           <div className="mt-6 flex flex-col gap-2 border-t border-[var(--color-border)] pt-5 sm:flex-row sm:items-center sm:justify-between">
             <p className="text-xs text-[var(--color-muted-foreground)]">
-              {signedOut ? t("proposal.signInToVote") : t("proposal.oneVote")}
+              {signedOut ? t("civic.proposal.signInToVote") : t("civic.proposal.oneVote")}
             </p>
 
             {signedOut ? (
               <Button asChild>
                 <Link to="/login" state={{ from: location }}>
                   <ThumbsUp className="size-4" aria-hidden />
-                  {t("proposal.signInCta")}
+                  {t("civic.proposal.signInCta")}
                 </Link>
               </Button>
             ) : (
@@ -474,20 +473,20 @@ export function ProposalDetailPage() {
                 ) : (
                   <ThumbsUp className="size-4" aria-hidden />
                 )}
-                {d.hasVoted ? t("proposal.withdraw") : t("proposal.vote")}
+                {d.hasVoted ? t("civic.proposal.withdraw") : t("civic.proposal.vote")}
               </Button>
             )}
           </div>
 
           {vote.isError ? (
             <p role="alert" className="mt-3 text-xs text-[var(--color-destructive)]">
-              {t("proposal.voteError")}
+              {t("civic.proposal.voteError")}
             </p>
           ) : null}
 
           {publicVoters.data?.length ? (
             <div className="mt-5 border-t border-[var(--color-border)] pt-5">
-              <h2 className="text-sm font-medium">Głosy publiczne</h2>
+              <h2 className="text-sm font-medium">{t("civic.proposal.publicVotesTitle")}</h2>
               <ul className="mt-2 flex flex-wrap gap-1.5">
                 {publicVoters.data.map((voter, index) => (
                   <li
@@ -502,7 +501,7 @@ export function ProposalDetailPage() {
                         {voter.userName}
                       </Link>
                     ) : (
-                      "Użytkownik"
+                      t("common.userFallback")
                     )}
                   </li>
                 ))}

@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
 import { HubConnectionBuilder, type HubConnection } from "@microsoft/signalr";
 import { Loader2, MessageSquare, Send } from "lucide-react";
@@ -13,6 +12,7 @@ import { useAuth } from "@/auth/use-auth";
 import { env } from "@/env";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { t } from "@/locales/pl";
 
 const MAX_CHARS = 255;
 const MAX_BYTES = 255;
@@ -41,7 +41,6 @@ export function UnitChat({
   id: string;
   title: string;
 }) {
-  const { t } = useTranslation("civic");
   const { isAuthenticated, user } = useAuth();
   const [messages, setMessages] = useState<ChatMessageDto[]>([]);
   const [text, setText] = useState("");
@@ -124,7 +123,7 @@ export function UnitChat({
     const value = text.trim();
     if (!value || sending || cooldown > 0) return;
     if (byteLength(value) > MAX_BYTES) {
-      setError(t("chat.tooLong"));
+      setError(t("civic.chat.tooLong"));
       return;
     }
 
@@ -140,7 +139,7 @@ export function UnitChat({
         setCooldown(Math.max(1, result.retryAfterSeconds));
       }
     } catch {
-      setError(t("chat.postError"));
+      setError(t("civic.chat.postError"));
     } finally {
       setSending(false);
     }
@@ -154,7 +153,7 @@ export function UnitChat({
       <header className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--color-border)] px-4 py-3">
         <div className="flex items-center gap-2">
           <MessageSquare className="size-4 text-[var(--color-muted-foreground)]" aria-hidden />
-          <h2 className="font-display text-sm font-semibold">{t("chat.title", { name: title })}</h2>
+          <h2 className="font-display text-sm font-semibold">{t("civic.chat.title", { name: title })}</h2>
         </div>
         <span
           className="flex items-center gap-1.5 text-xs text-[var(--color-muted-foreground)]"
@@ -164,7 +163,7 @@ export function UnitChat({
             className={`size-1.5 rounded-full ${live ? "bg-[var(--color-success,green)]" : "bg-[var(--color-muted-foreground)]"}`}
             aria-hidden
           />
-          {live ? t("chat.live") : t("chat.connecting")}
+          {live ? t("civic.chat.live") : t("civic.chat.connecting")}
         </span>
       </header>
 
@@ -172,7 +171,7 @@ export function UnitChat({
         {room.isLoading ? (
           <p className="flex items-center gap-2 text-sm text-[var(--color-muted-foreground)]">
             <Loader2 className="size-4 animate-spin" aria-hidden />
-            {t("chat.loading")}
+            {t("civic.chat.loading")}
           </p>
         ) : messages.length ? (
           messages.map((message) => {
@@ -180,7 +179,7 @@ export function UnitChat({
             return (
               <div key={message.id} className={own ? "text-right" : "text-left"}>
                 <p className="text-xs text-[var(--color-muted-foreground)]">
-                  {own ? t("chat.you") : message.authorName} ·{" "}
+                  {own ? t("civic.chat.you") : message.authorName} ·{" "}
                   {new Intl.DateTimeFormat("pl-PL", {
                     hour: "2-digit",
                     minute: "2-digit",
@@ -199,7 +198,7 @@ export function UnitChat({
             );
           })
         ) : (
-          <p className="text-sm text-[var(--color-muted-foreground)]">{t("chat.empty")}</p>
+          <p className="text-sm text-[var(--color-muted-foreground)]">{t("civic.chat.empty")}</p>
         )}
       </div>
 
@@ -212,8 +211,8 @@ export function UnitChat({
                   value={text}
                   onChange={(event) => setText(event.target.value)}
                   maxLength={MAX_CHARS}
-                  placeholder={t("chat.placeholder")}
-                  aria-label={t("chat.placeholder")}
+                  placeholder={t("civic.chat.placeholder")}
+                  aria-label={t("civic.chat.placeholder")}
                   className="h-10"
                 />
                 <Button
@@ -227,18 +226,18 @@ export function UnitChat({
                   ) : (
                     <Send className="size-4" aria-hidden />
                   )}
-                  {cooldown > 0 ? t("chat.wait", { seconds: cooldown }) : t("chat.send")}
+                  {cooldown > 0 ? t("civic.chat.wait", { seconds: cooldown }) : t("civic.chat.send")}
                 </Button>
               </div>
               <p className="text-xs text-[var(--color-muted-foreground)]">
-                {tooManyBytes ? t("chat.tooLong") : t("chat.counter", { remaining })}
+                {tooManyBytes ? t("civic.chat.tooLong") : t("civic.chat.counter", { remaining })}
               </p>
             </form>
           ) : (
-            <p className="text-xs text-[var(--color-muted-foreground)]">{t("chat.readOnly")}</p>
+            <p className="text-xs text-[var(--color-muted-foreground)]">{t("civic.chat.readOnly")}</p>
           )
         ) : (
-          <p className="text-xs text-[var(--color-muted-foreground)]">{t("chat.signInToPost")}</p>
+          <p className="text-xs text-[var(--color-muted-foreground)]">{t("civic.chat.signInToPost")}</p>
         )}
         {error ? (
           <p role="alert" className="mt-2 text-xs text-[var(--color-destructive)]">

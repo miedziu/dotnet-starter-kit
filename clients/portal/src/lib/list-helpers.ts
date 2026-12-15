@@ -1,11 +1,9 @@
-import i18n from "@/i18n";
 import { ApiRequestError } from "@/lib/api-client";
+import { PL_LOCALE, t } from "@/locales/pl";
 
-// Formatters read the active UI locale by default; callers may pin an explicit
-// locale. Building an Intl formatter per row is wasteful in long ledgers and
-// the locale only changes on a language switch, so cache one formatter per
-// (locale) — the cache re-fills lazily under the new locale after a switch.
-const activeLocale = (locale?: string) => locale ?? i18n.resolvedLanguage ?? "pl-PL";
+// Formatters use pl-PL by default; callers may pin an explicit locale.
+// Cache one Intl formatter per locale instead of rebuilding per row.
+const activeLocale = (locale?: string) => locale ?? PL_LOCALE;
 
 const dateLongByLocale = new Map<string, Intl.DateTimeFormat>();
 function dateLongFor(locale: string) {
@@ -63,17 +61,17 @@ export function formatRelative(iso: string | null | undefined) {
   const diffMs = Date.now() - new Date(iso).getTime();
   if (Number.isNaN(diffMs) || diffMs < 0) return "";
   const sec = Math.floor(diffMs / 1000);
-  if (sec < 60) return i18n.t("relative.justNow");
+  if (sec < 60) return t("common.relative.justNow");
   const min = Math.floor(sec / 60);
-  if (min < 60) return i18n.t("relative.minutesAgo", { n: min });
+  if (min < 60) return t("common.relative.minutesAgo", { n: min });
   const hr = Math.floor(min / 60);
-  if (hr < 24) return i18n.t("relative.hoursAgo", { n: hr });
+  if (hr < 24) return t("common.relative.hoursAgo", { n: hr });
   const day = Math.floor(hr / 24);
-  if (day < 30) return i18n.t("relative.daysAgo", { n: day });
+  if (day < 30) return t("common.relative.daysAgo", { n: day });
   const mo = Math.floor(day / 30);
-  if (mo < 12) return i18n.t("relative.monthsAgo", { n: mo });
+  if (mo < 12) return t("common.relative.monthsAgo", { n: mo });
   const yr = Math.floor(day / 365);
-  return i18n.t("relative.yearsAgo", { n: yr });
+  return t("common.relative.yearsAgo", { n: yr });
 }
 
 export function pad2(n: number) {

@@ -1,4 +1,4 @@
-import { useTranslation } from "react-i18next";
+import { t } from "@/locales/pl";
 
 /**
  * Inline error band displayed between the toolbar and the list when a
@@ -6,11 +6,10 @@ import { useTranslation } from "react-i18next";
  * "failure ·" eyebrow used elsewhere in the dashboard.
  */
 export function ErrorBand({ message }: { message: string }) {
-  const { t } = useTranslation("common");
   return (
     <div className="rounded-xl border border-[oklch(from_var(--color-destructive)_l_c_h_/_0.30)] bg-[oklch(from_var(--color-destructive)_l_c_h_/_0.06)] px-5 py-3 text-sm text-[var(--color-destructive)]">
       <span className="text-xs font-semibold uppercase tracking-wider">
-        {t("errorBand.failure")} ·{" "}
+        {t("common.errorBand.failure")} ·{" "}
       </span>
       {message}
     </div>

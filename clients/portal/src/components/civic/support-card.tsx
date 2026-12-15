@@ -1,5 +1,4 @@
 import { Link } from "react-router-dom";
-import { useTranslation } from "react-i18next";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Coins, Loader2, Users } from "lucide-react";
 import { toast } from "sonner";
@@ -14,6 +13,7 @@ import { ApiRequestError } from "@/lib/api-client";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { t } from "@/locales/pl";
 
 function message(error: unknown, fallback: string): string {
   if (error instanceof ApiRequestError) {
@@ -23,7 +23,6 @@ function message(error: unknown, fallback: string): string {
 }
 
 export function CandidateSupportCard({ candidateId }: { candidateId: string }) {
-  const { t } = useTranslation("civic");
   const { isAuthenticated, user } = useAuth();
   const queryClient = useQueryClient();
 
@@ -48,19 +47,19 @@ export function CandidateSupportCard({ candidateId }: { candidateId: string }) {
   const cast = useMutation({
     mutationFn: () => castCandidateVote(candidateId),
     onSuccess: () => {
-      toast.success(t("points.supportSaved"));
+      toast.success(t("civic.points.supportSaved"));
       invalidate();
     },
-    onError: (e) => toast.error(message(e, t("points.supportError"))),
+    onError: (e) => toast.error(message(e, t("civic.points.supportError"))),
   });
 
   const withdraw = useMutation({
     mutationFn: () => withdrawCandidateVote(),
     onSuccess: () => {
-      toast.success(t("points.withdrawn"));
+      toast.success(t("civic.points.withdrawn"));
       invalidate();
     },
-    onError: (e) => toast.error(message(e, t("points.withdrawError"))),
+    onError: (e) => toast.error(message(e, t("civic.points.withdrawError"))),
   });
 
   const supporting = points.data?.candidateId === candidateId;
@@ -72,22 +71,22 @@ export function CandidateSupportCard({ candidateId }: { candidateId: string }) {
       <CardContent className="p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="font-display text-lg font-semibold tracking-tight">
-            {t("points.supportTitle")}
+            {t("civic.points.supportTitle")}
           </h2>
           <Badge variant="brand">
             <Coins className="mr-1 size-3" aria-hidden />
-            {t("points.totalPoints", { points: support.data?.totalPoints ?? 0 })}
+            {t("civic.points.totalPoints", { points: support.data?.totalPoints ?? 0 })}
           </Badge>
         </div>
 
         <p className="mt-1 flex items-center gap-1.5 text-xs text-[var(--color-muted-foreground)]">
           <Users className="size-3.5" aria-hidden />
-          {t("points.voters", { count: support.data?.voterCount ?? 0 })}
-          {support.data ? ` · ${t("points.yourContribution", { points: support.data.myContribution })}` : null}
+          {t("civic.points.voters", { count: support.data?.voterCount ?? 0 })}
+          {support.data ? ` · ${t("civic.points.yourContribution", { points: support.data.myContribution })}` : null}
         </p>
 
         <p className="mt-3 text-sm text-[var(--color-muted-foreground)]">
-          {t("points.supportBody")}
+          {t("civic.points.supportBody")}
         </p>
 
         {support.data?.publicVoters && support.data.publicVoters.length > 0 ? (
@@ -107,7 +106,7 @@ export function CandidateSupportCard({ candidateId }: { candidateId: string }) {
                       {voter.userName}
                     </Link>
                   ) : (
-                    <span>Użytkownik</span>
+                    <span>{t("common.userFallback")}</span>
                   )}
                   <span className="tabular-nums text-[var(--color-muted-foreground)]">
                     {voter.points} pkt
@@ -121,7 +120,7 @@ export function CandidateSupportCard({ candidateId }: { candidateId: string }) {
         {isAuthenticated ? (
           supporting ? (
             <div className="mt-4 flex flex-wrap items-center gap-2">
-              <p className="text-sm font-medium">{t("points.youSupport")}</p>
+              <p className="text-sm font-medium">{t("civic.points.youSupport")}</p>
               <Button
                 type="button"
                 variant="outline"
@@ -130,7 +129,7 @@ export function CandidateSupportCard({ candidateId }: { candidateId: string }) {
                 onClick={() => withdraw.mutate()}
               >
                 {busy ? <Loader2 className="size-4 animate-spin" aria-hidden /> : null}
-                {t("points.withdraw")}
+                {t("civic.points.withdraw")}
               </Button>
             </div>
           ) : (
@@ -147,13 +146,13 @@ export function CandidateSupportCard({ candidateId }: { candidateId: string }) {
                 <Coins className="size-4" aria-hidden />
               )}
               {balance > 0
-                ? t("points.supportWith", { points: balance })
-                : t("points.noBalance")}
+                ? t("civic.points.supportWith", { points: balance })
+                : t("civic.points.noBalance")}
             </Button>
           )
         ) : (
           <p className="mt-4 text-xs text-[var(--color-muted-foreground)]">
-            {t("points.signInToSupport")}
+            {t("civic.points.signInToSupport")}
           </p>
         )}
       </CardContent>

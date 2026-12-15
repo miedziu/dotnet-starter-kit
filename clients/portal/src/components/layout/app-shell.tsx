@@ -1,5 +1,4 @@
 import { Outlet } from "react-router-dom";
-import { useTranslation } from "react-i18next";
 import { Sidebar } from "@/components/layout/sidebar";
 import { Topbar } from "@/components/layout/topbar";
 import {
@@ -10,9 +9,9 @@ import { SseProvider } from "@/sse/sse-context";
 import { InactivityGuard } from "@/components/auth/inactivity-guard";
 import { cn } from "@/lib/cn";
 import { StorageConsentBanner } from "@/components/storage-consent-banner";
+import { t } from "@/locales/pl";
 
 export function AppShell() {
-  const { t } = useTranslation("common");
   return (
     <SseProvider>
       <MobileNavProvider>
@@ -29,7 +28,7 @@ export function AppShell() {
             "focus:ring-[var(--color-ring)] focus:ring-offset-2 focus:ring-offset-[var(--color-background)]",
           )}
         >
-          {t("skipToContent")}
+          {t("common.skipToContent")}
         </a>
 
         <div className="flex h-screen flex-col overflow-hidden bg-[var(--color-background)] text-[var(--color-foreground)]">

@@ -1,6 +1,5 @@
 import { useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useTranslation } from "react-i18next";
 import { Camera, Fingerprint, UserCircle2 } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@/auth/use-auth";
@@ -14,11 +13,11 @@ import { ImageInput } from "@/components/file/image-input";
 import { AddressChangePanel } from "@/components/civic/address-change-panel";
 import { PointsPanel } from "@/components/civic/points-panel";
 import { SettingsSection } from "@/pages/settings/settings-layout";
+import { t } from "@/locales/pl";
 
 const PROFILE_KEY = ["identity", "me"] as const;
 
 export function ProfileSettings() {
-  const { t } = useTranslation("settings");
   const { user } = useAuth();
   const queryClient = useQueryClient();
 
@@ -101,7 +100,7 @@ export function ProfileSettings() {
   const saveMutation = useMutation({
     mutationFn: updateMyProfile,
     onSuccess: async () => {
-      toast.success(t("profile.toastSaved"));
+      toast.success(t("settings.profile.toastSaved"));
       // The save moved the profile on, so the tag the form holds is spent: adopt the new one or
       // a second save in the same sitting would 412 against the user's own write. Awaited rather
       // than fire-and-forget: isPending has to stay true until the new tag is in hand, or the
@@ -117,15 +116,15 @@ export function ProfileSettings() {
       // edits on screen, adopt the current version, and let them decide whether to save again.
       if (err instanceof ApiRequestError && err.status === 412) {
         await adoptCurrentVersion();
-        toast.warning(t("profile.conflict"), { description: t("profile.conflictDetail") });
+        toast.warning(t("settings.profile.conflict"), { description: t("settings.profile.conflictDetail") });
         return;
       }
 
       const message =
         err instanceof ApiRequestError
           ? err.problem?.detail ?? err.problem?.title ?? err.message
-          : t("profile.saveError");
-      toast.error(t("profile.toastSaveFail"), { description: message });
+          : t("settings.profile.saveError");
+      toast.error(t("settings.profile.toastSaveFail"), { description: message });
     },
   });
 
@@ -166,7 +165,7 @@ export function ProfileSettings() {
   const imageMutation = useMutation({
     mutationFn: (url: string | null) => setProfileImage(url),
     onSuccess: async () => {
-      toast.success(t("profile.imageUpdated"));
+      toast.success(t("settings.profile.imageUpdated"));
       // The avatar URL is one of the fields the profile version hashes, so setting the image moves
       // the tag and the one this form is holding is spent. Adopting the new version (which
       // also refreshes the cache, so the topbar avatar still updates) keeps the next save from
@@ -177,7 +176,7 @@ export function ProfileSettings() {
       const message =
         e instanceof ApiRequestError
           ? (e.problem?.detail ?? e.problem?.title ?? e.message)
-          : t("profile.imageUpdateError");
+          : t("settings.profile.imageUpdateError");
       toast.error(message);
     },
   });
@@ -189,13 +188,13 @@ export function ProfileSettings() {
           role="alert"
           className="flex items-start gap-2 rounded-lg border border-[oklch(from_var(--color-destructive)_l_c_h_/_0.30)] bg-[oklch(from_var(--color-destructive)_l_c_h_/_0.06)] px-3 py-2 text-sm text-[var(--color-destructive)]"
         >
-          <span>{t("profile.loadError")}</span>
+          <span>{t("settings.profile.loadError")}</span>
         </div>
       )}
       <SettingsSection
-        title={t("profile.photo.title")}
+        title={t("settings.profile.photo.title")}
         icon={Camera}
-        description={t("profile.photo.description")}
+        description={t("settings.profile.photo.description")}
       >
         <ImageInput
           value={profile?.imageUrl ?? ""}
@@ -207,9 +206,9 @@ export function ProfileSettings() {
       </SettingsSection>
 
       <SettingsSection
-        title={t("profile.identity.title")}
+        title={t("settings.profile.identity.title")}
         icon={UserCircle2}
-        description={t("profile.identity.description")}
+        description={t("settings.profile.identity.description")}
         footer={
           <div className="flex items-center justify-end gap-2">
             <Button
@@ -219,16 +218,16 @@ export function ProfileSettings() {
               disabled={saving || !dirty || !canSave}
               size="sm"
             >
-              {t("profile.reset")}
+              {t("settings.profile.reset")}
             </Button>
             <Button type="submit" disabled={saving || !dirty || !canSave} size="sm">
-              {saving ? t("profile.saving") : t("profile.save")}
+              {saving ? t("settings.profile.saving") : t("settings.profile.save")}
             </Button>
           </div>
         }
       >
         <div className="grid gap-5 sm:grid-cols-2">
-          <Field id="first-name" label={t("profile.field.firstName")}>
+          <Field id="first-name" label={t("settings.profile.field.firstName")}>
             <Input
               id="first-name"
               value={firstName}
@@ -238,7 +237,7 @@ export function ProfileSettings() {
               className="h-10 text-sm"
             />
           </Field>
-          <Field id="last-name" label={t("profile.field.lastName")}>
+          <Field id="last-name" label={t("settings.profile.field.lastName")}>
             <Input
               id="last-name"
               value={lastName}
@@ -248,7 +247,7 @@ export function ProfileSettings() {
               className="h-10 text-sm"
             />
           </Field>
-          <Field id="email" label={t("profile.field.email")}>
+          <Field id="email" label={t("settings.profile.field.email")}>
             <Input
               id="email"
               type="email"
@@ -258,17 +257,17 @@ export function ProfileSettings() {
               className="h-10 cursor-not-allowed bg-[var(--color-muted)] text-sm"
             />
             <p className="mt-1 text-xs text-[var(--color-muted-foreground)]">
-              {t("profile.emailHint")}
+              {t("settings.profile.emailHint")}
             </p>
           </Field>
-          <Field id="phone" label={t("profile.field.phone")}>
+          <Field id="phone" label={t("settings.profile.field.phone")}>
             <Input
               id="phone"
               type="tel"
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               autoComplete="tel"
-              placeholder={t("profile.phonePlaceholder")}
+              placeholder={t("settings.profile.phonePlaceholder")}
               disabled={loading}
               className="h-10 text-sm"
             />
@@ -281,9 +280,9 @@ export function ProfileSettings() {
       <PointsPanel />
 
       <SettingsSection
-        title={t("profile.subject.title")}
+        title={t("settings.profile.subject.title")}
         icon={Fingerprint}
-        description={t("profile.subject.description")}
+        description={t("settings.profile.subject.description")}
       >
         <code className="block w-full overflow-x-auto rounded-lg border border-[var(--color-border)] bg-[var(--color-muted)] px-3 py-2 font-mono text-xs">
           {profile?.id ?? user?.id ?? "—"}

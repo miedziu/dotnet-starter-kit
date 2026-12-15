@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { useTranslation } from "react-i18next";
 import {
   Check,
   ChevronsUpDown,
@@ -38,6 +37,7 @@ import { useAuth } from "@/auth/use-auth";
 import { useSseStatus } from "@/sse/sse-hooks";
 import { useTheme } from "@/components/theme/use-theme";
 import { cn } from "@/lib/cn";
+import { t } from "@/locales/pl";
 
 // ─────────────────────────────────────────────────────────────────────
 // User dropdown helpers — match the dentalOS sidebar user-block pattern.
@@ -146,7 +146,6 @@ function SimpleMenuItem({
 
 export function Topbar() {
   const { user, logout } = useAuth();
-  const { t } = useTranslation();
   // Shared with the Profile settings page (same query key), so changing the
   // photo there invalidates this and the topbar avatar updates live. That sharing is also why
   // this reads through the ETag-carrying variant: one query key must hold one shape, and the
@@ -172,22 +171,22 @@ export function Topbar() {
     if (sseStatus === "connected") {
       return {
         color: "var(--color-success)",
-        text: t("presence.connected", {
+        text: t("common.presence.connected", {
           count: eventCount,
           formatted: formatNumber(eventCount),
         }),
       };
     }
     if (sseStatus === "error") {
-      return { color: "var(--color-destructive)", text: t("presence.offline") };
+      return { color: "var(--color-destructive)", text: t("common.presence.offline") };
     }
     if (sseStatus === "connecting") {
-      return { color: "var(--color-muted-foreground)", text: t("presence.connecting") };
+      return { color: "var(--color-muted-foreground)", text: t("common.presence.connecting") };
     }
     if (sseStatus === "reconnecting") {
-      return { color: "var(--color-warning)", text: t("presence.reconnecting") };
+      return { color: "var(--color-warning)", text: t("common.presence.reconnecting") };
     }
-    return { color: "var(--color-muted-foreground)", text: t("presence.idle") };
+    return { color: "var(--color-muted-foreground)", text: t("common.presence.idle") };
   })();
 
   return (
@@ -220,7 +219,7 @@ export function Topbar() {
         <DropdownMenuTrigger asChild>
           <button
             type="button"
-            aria-label={t("profileMenu.open")}
+            aria-label={t("common.profileMenu.open")}
             className={cn(
               "group flex cursor-pointer items-center gap-2.5 rounded-lg py-1 pl-1 pr-2 outline-none",
               "transition-colors duration-[var(--duration-fast)] ease-[var(--ease-out-cubic)]",
@@ -234,7 +233,7 @@ export function Topbar() {
             {/* Name + role caption — desktop only */}
             <div className="hidden min-w-0 text-left md:block">
               <p className="truncate text-sm font-medium leading-none text-[var(--color-foreground)]">
-                {user?.name ?? user?.email ?? t("unknownUser")}
+                {user?.name ?? user?.email ?? t("common.unknownUser")}
               </p>
               <p className="mt-1 truncate text-xs leading-none text-[var(--color-muted-foreground)]">
                 {user?.tenant ?? "—"}
@@ -259,7 +258,7 @@ export function Topbar() {
           {/* User info header — name + email, plain warm-paper */}
           <div className="px-3 py-2.5">
             <p className="truncate text-sm font-semibold text-[var(--color-foreground)]">
-              {user?.name ?? user?.email ?? t("unknownUser")}
+              {user?.name ?? user?.email ?? t("common.unknownUser")}
             </p>
             {user?.email && user.name && (
               <p className="mt-0.5 truncate text-xs text-[var(--color-muted-foreground)]">
@@ -282,23 +281,23 @@ export function Topbar() {
 
           {/* Theme — three simple menu items with a check on the active one */}
           <DropdownMenuLabel className="px-3 pt-2 pb-1 text-xs font-semibold uppercase tracking-wider text-[var(--color-muted-foreground)]">
-            {t("theme.title")}
+            {t("common.theme.title")}
           </DropdownMenuLabel>
           <div className="px-1 pb-1">
-            <ThemeMenuItem icon={Sun} label={t("theme.light")} active={mode === "light"} onSelect={() => setMode("light")} />
-            <ThemeMenuItem icon={Moon} label={t("theme.dark")} active={mode === "dark"} onSelect={() => setMode("dark")} />
-            <ThemeMenuItem icon={Monitor} label={t("theme.system")} active={mode === "system"} onSelect={() => setMode("system")} />
+            <ThemeMenuItem icon={Sun} label={t("common.theme.light")} active={mode === "light"} onSelect={() => setMode("light")} />
+            <ThemeMenuItem icon={Moon} label={t("common.theme.dark")} active={mode === "dark"} onSelect={() => setMode("dark")} />
+            <ThemeMenuItem icon={Monitor} label={t("common.theme.system")} active={mode === "system"} onSelect={() => setMode("system")} />
           </div>
 
           <DropdownMenuSeparator className="!my-0" />
 
           {/* Account quick actions */}
           <DropdownMenuLabel className="px-3 pt-2 pb-1 text-xs font-semibold uppercase tracking-wider text-[var(--color-muted-foreground)]">
-            {t("account.title")}
+            {t("common.account.title")}
           </DropdownMenuLabel>
           <div className="px-1 pb-1">
-            <SimpleMenuItem icon={UserRound} label={t("account.profile")} onSelect={() => navigate("/ustawienia/profil")} />
-            <SimpleMenuItem icon={SettingsIcon} label={t("account.settings")} onSelect={() => navigate("/ustawienia")} />
+            <SimpleMenuItem icon={UserRound} label={t("common.account.profile")} onSelect={() => navigate("/ustawienia/profil")} />
+            <SimpleMenuItem icon={SettingsIcon} label={t("common.account.settings")} onSelect={() => navigate("/ustawienia")} />
           </div>
 
           <DropdownMenuSeparator className="!my-0" />
@@ -311,7 +310,7 @@ export function Topbar() {
               className="!my-0 cursor-pointer rounded-md !px-2.5 !py-1.5"
             >
               <LogOut className="size-3.5" />
-              <span className="text-sm font-medium">{t("account.signOut")}</span>
+              <span className="text-sm font-medium">{t("common.account.signOut")}</span>
             </DropdownMenuItem>
           </div>
         </DropdownMenuContent>
@@ -321,9 +320,9 @@ export function Topbar() {
       <Dialog open={confirmOpen} onOpenChange={setConfirmOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>{t("signOut.title")}</DialogTitle>
+            <DialogTitle>{t("common.signOut.title")}</DialogTitle>
             <DialogDescription>
-              {t("signOut.description")}
+              {t("common.signOut.description")}
             </DialogDescription>
           </DialogHeader>
           <DialogBody>
@@ -331,7 +330,7 @@ export function Topbar() {
               <Avatar name={user?.name ?? user?.email ?? "?"} src={avatarUrl} size="md" />
               <div className="min-w-0 flex-1">
                 <div className="truncate text-sm font-medium tracking-tight">
-                  {user?.name ?? user?.email ?? t("unknownUser")}
+                  {user?.name ?? user?.email ?? t("common.unknownUser")}
                 </div>
                 {user?.email && user.name && (
                   <div className="truncate text-xs text-[var(--color-muted-foreground)]">
@@ -350,7 +349,7 @@ export function Topbar() {
               size="sm"
               onClick={() => setConfirmOpen(false)}
             >
-              {t("signOut.cancel")}
+              {t("common.signOut.cancel")}
             </Button>
             <Button
               variant="destructive"
@@ -359,7 +358,7 @@ export function Topbar() {
               autoFocus
             >
               <LogOut className="mr-1.5 h-3.5 w-3.5" />
-              {t("signOut.confirm")}
+              {t("common.signOut.confirm")}
             </Button>
           </DialogFooter>
         </DialogContent>

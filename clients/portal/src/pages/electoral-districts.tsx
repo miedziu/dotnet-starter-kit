@@ -1,12 +1,12 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, MapPin } from "lucide-react";
 import { listElectoralDistricts } from "@/api/civic";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
+import { t } from "@/locales/pl";
 
 /**
  * Clickable areas of /mapa-okregi.jpg (512x487), copied from the original
@@ -69,7 +69,6 @@ const DISTRICT_MAP_AREAS: DistrictMapArea[] = [
 ];
 
 export function ElectoralDistrictsPage() {
-  const { t } = useTranslation("civic");
   const [term, setTerm] = useState("");
 
   const districts = useQuery({
@@ -92,20 +91,20 @@ export function ElectoralDistrictsPage() {
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-12 md:px-6">
       <header className="max-w-2xl">
-        <h1 className="font-display text-3xl font-semibold tracking-tight">{t("districts.title")}</h1>
-        <p className="mt-2 text-sm text-[var(--color-muted-foreground)]">{t("districts.subtitle")}</p>
+        <h1 className="font-display text-3xl font-semibold tracking-tight">{t("civic.districts.title")}</h1>
+        <p className="mt-2 text-sm text-[var(--color-muted-foreground)]">{t("civic.districts.subtitle")}</p>
       </header>
 
       <section className="mt-8">
         <h2 className="font-display text-xl font-semibold tracking-tight">
-          Reprezentanci wg okręgów wyborczych – kliknij na mapę
+          {t("civic.districts.mapTitle")}
         </h2>
         <figure className="mt-4">
           {mapDistricts.data ? (
             <>
               <img
                 src="/mapa-okregi.jpg"
-                alt="Okręgi wyborcze do Sejmu RP"
+                alt={t("civic.districts.mapAlt")}
                 useMap="#mapa-okregi"
                 className="h-auto w-full max-w-[512px]"
               />
@@ -131,7 +130,7 @@ export function ElectoralDistrictsPage() {
           ) : (
             <img
               src="/mapa-okregi.jpg"
-              alt="Okręgi wyborcze do Sejmu RP"
+              alt={t("civic.districts.mapAlt")}
               className="h-auto w-full max-w-[512px]"
             />
           )}
@@ -142,8 +141,8 @@ export function ElectoralDistrictsPage() {
         <Input
           value={term}
           onChange={(e) => setTerm(e.target.value)}
-          placeholder={t("districts.searchPlaceholder")}
-          aria-label={t("districts.searchPlaceholder")}
+          placeholder={t("civic.districts.searchPlaceholder")}
+          aria-label={t("civic.districts.searchPlaceholder")}
           className="h-10"
         />
       </div>
@@ -161,16 +160,16 @@ export function ElectoralDistrictsPage() {
                           {d.code}
                         </span>
                         <span className="text-xs text-[var(--color-muted-foreground)]">
-                          {t("districts.candidates", { count: d.candidateCount })}
+                          {t("civic.districts.candidates", { count: d.candidateCount })}
                         </span>
                       </div>
                       <p className="mt-2 font-medium">{d.name}</p>
                       <p className="mt-1 flex items-center gap-1.5 text-xs text-[var(--color-muted-foreground)]">
                         <MapPin className="size-3.5" aria-hidden />
-                        {d.seatCity ?? t("districts.noSeat")}
+                        {d.seatCity ?? t("civic.districts.noSeat")}
                       </p>
                       <span className="mt-auto inline-flex items-center gap-1 pt-3 text-xs font-medium text-[var(--color-primary)]">
-                        {t("districts.view")}
+                        {t("civic.districts.view")}
                         <ArrowRight className="size-3.5" aria-hidden />
                       </span>
                     </CardContent>
@@ -178,7 +177,7 @@ export function ElectoralDistrictsPage() {
                 </Link>
               ))
             : (
-              <p className="text-sm text-[var(--color-muted-foreground)]">{t("districts.empty")}</p>
+              <p className="text-sm text-[var(--color-muted-foreground)]">{t("civic.districts.empty")}</p>
             )}
       </div>
     </div>

@@ -1,10 +1,10 @@
 import { useEffect, useRef, type FormEvent } from "react";
-import { useTranslation } from "react-i18next";
 import { AlertCircle, ArrowLeft, ArrowRight, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/cn";
+import { t } from "@/locales/pl";
 
 const TWO_FACTOR_CODE_LENGTH = 6;
 
@@ -32,7 +32,6 @@ export function TwoFactorStep({
   submitting,
   error,
 }: TwoFactorStepProps) {
-  const { t } = useTranslation("auth");
   const inputRef = useRef<HTMLInputElement>(null);
 
   // Put the cursor back in the field after a rejected code (the page clears it).
@@ -49,14 +48,14 @@ export function TwoFactorStep({
     <>
       <div className="mb-6 sm:mb-8">
         <h1 className="mb-1.5 font-display text-[22px] font-semibold tracking-tight text-[var(--color-foreground)]">
-          {t("twoFactor.title")}
+          {t("auth.twoFactor.title")}
         </h1>
         <p className="text-sm text-[var(--color-muted-foreground)]">
-          {t("twoFactor.subtitle")}
+          {t("auth.twoFactor.subtitle")}
           {email ? (
             <>
               {" "}
-              {t("twoFactor.subtitleAs")}{" "}
+              {t("auth.twoFactor.subtitleAs")}{" "}
               <span className="font-medium text-[var(--color-foreground)]">{email}</span>
             </>
           ) : null}
@@ -75,7 +74,7 @@ export function TwoFactorStep({
             htmlFor="two-factor-code"
             className="block text-xs font-semibold uppercase tracking-wider text-[var(--color-muted-foreground)]"
           >
-            {t("twoFactor.code")}
+            {t("auth.twoFactor.code")}
           </Label>
           <Input
             ref={inputRef}
@@ -87,7 +86,7 @@ export function TwoFactorStep({
             autoComplete="one-time-code"
             pattern="[0-9]*"
             maxLength={TWO_FACTOR_CODE_LENGTH}
-            placeholder={t("twoFactor.codePlaceholder")}
+            placeholder={t("auth.twoFactor.codePlaceholder")}
             autoFocus
             required
             aria-invalid={error ? true : undefined}
@@ -120,11 +119,11 @@ export function TwoFactorStep({
             {submitting ? (
               <>
                 <Loader2 className="size-4 animate-spin" />
-                <span>{t("twoFactor.submitting")}</span>
+                <span>{t("auth.twoFactor.submitting")}</span>
               </>
             ) : (
               <>
-                <span>{t("twoFactor.submit")}</span>
+                <span>{t("auth.twoFactor.submit")}</span>
                 <ArrowRight className="size-[14px] opacity-60 transition-all duration-200 group-hover:translate-x-0.5 group-hover:opacity-100" />
               </>
             )}
@@ -136,7 +135,7 @@ export function TwoFactorStep({
             className="mx-auto flex cursor-pointer items-center gap-1.5 text-sm font-medium text-[var(--color-muted-foreground)] underline-offset-4 transition-colors hover:text-[var(--color-primary)] hover:underline disabled:pointer-events-none disabled:opacity-50"
           >
             <ArrowLeft className="size-3" />
-            <span>{t("twoFactor.back")}</span>
+            <span>{t("auth.twoFactor.back")}</span>
           </button>
         </div>
       </form>

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
+import { t } from "@/locales/pl";
 
 /**
  * Browser-storage notice (ADR-0008). Session token and language are strictly
@@ -36,24 +37,23 @@ export function StorageConsentBanner() {
   return (
     <div
       role="region"
-      aria-label="Informacja o przechowywaniu w przeglądarce"
+      aria-label={t("common.storageConsent.ariaLabel")}
       className="fixed inset-x-0 bottom-0 z-50 border-t border-[var(--color-border)] bg-[oklch(from_var(--color-background)_calc(l_+_0.14)_0_h/0.9)] backdrop-blur"
     >
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-3 px-4 py-4 text-sm md:flex-row md:items-center md:px-6">
         <p className="flex-1 leading-relaxed">
-          Serwis przechowuje w ciasteczkach Twojej przeglądarki dane niezbędne do logowania
-          (token sesji). Szczegóły:{" "}
+          {t("common.storageConsent.body")}{" "}
           <Link to="/polityka-prywatnosci" className="font-medium text-[var(--color-primary)] hover:underline">
-            polityka prywatności
+            {t("common.storageConsent.privacyLink")}
           </Link>
           .
         </p>
         <div className="flex shrink-0 gap-2">
           <Button type="button" variant="outline" size="sm" onClick={() => choose("essential")}>
-            Tylko niezbędne
+            {t("common.storageConsent.essentialOnly")}
           </Button>
           <Button type="button" size="sm" onClick={() => choose("all")}>
-            Akceptuję
+            {t("common.storageConsent.accept")}
           </Button>
         </div>
       </div>

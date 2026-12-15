@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { useTranslation } from "react-i18next";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, ArrowRight, Check, Loader2 } from "lucide-react";
 import {
@@ -20,6 +19,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { t } from "@/locales/pl";
 
 const STEPS = [1, 2, 3] as const;
 
@@ -37,7 +37,6 @@ function errorMessage(error: unknown, fallback: string): string {
 }
 
 export function RegisterPage() {
-  const { t } = useTranslation("civic");
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
@@ -118,7 +117,7 @@ export function RegisterPage() {
       setError(null);
       setStep(2);
     },
-    onError: (e) => setError(errorMessage(e, t("register.step1Error"))),
+    onError: (e) => setError(errorMessage(e, t("civic.register.step1Error"))),
   });
 
   const externalStep1 = useMutation({
@@ -131,7 +130,7 @@ export function RegisterPage() {
       setError(null);
       setStep(2);
     },
-    onError: (e) => setError(errorMessage(e, t("register.externalError"))),
+    onError: (e) => setError(errorMessage(e, t("civic.register.externalError"))),
   });
 
   const step2 = useMutation({
@@ -145,7 +144,7 @@ export function RegisterPage() {
       setError(null);
       setStep(3);
     },
-    onError: (e) => setError(errorMessage(e, t("register.step2Error"))),
+    onError: (e) => setError(errorMessage(e, t("civic.register.step2Error"))),
   });
 
   const step3 = useMutation({
@@ -162,7 +161,7 @@ export function RegisterPage() {
       void queryClient.invalidateQueries({ queryKey: ["civic"] });
       navigate("/ustawienia/profil", { replace: true });
     },
-    onError: (e) => setError(errorMessage(e, t("register.step3Error"))),
+    onError: (e) => setError(errorMessage(e, t("civic.register.step3Error"))),
   });
 
   const pending = step1.isPending || externalStep1.isPending || step2.isPending || step3.isPending;
@@ -174,15 +173,15 @@ export function RegisterPage() {
         className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)]"
       >
         <ArrowLeft className="size-3.5" aria-hidden />
-        {t("register.back")}
+        {t("civic.register.back")}
       </Link>
 
       <header className="mt-4">
-        <h1 className="font-display text-3xl font-semibold tracking-tight">{t("register.title")}</h1>
-        <p className="mt-2 text-sm text-[var(--color-muted-foreground)]">{t("register.subtitle")}</p>
+        <h1 className="font-display text-3xl font-semibold tracking-tight">{t("civic.register.title")}</h1>
+        <p className="mt-2 text-sm text-[var(--color-muted-foreground)]">{t("civic.register.subtitle")}</p>
       </header>
 
-      <ol className="mt-6 flex items-center gap-2" aria-label={t("register.progress")}>
+      <ol className="mt-6 flex items-center gap-2" aria-label={t("civic.register.progress")}>
         {STEPS.map((value) => {
           const done = step > value;
           const active = step === value;
@@ -200,7 +199,7 @@ export function RegisterPage() {
               <span
                 className={`text-xs ${active ? "font-medium" : "text-[var(--color-muted-foreground)]"}`}
               >
-                {t(`register.step${value}`)}
+                {t(`civic.register.step${value}`)}
               </span>
             </li>
           );
@@ -219,9 +218,9 @@ export function RegisterPage() {
               }}
             >
               <div>
-                <h2 className="text-sm font-medium">{t("register.externalTitle")}</h2>
+                <h2 className="text-sm font-medium">{t("civic.register.externalTitle")}</h2>
                 <p className="mt-1 text-sm text-[var(--color-muted-foreground)]">
-                  {t("register.externalBody")}
+                  {t("civic.register.externalBody")}
                 </p>
                 {user?.email ? (
                   <p className="mt-1 text-sm text-[var(--color-muted-foreground)]">{user.email}</p>
@@ -236,18 +235,18 @@ export function RegisterPage() {
                   required
                 />
                 <span>
-                  {t("register.acceptDocumentsPre")}{" "}
+                  {t("civic.register.acceptDocumentsPre")}{" "}
                   <Link to="/regulamin" className="font-medium text-[var(--color-primary)] hover:underline">
-                    {t("register.termsLink")}
+                    {t("civic.register.termsLink")}
                   </Link>{" "}
-                  {t("register.and")}{" "}
+                  {t("civic.register.and")}{" "}
                   <Link to="/polityka-prywatnosci" className="font-medium text-[var(--color-primary)] hover:underline">
-                    {t("register.privacyLink")}
+                    {t("civic.register.privacyLink")}
                   </Link>
                   .
                 </span>
               </label>
-              <SubmitRow pending={pending} label={t("register.externalCta")} error={error} />
+              <SubmitRow pending={pending} label={t("civic.register.externalCta")} error={error} />
             </form>
           ) : step === 1 ? (
             <form
@@ -258,7 +257,7 @@ export function RegisterPage() {
                 step1.mutate();
               }}
             >
-              <Field id="reg-email" label={t("register.email")}>
+              <Field id="reg-email" label={t("civic.register.email")}>
                 <Input
                   id="reg-email"
                   type="email"
@@ -269,7 +268,7 @@ export function RegisterPage() {
                   className="h-10"
                 />
               </Field>
-              <Field id="reg-password" label={t("register.password")}>
+              <Field id="reg-password" label={t("civic.register.password")}>
                 <Input
                   id="reg-password"
                   type="password"
@@ -281,7 +280,7 @@ export function RegisterPage() {
                   className="h-10"
                 />
               </Field>
-              <Field id="reg-confirm" label={t("register.confirmPassword")}>
+              <Field id="reg-confirm" label={t("civic.register.confirmPassword")}>
                 <Input
                   id="reg-confirm"
                   type="password"
@@ -293,7 +292,7 @@ export function RegisterPage() {
                   className="h-10"
                 />
               </Field>
-              <Field id="reg-phone" label={t("register.phone")}>
+              <Field id="reg-phone" label={t("civic.register.phone")}>
                 <Input
                   id="reg-phone"
                   type="tel"
@@ -318,7 +317,7 @@ export function RegisterPage() {
               </div>
               {referralUserName ? (
                 <p className="rounded-lg border border-[var(--color-border)] bg-[var(--color-muted)] px-3 py-2 text-xs">
-                  {t("register.referredBy", { name: referralUserName })}
+                  {t("civic.register.referredBy", { name: referralUserName })}
                 </p>
               ) : null}
 
@@ -331,24 +330,24 @@ export function RegisterPage() {
                   required
                 />
                 <span>
-                  Zapoznałem się i akceptuję{" "}
+                  {t("civic.register.termsLead")}{" "}
                   <Link to="/regulamin" className="font-medium text-[var(--color-primary)] hover:underline">
-                    regulamin
+                    {t("civic.register.termsLink")}
                   </Link>{" "}
-                  oraz{" "}
+                  {t("civic.register.and")}{" "}
                   <Link to="/polityka-prywatnosci" className="font-medium text-[var(--color-primary)] hover:underline">
-                    politykę prywatności
+                    {t("civic.register.privacyLink")}
                   </Link>
                   .
                 </span>
               </label>
 
-              <SubmitRow pending={pending} label={t("register.next")} error={error} />
+              <SubmitRow pending={pending} label={t("civic.register.next")} error={error} />
 
               <p className="text-center text-xs text-[var(--color-muted-foreground)]">
-                {t("register.haveAccount")}{" "}
+                {t("civic.register.haveAccount")}{" "}
                 <Link to="/login" className="font-medium text-[var(--color-primary)] hover:underline">
-                  {t("register.signIn")}
+                  {t("civic.register.signIn")}
                 </Link>
               </p>
             </form>
@@ -363,7 +362,7 @@ export function RegisterPage() {
                 step2.mutate();
               }}
             >
-              <Field id="reg-woj" label={t("register.voivodeship")}>
+              <Field id="reg-woj" label={t("civic.register.voivodeship")}>
                 <select
                   id="reg-woj"
                   value={voivodeshipCode || ""}
@@ -375,7 +374,7 @@ export function RegisterPage() {
                   }}
                   className="h-10 w-full rounded-md border border-[var(--color-input)] bg-[var(--color-card)] px-3 text-sm"
                 >
-                  <option value="">{t("register.chooseVoivodeship")}</option>
+                  <option value="">{t("civic.register.chooseVoivodeship")}</option>
                   {VOIVODESHIPS.map((v) => (
                     <option key={v.code} value={v.code}>
                       {v.name}
@@ -384,7 +383,7 @@ export function RegisterPage() {
                 </select>
               </Field>
 
-              <Field id="reg-powiat" label={t("register.district")}>
+              <Field id="reg-powiat" label={t("civic.register.district")}>
                 <select
                   id="reg-powiat"
                   value={districtCode || ""}
@@ -396,7 +395,7 @@ export function RegisterPage() {
                   }}
                   className="h-10 w-full rounded-md border border-[var(--color-input)] bg-[var(--color-card)] px-3 text-sm disabled:opacity-60"
                 >
-                  <option value="">{t("register.chooseDistrict")}</option>
+                  <option value="">{t("civic.register.chooseDistrict")}</option>
                   {powiaty.map((d) => (
                     <option key={d.code} value={d.code}>
                       {d.name}
@@ -405,7 +404,7 @@ export function RegisterPage() {
                 </select>
               </Field>
 
-              <Field id="reg-gmina" label={t("register.commune")}>
+              <Field id="reg-gmina" label={t("civic.register.commune")}>
                 <select
                   id="reg-gmina"
                   value={communeCode || ""}
@@ -415,7 +414,7 @@ export function RegisterPage() {
                   className="h-10 w-full rounded-md border border-[var(--color-input)] bg-[var(--color-card)] px-3 text-sm disabled:opacity-60"
                 >
                   <option value="">
-                    {communes.isLoading ? t("register.loadingCommunes") : t("register.chooseCommune")}
+                    {communes.isLoading ? t("civic.register.loadingCommunes") : t("civic.register.chooseCommune")}
                   </option>
                   {communes.data?.map((c) => (
                     <option key={c.code} value={c.code}>
@@ -425,7 +424,7 @@ export function RegisterPage() {
                 </select>
               </Field>
 
-              <SubmitRow pending={pending} label={t("register.next")} error={error} />
+              <SubmitRow pending={pending} label={t("civic.register.next")} error={error} />
             </form>
           ) : null}
 
@@ -438,7 +437,7 @@ export function RegisterPage() {
                 step3.mutate();
               }}
             >
-              <Field id="reg-username" label={t("register.username")}>
+              <Field id="reg-username" label={t("civic.register.username")}>
                 <Input
                   id="reg-username"
                   value={userName}
@@ -451,11 +450,11 @@ export function RegisterPage() {
                   className="h-10"
                 />
                 <p className="mt-1 text-xs text-[var(--color-muted-foreground)]">
-                  {t("register.usernameHint")}
+                  {t("civic.register.usernameHint")}
                 </p>
               </Field>
               <div className="grid gap-4 sm:grid-cols-2">
-                <Field id="reg-first" label={t("register.firstName")}>
+                <Field id="reg-first" label={t("civic.register.firstName")}>
                   <Input
                     id="reg-first"
                     value={firstName}
@@ -465,7 +464,7 @@ export function RegisterPage() {
                     className="h-10"
                   />
                 </Field>
-                <Field id="reg-last" label={t("register.lastName")}>
+                <Field id="reg-last" label={t("civic.register.lastName")}>
                   <Input
                     id="reg-last"
                     value={lastName}
@@ -476,7 +475,7 @@ export function RegisterPage() {
                   />
                 </Field>
               </div>
-              <Field id="reg-phone-2" label={t("register.phone")}>
+              <Field id="reg-phone-2" label={t("civic.register.phone")}>
                 <Input
                   id="reg-phone-2"
                   type="tel"
@@ -487,7 +486,7 @@ export function RegisterPage() {
                 />
               </Field>
 
-              <SubmitRow pending={pending} label={t("register.finish")} error={error} />
+              <SubmitRow pending={pending} label={t("civic.register.finish")} error={error} />
             </form>
           ) : null}
         </CardContent>

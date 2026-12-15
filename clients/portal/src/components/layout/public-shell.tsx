@@ -1,10 +1,10 @@
 import { Link, NavLink, Outlet } from "react-router-dom";
-import { useTranslation } from "react-i18next";
 import { LogIn, Menu, UserRound } from "lucide-react";
 import { useAuth } from "@/auth/use-auth";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
 import { StorageConsentBanner } from "@/components/storage-consent-banner";
+import { t } from "@/locales/pl";
 
 /**
  * Public shell — the marketing/browse chrome for visitors who are not signed
@@ -12,7 +12,6 @@ import { StorageConsentBanner } from "@/components/storage-consent-banner";
  * only unlocks voting and the account area.
  */
 export function PublicShell() {
-  const { t } = useTranslation("civic");
   const { isAuthenticated } = useAuth();
 
   return (
@@ -23,12 +22,12 @@ export function PublicShell() {
             <img src="/logo-1polska.png" alt="" aria-hidden className="size-9 object-contain" />
           </Link>
 
-          <nav className="hidden items-center gap-1 md:flex" aria-label={t("nav.primary")}>
-            <NavItem to="/">{t("nav.home")}</NavItem>
-            <NavItem to="/rejony">{t("nav.units")}</NavItem>
-            <NavItem to="/okregi-wyborcze">{t("nav.districts")}</NavItem>
-            <NavItem to="/postulaty">{t("nav.proposals")}</NavItem>
-            <NavItem to="/kandydaci">{t("nav.candidates")}</NavItem>
+          <nav className="hidden items-center gap-1 md:flex" aria-label={t("civic.nav.primary")}>
+            <NavItem to="/">{t("civic.nav.home")}</NavItem>
+            <NavItem to="/rejony">{t("civic.nav.units")}</NavItem>
+            <NavItem to="/okregi-wyborcze">{t("civic.nav.districts")}</NavItem>
+            <NavItem to="/postulaty">{t("civic.nav.proposals")}</NavItem>
+            <NavItem to="/kandydaci">{t("civic.nav.candidates")}</NavItem>
           </nav>
 
           <div className="ml-auto flex items-center gap-2">
@@ -36,18 +35,18 @@ export function PublicShell() {
               <Button asChild size="sm" variant="outline" className="border-white/60 text-white hover:bg-white/10">
                 <Link to="/konto">
                   <UserRound className="size-4" aria-hidden />
-                  {t("nav.account")}
+                  {t("civic.nav.account")}
                 </Link>
               </Button>
             ) : (
               <>
                 <Button asChild size="sm" variant="outline" className="border-white/60 text-white hover:bg-white/10">
-                  <Link to="/rejestracja">{t("nav.register")}</Link>
+                  <Link to="/rejestracja">{t("civic.nav.register")}</Link>
                 </Button>
                 <Button asChild size="sm" className="bg-white text-[#044687] hover:bg-white/90">
                   <Link to="/login">
                     <LogIn className="size-4" aria-hidden />
-                    {t("nav.signIn")}
+                    {t("civic.nav.signIn")}
                   </Link>
                 </Button>
               </>
@@ -57,7 +56,7 @@ export function PublicShell() {
               size="icon"
               variant="ghost"
               className="md:hidden"
-              aria-label={t("nav.primary")}
+              aria-label={t("civic.nav.primary")}
             >
               <Link to="/kandydaci">
                 <Menu className="size-5" aria-hidden />
@@ -78,12 +77,12 @@ export function PublicShell() {
 
       <footer className="border-t border-[var(--color-border)] py-8">
         <div className="mx-auto flex w-full max-w-6xl flex-col gap-3 px-4 text-xs text-[var(--color-muted-foreground)] md:flex-row md:items-center md:justify-between md:px-6">
-          <span>{t("footer.rights")}</span>
+          <span>{t("civic.footer.rights")}</span>
           <nav className="flex flex-wrap items-center gap-x-4 gap-y-1" aria-label="Informacje prawne">
             <Link to="/o-co-chodzi" className="hover:text-[var(--color-foreground)]">O co chodzi?</Link>
             <Link to="/prawne" className="hover:text-[var(--color-foreground)]">Informacje prawne</Link>
           </nav>
-          <span>{t("footer.note")}</span>
+          <span>{t("civic.footer.note")}</span>
         </div>
       </footer>
       <StorageConsentBanner />

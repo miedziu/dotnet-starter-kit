@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
-import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
 import { listCommunes, listCountries } from "@/api/civic";
 import { VOIVODESHIPS, districtsOf } from "@/data/terc";
+import { t } from "@/locales/pl";
 
 const SELECT_CLASS =
   "h-10 w-full rounded-md border border-[var(--color-input)] bg-[var(--color-card)] px-3 text-sm disabled:opacity-60";
@@ -23,7 +23,6 @@ export function TerritoryTripleSelect({
   onChange: (next: TerritoryTriple) => void;
   disabled?: boolean;
 }) {
-  const { t } = useTranslation("civic");
   const powiaty = value.voivodeshipCode ? districtsOf(value.voivodeshipCode) : [];
   const communes = useQuery({
     queryKey: ["civic", "communes", value.districtCode],
@@ -35,7 +34,7 @@ export function TerritoryTripleSelect({
   return (
     <div className="grid gap-3 sm:grid-cols-3">
       <select
-        aria-label={t("scope.voivodeship")}
+        aria-label={t("civic.scope.voivodeship")}
         value={value.voivodeshipCode || ""}
         disabled={disabled}
         onChange={(e) =>
@@ -47,7 +46,7 @@ export function TerritoryTripleSelect({
         }
         className={SELECT_CLASS}
       >
-        <option value="">{t("scope.chooseVoivodeship")}</option>
+        <option value="">{t("civic.scope.chooseVoivodeship")}</option>
         {VOIVODESHIPS.map((v) => (
           <option key={v.code} value={v.code}>
             {v.name}
@@ -56,7 +55,7 @@ export function TerritoryTripleSelect({
       </select>
 
       <select
-        aria-label={t("scope.district")}
+        aria-label={t("civic.scope.district")}
         value={value.districtCode || ""}
         disabled={disabled || !value.voivodeshipCode}
         onChange={(e) =>
@@ -68,7 +67,7 @@ export function TerritoryTripleSelect({
         }
         className={SELECT_CLASS}
       >
-        <option value="">{t("scope.chooseDistrict")}</option>
+        <option value="">{t("civic.scope.chooseDistrict")}</option>
         {powiaty.map((d) => (
           <option key={d.code} value={d.code}>
             {d.name}
@@ -77,7 +76,7 @@ export function TerritoryTripleSelect({
       </select>
 
       <select
-        aria-label={t("scope.commune")}
+        aria-label={t("civic.scope.commune")}
         value={value.communeCode || ""}
         disabled={disabled || !value.districtCode || communes.isLoading}
         onChange={(e) =>
@@ -89,7 +88,7 @@ export function TerritoryTripleSelect({
         }
         className={SELECT_CLASS}
       >
-        <option value="">{t("scope.chooseCommune")}</option>
+        <option value="">{t("civic.scope.chooseCommune")}</option>
         {communes.data?.map((c) => (
           <option key={c.code} value={c.code}>
             {c.name}
@@ -112,7 +111,6 @@ export function ProposalScopeSelect({
   onChange: (next: ProposalScopeValue) => void;
   disabled?: boolean;
 }) {
-  const { t } = useTranslation("civic");
   const [triple, setTriple] = useState<TerritoryTriple>({
     voivodeshipCode: 0,
     districtCode: 0,
@@ -142,18 +140,18 @@ export function ProposalScopeSelect({
   return (
     <div className="space-y-3">
       <select
-        aria-label={t("scope.level")}
+        aria-label={t("civic.scope.level")}
         value={value.level}
         disabled={disabled}
         onChange={(e) => onChange({ level: e.target.value, scopeId: 0 })}
         className={SELECT_CLASS}
       >
-        <option value="Country">{t("scope.country")}</option>
-        <option value="Voivodeship">{t("scope.voivodeship")}</option>
-        <option value="District">{t("scope.district")}</option>
-        <option value="Commune">{t("scope.commune")}</option>
+        <option value="Country">{t("civic.scope.country")}</option>
+        <option value="Voivodeship">{t("civic.scope.voivodeship")}</option>
+        <option value="District">{t("civic.scope.district")}</option>
+        <option value="Commune">{t("civic.scope.commune")}</option>
         <option value="City" disabled>
-          {t("scope.citySoon")}
+          {t("civic.scope.citySoon")}
         </option>
       </select>
 

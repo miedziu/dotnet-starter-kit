@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { useTranslation } from "react-i18next";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, ArrowRight, Loader2, MapPin, Search, UserRound } from "lucide-react";
 import { toast } from "sonner";
@@ -21,11 +20,11 @@ import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { BrowsingScopeBar, type BrowsingScope } from "@/components/civic/browsing-scope";
 import { ImageInput } from "@/components/file/image-input";
+import { t } from "@/locales/pl";
 
 const PAGE_SIZE = 12;
 
 export function CandidatesPage() {
-  const { t } = useTranslation("civic");
   const { isAuthenticated, user } = useAuth();
   const queryClient = useQueryClient();
   const [params, setParams] = useSearchParams();
@@ -44,7 +43,7 @@ export function CandidatesPage() {
   const create = useMutation({
     mutationFn: (input: CandidateInput) => createCandidate(input),
     onSuccess: () => {
-      toast.success(t("candidates.created"));
+      toast.success(t("civic.candidates.created"));
       void queryClient.invalidateQueries({ queryKey: ["civic", "candidates"] });
       void queryClient.invalidateQueries({ queryKey: ["civic", "my-candidate"] });
       void queryClient.invalidateQueries({ queryKey: ["civic", "points"] });
@@ -53,7 +52,7 @@ export function CandidatesPage() {
       toast.error(
         e instanceof ApiRequestError
           ? (e.problem?.detail ?? e.problem?.title ?? e.message)
-          : t("candidates.createError"),
+          : t("civic.candidates.createError"),
       ),
   });
 
@@ -124,8 +123,8 @@ export function CandidatesPage() {
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-12 md:px-6">
       <header className="max-w-2xl">
-        <h1 className="font-display text-3xl font-semibold tracking-tight">{t("candidates.title")}</h1>
-        <p className="mt-2 text-sm text-[var(--color-muted-foreground)]">{t("candidates.subtitle")}</p>
+        <h1 className="font-display text-3xl font-semibold tracking-tight">{t("civic.candidates.title")}</h1>
+        <p className="mt-2 text-sm text-[var(--color-muted-foreground)]">{t("civic.candidates.subtitle")}</p>
       </header>
 
       <div className="mt-6 flex flex-wrap items-center gap-3">
@@ -136,13 +135,13 @@ export function CandidatesPage() {
             onChange={(e) =>
               update({ scope: e.target.value, electoralDistrictId: null, page: null })
             }
-            aria-label="Zakres przeglądania: moje terytorium lub wszystko"
+            aria-label={t("civic.candidates.scopeAria")}
             className="h-10 rounded-md border border-[var(--color-input)] bg-[var(--color-card)] px-3 text-sm"
           >
             <option value="mine" disabled={!myElectoralDistrictId}>
-              Moje terytorium
+              {t("civic.candidates.scopeMine")}
             </option>
-            <option value="all">Wszystko</option>
+            <option value="all">{t("civic.candidates.scopeAll")}</option>
           </select>
         ) : null}
       </div>
@@ -150,9 +149,9 @@ export function CandidatesPage() {
       {isAuthenticated && !myCandidate.isLoading && !myCandidate.data ? (
         <Card className="mt-6">
           <CardContent className="p-5">
-            <h2 className="font-display text-lg font-semibold">{t("candidates.createTitle")}</h2>
+            <h2 className="font-display text-lg font-semibold">{t("civic.candidates.createTitle")}</h2>
             <p className="mt-1 text-sm text-[var(--color-muted-foreground)]">
-              {t("candidates.createBody")}
+              {t("civic.candidates.createBody")}
             </p>
             <form
               className="mt-4 grid gap-3 sm:grid-cols-2"
@@ -183,25 +182,25 @@ export function CandidatesPage() {
                 name="fullName"
                 required
                 defaultValue={myProfile.data?.displayName ?? ""}
-                placeholder={t("candidates.fullName")}
-                aria-label={t("candidates.fullName")}
+                placeholder={t("civic.candidates.fullName")}
+                aria-label={t("civic.candidates.fullName")}
                 className="h-10"
               />
               <Input
                 name="party"
-                placeholder={t("candidates.party")}
-                aria-label={t("candidates.party")}
+                placeholder={t("civic.candidates.party")}
+                aria-label={t("civic.candidates.party")}
                 className="h-10"
               />
               <Input
                 name="email"
                 type="email"
-                placeholder={t("candidates.email")}
-                aria-label={t("candidates.email")}
+                placeholder={t("civic.candidates.email")}
+                aria-label={t("civic.candidates.email")}
                 className="h-10"
               />
               <div className="sm:col-span-2">
-                <p className="mb-2 text-sm font-medium">Zdjęcie kandydata</p>
+                <p className="mb-2 text-sm font-medium">{t("civic.candidates.photoLabel")}</p>
                 <ImageInput
                   value={createPhotoUrl}
                   onChange={setCreatePhotoUrl}
@@ -212,30 +211,30 @@ export function CandidatesPage() {
               </div>
               <textarea
                 name="bio"
-                placeholder={t("candidates.bio")}
-                aria-label={t("candidates.bio")}
+                placeholder={t("civic.candidates.bio")}
+                aria-label={t("civic.candidates.bio")}
                 className="h-24 rounded-md border border-[var(--color-input)] bg-[var(--color-card)] px-3 py-2 text-sm sm:col-span-2"
               />
               <textarea
                 name="bodyMarkdown"
-                placeholder="Program / dłuższy opis (Markdown, opcjonalnie)"
-                aria-label="Program / dłuższy opis (Markdown, opcjonalnie)"
+                placeholder={t("civic.candidates.programPlaceholder")}
+                aria-label={t("civic.candidates.programPlaceholder")}
                 className="h-32 rounded-md border border-[var(--color-input)] bg-[var(--color-card)] px-3 py-2 text-sm sm:col-span-2"
               />
               <Input
                 name="tags"
-                placeholder="Tagi (oddzielone przecinkami)"
-                aria-label="Tagi (oddzielone przecinkami)"
+                placeholder={t("civic.candidates.tagsPlaceholder")}
+                aria-label={t("civic.candidates.tagsPlaceholder")}
                 className="h-10 sm:col-span-2"
               />
               <label className="flex items-center gap-2 text-sm sm:col-span-2">
                 <input type="checkbox" name="castVoteOnMe" defaultChecked className="size-4" />
-                {t("candidates.castVoteOnMe")}
+                {t("civic.candidates.castVoteOnMe")}
               </label>
               <div className="sm:col-span-2">
                 <Button type="submit" disabled={create.isPending} className="h-10">
                   {create.isPending ? <Loader2 className="size-4 animate-spin" aria-hidden /> : null}
-                  {t("candidates.createCta")}
+                  {t("civic.candidates.createCta")}
                 </Button>
               </div>
             </form>
@@ -249,8 +248,8 @@ export function CandidatesPage() {
             key={term}
             name="search"
             defaultValue={term}
-            placeholder={t("candidates.searchPlaceholder")}
-            aria-label={t("candidates.searchPlaceholder")}
+            placeholder={t("civic.candidates.searchPlaceholder")}
+            aria-label={t("civic.candidates.searchPlaceholder")}
             className="h-10"
           />
           <Input
@@ -263,7 +262,7 @@ export function CandidatesPage() {
           />
           <Button type="submit" variant="secondary" className="h-10">
             <Search className="size-4" aria-hidden />
-            {t("candidates.searchCta")}
+            {t("civic.candidates.searchCta")}
           </Button>
         </form>
 
@@ -272,10 +271,10 @@ export function CandidatesPage() {
           onChange={(e) =>
             update({ electoralDistrictId: e.target.value || null, scope: "all", page: null })
           }
-          aria-label={t("candidates.districtFilter")}
+          aria-label={t("civic.candidates.districtFilter")}
           className="h-10 rounded-md border border-[var(--color-input)] bg-[var(--color-card)] px-3 text-sm"
         >
-          <option value="">{t("candidates.allDistricts")}</option>
+          <option value="">{t("civic.candidates.allDistricts")}</option>
           {districts.data?.map((d) => (
             <option key={d.id} value={d.id}>
               {d.code} — {d.name}
@@ -285,7 +284,7 @@ export function CandidatesPage() {
       </div>
 
       <p className="mt-4 text-xs text-[var(--color-muted-foreground)]">
-        {t("candidates.resultCount", { count: results.data?.totalCount ?? 0 })}
+        {t("civic.candidates.resultCount", { count: results.data?.totalCount ?? 0 })}
       </p>
 
       <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -306,7 +305,7 @@ export function CandidatesPage() {
                       <div className="min-w-0">
                         <p className="truncate font-medium">{r.fullName}</p>
                         <p className="truncate text-xs text-[var(--color-muted-foreground)]">
-                          {r.party ?? t("candidates.independent")}
+                          {r.party ?? t("civic.candidates.independent")}
                         </p>
                       </div>
                     </div>
@@ -336,13 +335,13 @@ export function CandidatesPage() {
                     ) : null}
 
                     <Button asChild size="sm" variant="outline" className="mt-auto self-start pt-0">
-                      <Link to={`/kandydaci/${r.id}`}>{t("candidates.viewProfile")}</Link>
+                      <Link to={`/kandydaci/${r.id}`}>{t("civic.candidates.viewProfile")}</Link>
                     </Button>
                   </CardContent>
                 </Card>
               ))
             : (
-              <p className="text-sm text-[var(--color-muted-foreground)]">{t("candidates.empty")}</p>
+              <p className="text-sm text-[var(--color-muted-foreground)]">{t("civic.candidates.empty")}</p>
             )}
       </div>
 
@@ -355,10 +354,10 @@ export function CandidatesPage() {
             onClick={() => update({ page: String(page - 1) })}
           >
             <ArrowLeft className="size-4" aria-hidden />
-            {t("candidates.previous")}
+            {t("civic.candidates.previous")}
           </Button>
           <span className="text-xs text-[var(--color-muted-foreground)]">
-            {t("candidates.pageOf", { page, total: totalPages })}
+            {t("civic.candidates.pageOf", { page, total: totalPages })}
           </span>
           <Button
             variant="outline"
@@ -366,7 +365,7 @@ export function CandidatesPage() {
             disabled={page >= totalPages}
             onClick={() => update({ page: String(page + 1) })}
           >
-            {t("candidates.next")}
+            {t("civic.candidates.next")}
             <ArrowRight className="size-4" aria-hidden />
           </Button>
         </div>

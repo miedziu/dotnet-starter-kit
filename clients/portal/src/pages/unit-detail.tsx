@@ -1,5 +1,4 @@
 import { Link, useParams } from "react-router-dom";
-import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft } from "lucide-react";
 import { getCommune } from "@/api/civic";
@@ -7,6 +6,7 @@ import { districtName, voivodeshipName } from "@/data/terc";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { UnitChat } from "@/components/civic/unit-chat";
+import { t } from "@/locales/pl";
 
 type UnitKind = "voivodeship" | "district" | "commune";
 
@@ -18,7 +18,6 @@ const URL_KINDS: Partial<Record<string, UnitKind>> = {
 };
 
 export function UnitDetailPage() {
-  const { t } = useTranslation("civic");
   const { kind: kindSlug = "", code = "" } = useParams();
   const kind = URL_KINDS[kindSlug];
 
@@ -35,9 +34,9 @@ export function UnitDetailPage() {
   if (!valid) {
     return (
       <div className="mx-auto w-full max-w-3xl px-4 py-16 md:px-6">
-        <p className="text-sm text-[var(--color-muted-foreground)]">{t("units.notFound")}</p>
+        <p className="text-sm text-[var(--color-muted-foreground)]">{t("civic.units.notFound")}</p>
         <Button asChild variant="outline" size="sm" className="mt-4">
-          <Link to="/rejony">{t("units.back")}</Link>
+          <Link to="/rejony">{t("civic.units.back")}</Link>
         </Button>
       </div>
     );
@@ -56,9 +55,9 @@ export function UnitDetailPage() {
   if (kind === "commune" && (commune.isError || !commune.data)) {
     return (
       <div className="mx-auto w-full max-w-3xl px-4 py-16 md:px-6">
-        <p className="text-sm text-[var(--color-muted-foreground)]">{t("units.notFound")}</p>
+        <p className="text-sm text-[var(--color-muted-foreground)]">{t("civic.units.notFound")}</p>
         <Button asChild variant="outline" size="sm" className="mt-4">
-          <Link to="/rejony">{t("units.back")}</Link>
+          <Link to="/rejony">{t("civic.units.back")}</Link>
         </Button>
       </div>
     );
@@ -67,15 +66,15 @@ export function UnitDetailPage() {
   let title: string;
   let breadcrumb: string;
   if (kind === "voivodeship") {
-    title = voivodeshipName(numericCode) ?? `Województwo ${numericCode}`;
-    breadcrumb = t("units.voivodeship");
+    title = voivodeshipName(numericCode) ?? t("civic.units.voivodeshipNamed", { code: numericCode });
+    breadcrumb = t("civic.units.voivodeship");
   } else if (kind === "district") {
     const district = districtName(numericCode);
-    title = district ?? `Powiat ${numericCode}`;
+    title = district ?? t("civic.units.districtNamed", { code: numericCode });
     const voivodeshipCode = Math.floor(numericCode / 100);
     breadcrumb = district
-      ? `${voivodeshipName(voivodeshipCode) ?? `Województwo ${voivodeshipCode}`} · ${t("units.district")}`
-      : t("units.district");
+      ? `${voivodeshipName(voivodeshipCode) ?? t("civic.units.voivodeshipNamed", { code: voivodeshipCode })} · ${t("civic.units.district")}`
+      : t("civic.units.district");
   } else {
     const c = commune.data!;
     title = c.name;
@@ -83,7 +82,7 @@ export function UnitDetailPage() {
     const communeVoivodeshipName = communeDistrictName
       ? voivodeshipName(Math.floor(c.districtCode / 100))
       : undefined;
-    breadcrumb = `${communeVoivodeshipName ?? "Województwo 0"} · ${communeDistrictName ?? `Powiat ${c.districtCode}`} · ${t("units.commune")}`;
+    breadcrumb = `${communeVoivodeshipName ?? t("civic.units.voivodeshipNamed", { code: 0 })} · ${communeDistrictName ?? t("civic.units.districtNamed", { code: c.districtCode })} · ${t("civic.units.commune")}`;
   }
 
   return (
@@ -93,7 +92,7 @@ export function UnitDetailPage() {
         className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)]"
       >
         <ArrowLeft className="size-3.5" aria-hidden />
-        {t("units.back")}
+        {t("civic.units.back")}
       </Link>
 
       <header>
@@ -101,7 +100,7 @@ export function UnitDetailPage() {
           {breadcrumb}
         </p>
         <h1 className="mt-1 font-display text-3xl font-semibold tracking-tight">{title}</h1>
-        <p className="mt-2 text-sm text-[var(--color-muted-foreground)]">{t("units.chatHint")}</p>
+        <p className="mt-2 text-sm text-[var(--color-muted-foreground)]">{t("civic.units.chatHint")}</p>
       </header>
 
       <UnitChat kind={kind} id={String(numericCode)} title={title} />

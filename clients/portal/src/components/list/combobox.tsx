@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useTranslation } from "react-i18next";
 import { Check, ChevronDown, Search, X } from "lucide-react";
 import {
   DropdownMenu,
@@ -8,6 +7,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/cn";
+import { t } from "@/locales/pl";
 
 export type ComboboxOption = {
   value: string;
@@ -64,7 +64,6 @@ export function Combobox({
   id?: string;
   className?: string;
 }) {
-  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const [filter, setFilter] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
@@ -178,7 +177,7 @@ export function Combobox({
                   inputRef.current?.focus();
                 }}
                 className="grid h-5 w-5 cursor-pointer place-items-center rounded text-[var(--color-muted-foreground)] hover:bg-[var(--color-muted)] hover:text-[var(--color-foreground)]"
-                aria-label={t("list.clearFilter")}
+                aria-label={t("common.list.clearFilter")}
               >
                 <X className="h-3 w-3" />
               </button>
@@ -203,7 +202,7 @@ export function Combobox({
 
           {filtered.length === 0 ? (
             <li className="px-3 py-3 text-center text-sm text-[var(--color-muted-foreground)]">
-              {t("list.noMatches")}
+              {t("common.list.noMatches")}
             </li>
           ) : (
             filtered.map((opt) => (

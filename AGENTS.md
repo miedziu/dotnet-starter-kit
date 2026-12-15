@@ -151,7 +151,7 @@ records for DTOs/events/value objects · `default!` for required non-nullable st
 
 - **Feature** — Contracts command/query → handler → validator → endpoint → wire in module `MapEndpoints()` → tests. Details: `api-conventions.md`.
 - **Module** — new `Modules.{Name}` + `.Contracts`, implement `IModule` w/ assembly-level `[assembly: FshModule(typeof(XModule), order)]`, register in **all four places**, add migration folder + tests. Details: `architecture.md`.
-- **React page** — API module (`src/api/`) → Polish keys in `clients/portal/src/locales/pl-PL/{ns}.json` (portal is Polish-only, ADR-0005; no en/pt catalogs) → page (`t()`) → register lazy route → (admin) mirror permission + RouteGuard → Playwright test. Details: `frontend/shared.md`.
+- **React page** — API module (`src/api/`) → Polish keys in the single file `clients/portal/src/locales/pl.ts` (portal is Polish-only, ADR-0005; no en/pt catalogs, no react-i18next) → page (`t()`) → register lazy route → (admin) mirror permission + RouteGuard → Playwright test. Details: `frontend/shared.md`.
 
 ## AI tooling resources
 

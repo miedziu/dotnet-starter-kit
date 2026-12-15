@@ -75,6 +75,8 @@ So "neutrals must be chroma 0" is a **dashboard** rule. Admin neutrals are inten
 
 ## Translations (i18next)
 
+> **Portal exception:** `clients/portal` does not use i18next. All Polish strings live in the single file `clients/portal/src/locales/pl.ts` (`pl` object + `t(key, params)` with `{{name}}` / `{{name, number}}` interpolation and Polish plural suffixes `_one`/`_few`/`_many`/`_other` selected by `count`). Keys keep their old namespace as a prefix (`common.*`, `auth.*`, `civic.*`, `settings.*`, `files.*`); import `{ t }` from `@/locales/pl` instead of `useTranslation`, and type stored keys as `StringKey`. Everything below applies to `clients/admin` and `clients/dashboard` only.
+
 Every string a user reads goes through `t()`; English and Portuguese ship today. The backend negotiates its own messages from the `Accept-Language` that `apiFetch` sends, so ProblemDetails text is shown as-is (`.agents/rules/localization.md`).
 
 - **One namespace per area**: `src/locales/en-US/{ns}.json`, registered with one line in `src/i18n.ts`. A namespace the app shell renders with (layout, sign-in, banners, notification bell; plus admin's landing dashboard) goes in the eager map (`EAGER_CATALOGS` in admin, `eagerCatalogs` in dashboard) and ships in the main bundle. Every other namespace goes in the lazy map (`LAZY_CATALOGS` / `lazyCatalogs`) as `() => import(...)`, and **every route whose page or components use it lists it** in `lazyNamed(importer, name, ["ns", …])`, which loads it in parallel with the page chunk. A route that forgets a namespace renders guessed labels and logs `[i18n] missing key` in dev. `src/locales/pt-BR/{ns}.json` is optional: `src/locales/pt-BR.ts` picks every file up into one lazy chunk, and a missing key renders in English.

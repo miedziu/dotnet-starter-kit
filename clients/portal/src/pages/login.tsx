@@ -1,6 +1,5 @@
 import { useState, type FormEvent } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
-import { useTranslation } from "react-i18next";
 import { AlertCircle, ArrowRight, Eye, EyeOff, Loader2, TimerOff } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/auth/use-auth";
@@ -20,6 +19,7 @@ import { TwoFactorStep } from "@/components/auth/two-factor-step";
 import { ApiRequestError } from "@/lib/api-client";
 import { cn } from "@/lib/cn";
 import { env } from "@/env";
+import { t } from "@/locales/pl";
 
 type LocationState = { from?: { pathname: string } };
 type Credentials = { email: string; password: string; tenant: string };
@@ -32,7 +32,6 @@ type Credentials = { email: string; password: string; tenant: string };
 // ────────────────────────────────────────────────────────────────────────
 
 export function LoginPage() {
-  const { t } = useTranslation("auth");
   const { isAuthenticated, login } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
@@ -47,7 +46,7 @@ export function LoginPage() {
   // Surface why the previous session ended (read-and-clear, one-shot):
   // consumed once on mount by the lazy initializer.
   const [signedOutForInactivity] = useState(() => consumeSignedOutReason() === "inactivity");
-  const notice = signedOutForInactivity ? t("login.inactivityNotice") : null;
+  const notice = signedOutForInactivity ? t("auth.login.inactivityNotice") : null;
   // Second factor. When the token call answers Identity.TwoFactorRequired the
   // credentials move here (component memory only — never storage) so the code
   // step can repeat the call with them. Cleared on back, on success, and with
@@ -72,7 +71,7 @@ export function LoginPage() {
       ? err.problem?.detail ?? err.problem?.title ?? err.message
       : err instanceof Error
         ? err.message
-        : t("login.errorFallback");
+        : t("auth.login.errorFallback");
 
   const performLogin = async (creds: Credentials) => {
     setError(null);
@@ -109,7 +108,7 @@ export function LoginPage() {
       navigate(checkReferralHighlight() ? "/ustawienia/profil" : from, { replace: true });
     } catch (err) {
       setCode("");
-      setCodeError(isTwoFactorInvalidError(err) ? t("twoFactor.invalidCode") : errorMessage(err));
+      setCodeError(isTwoFactorInvalidError(err) ? t("auth.twoFactor.invalidCode") : errorMessage(err));
     } finally {
       setSubmitting(false);
     }
@@ -144,10 +143,10 @@ export function LoginPage() {
           <>
             <div className="mb-6 sm:mb-8">
               <h1 className="mb-1.5 font-display text-[22px] font-semibold tracking-tight text-[var(--color-foreground)]">
-                {t("login.title")}
+                {t("auth.login.title")}
               </h1>
               <p className="text-sm text-[var(--color-muted-foreground)]">
-                {t("login.subtitle")}
+                {t("auth.login.subtitle")}
               </p>
             </div>
 
@@ -174,14 +173,14 @@ export function LoginPage() {
                   htmlFor="email"
                   className="block text-xs font-semibold uppercase tracking-wider text-[var(--color-muted-foreground)]"
                 >
-                  {t("login.email")}
+                  {t("auth.login.email")}
                 </Label>
                 <Input
                   id="email"
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder={t("login.emailPlaceholder")}
+                  placeholder={t("auth.login.emailPlaceholder")}
                   autoComplete="email"
                   required
                   aria-invalid={error ? true : undefined}
@@ -195,13 +194,13 @@ export function LoginPage() {
                     htmlFor="password"
                     className="text-xs font-semibold uppercase tracking-wider text-[var(--color-muted-foreground)]"
                   >
-                    {t("login.password")}
+                    {t("auth.login.password")}
                   </Label>
                   <Link
                     to="/zapomniane-haslo"
                     className="text-xs font-medium text-[var(--color-muted-foreground)] underline-offset-4 transition-colors hover:text-[var(--color-primary)] hover:underline"
                   >
-                    {t("login.forgot")}
+                    {t("auth.login.forgot")}
                   </Link>
                 </div>
                 <div className="relative">
@@ -210,7 +209,7 @@ export function LoginPage() {
                     type={showPassword ? "text" : "password"}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    placeholder={t("login.passwordPlaceholder")}
+                    placeholder={t("auth.login.passwordPlaceholder")}
                     autoComplete="current-password"
                     required
                     aria-invalid={error ? true : undefined}
@@ -219,7 +218,7 @@ export function LoginPage() {
                   <button
                     type="button"
                     onClick={() => setShowPassword((v) => !v)}
-                    aria-label={showPassword ? t("login.hidePassword") : t("login.showPassword")}
+                    aria-label={showPassword ? t("auth.login.hidePassword") : t("auth.login.showPassword")}
                     className="absolute right-3.5 top-1/2 grid h-6 w-6 -translate-y-1/2 cursor-pointer place-items-center rounded text-[var(--color-muted-foreground)] transition-colors hover:text-[var(--color-foreground)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-ring)]"
                   >
                     {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
@@ -252,11 +251,11 @@ export function LoginPage() {
                   {submitting ? (
                     <>
                       <Loader2 className="size-4 animate-spin" />
-                      <span>{t("login.submitting")}</span>
+                      <span>{t("auth.login.submitting")}</span>
                     </>
                   ) : (
                     <>
-                      <span>{t("login.submit")}</span>
+                      <span>{t("auth.login.submit")}</span>
                       <ArrowRight className="size-[14px] opacity-60 transition-all duration-200 group-hover:translate-x-0.5 group-hover:opacity-100" />
                     </>
                   )}
@@ -268,7 +267,7 @@ export function LoginPage() {
               <div className="mt-6">
                 <div className="flex items-center gap-3 text-xs text-[var(--color-muted-foreground)]">
                   <span className="h-px flex-1 bg-[var(--color-border)]" aria-hidden />
-                  {t("login.orContinueWith")}
+                  {t("auth.login.orContinueWith")}
                   <span className="h-px flex-1 bg-[var(--color-border)]" aria-hidden />
                 </div>
                 <div className="mt-4 space-y-2">
@@ -283,7 +282,7 @@ export function LoginPage() {
                         window.location.href = externalLoginUrl(provider.id, returnUrl);
                       }}
                     >
-                      {t("login.continueWith", { provider: provider.displayName })}
+                      {t("auth.login.continueWith", { provider: provider.displayName })}
                     </Button>
                   ))}
                 </div>

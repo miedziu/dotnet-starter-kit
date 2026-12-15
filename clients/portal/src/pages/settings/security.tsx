@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useTranslation } from "react-i18next";
-import type { TFunction, ParseKeys } from "i18next";
+import type { StringKey, TFunction } from "@/locales/pl";
 import { toast } from "sonner";
 import {
   AlertCircle,
@@ -56,13 +55,14 @@ import {
 import { ApiRequestError } from "@/lib/api-client";
 import { formatDateTimeMono } from "@/lib/list-helpers";
 import { cn } from "@/lib/cn";
+import { t } from "@/locales/pl";
 
 const PROFILE_KEY = ["identity", "me"] as const;
 
-function describeDevice(s: UserSessionDto, t: TFunction<"settings">): string {
-  const browser = s.browser ?? t("security.sessions.unknownBrowser");
+function describeDevice(s: UserSessionDto, t: TFunction): string {
+  const browser = s.browser ?? t("settings.security.sessions.unknownBrowser");
   const version = s.browserVersion ? ` ${s.browserVersion}` : "";
-  const os = s.operatingSystem ?? t("security.sessions.unknownOs");
+  const os = s.operatingSystem ?? t("settings.security.sessions.unknownOs");
   return `${browser}${version} · ${os}`;
 }
 
@@ -84,7 +84,6 @@ function apiErrorMessage(err: unknown, fallback: string): string {
 // ─────────────────────────────────────────────────────────────────────────
 
 export function SecuritySettings() {
-  const { t } = useTranslation("settings");
   const queryClient = useQueryClient();
 
   // Same key as the topbar and the profile page, so same shape: the read carries the ETag.
@@ -112,10 +111,10 @@ export function SecuritySettings() {
     mutationFn: (id: string) => revokeSession(id),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["identity", "sessions", "me"] });
-      toast.success(t("security.sessions.toastRevoked"));
+      toast.success(t("settings.security.sessions.toastRevoked"));
     },
     onError: (err) =>
-      toast.error(apiErrorMessage(err, t("security.sessions.revokeError"))),
+      toast.error(apiErrorMessage(err, t("settings.security.sessions.revokeError"))),
   });
 
   const revokeAll = useMutation({
@@ -123,11 +122,11 @@ export function SecuritySettings() {
     onSuccess: (data) => {
       void queryClient.invalidateQueries({ queryKey: ["identity", "sessions", "me"] });
       toast.success(
-        t("security.sessions.toastRevokedCount", { count: data.revokedCount }),
+        t("settings.security.sessions.toastRevokedCount", { count: data.revokedCount }),
       );
     },
     onError: (err) =>
-      toast.error(apiErrorMessage(err, t("security.sessions.revokeAllError"))),
+      toast.error(apiErrorMessage(err, t("settings.security.sessions.revokeAllError"))),
   });
 
   const otherActiveCount = useMemo(
@@ -139,7 +138,7 @@ export function SecuritySettings() {
     sessionsQuery.error instanceof ApiRequestError
       ? sessionsQuery.error.problem?.detail ?? sessionsQuery.error.message
       : sessionsQuery.error
-        ? t("security.sessions.loadError")
+        ? t("settings.security.sessions.loadError")
         : null;
 
   return (
@@ -153,17 +152,17 @@ export function SecuritySettings() {
           <div className="flex items-start justify-between gap-4">
             <div>
               <CardTitle className="flex items-center gap-2">
-                {t("security.sessions.title")}
+                {t("settings.security.sessions.title")}
                 {!sessionsQuery.isLoading && (
                   <Badge variant="default">
-                    {t("security.sessions.activeCount", {
+                    {t("settings.security.sessions.activeCount", {
                       count: sessions.filter((s) => s.isActive).length,
                     })}
                   </Badge>
                 )}
               </CardTitle>
               <CardDescription>
-                {t("security.sessions.description")}
+                {t("settings.security.sessions.description")}
               </CardDescription>
             </div>
             <Button
@@ -173,7 +172,7 @@ export function SecuritySettings() {
               onClick={() => revokeAll.mutate()}
             >
               <LogOut className="mr-1.5 h-3.5 w-3.5" />
-              {t("security.sessions.signOutOthers")}
+              {t("settings.security.sessions.signOutOthers")}
             </Button>
           </div>
         </CardHeader>
@@ -189,9 +188,9 @@ export function SecuritySettings() {
             <SessionsSkeleton />
           ) : sessions.length === 0 ? (
             <div className="px-6 py-12 text-center">
-              <p className="text-sm font-medium tracking-tight">{t("security.sessions.emptyTitle")}</p>
+              <p className="text-sm font-medium tracking-tight">{t("settings.security.sessions.emptyTitle")}</p>
               <p className="mt-1 text-xs text-[var(--color-muted-foreground)]">
-                {t("security.sessions.emptyBody")}
+                {t("settings.security.sessions.emptyBody")}
               </p>
             </div>
           ) : (
@@ -226,12 +225,12 @@ export function SecuritySettings() {
                       <div className="space-y-0.5">
                         <div className="flex flex-wrap items-center gap-2 text-sm font-medium tracking-tight">
                           {describeDevice(s, t)}
-                          {s.isCurrentSession && <Badge variant="brand">{t("security.sessions.thisDevice")}</Badge>}
-                          {!s.isActive && <Badge variant="outline">{t("security.sessions.revokedBadge")}</Badge>}
+                          {s.isCurrentSession && <Badge variant="brand">{t("settings.security.sessions.thisDevice")}</Badge>}
+                          {!s.isActive && <Badge variant="outline">{t("settings.security.sessions.revokedBadge")}</Badge>}
                         </div>
                         <div className="font-mono text-xs text-[var(--color-muted-foreground)]">
-                          {t("security.sessions.meta", {
-                            ip: s.ipAddress ?? t("security.sessions.unknownIp"),
+                          {t("settings.security.sessions.meta", {
+                            ip: s.ipAddress ?? t("settings.security.sessions.unknownIp"),
                             lastActivity: formatDateTimeMono(s.lastActivityAt),
                             expires: formatDateTimeMono(s.expiresAt),
                           })}
@@ -246,7 +245,7 @@ export function SecuritySettings() {
                         onClick={() => revokeOne.mutate(s.id)}
                       >
                         <LogOut className="mr-1.5 h-3.5 w-3.5" />
-                        {isRevoking ? t("security.sessions.revoking") : t("security.sessions.revoke")}
+                        {isRevoking ? t("settings.security.sessions.revoking") : t("settings.security.sessions.revoke")}
                       </Button>
                     )}
                   </li>
@@ -265,24 +264,23 @@ export function SecuritySettings() {
 // ─────────────────────────────────────────────────────────────────────────
 
 function PasswordCard() {
-  const { t } = useTranslation("settings");
   const [open, setOpen] = useState(false);
 
   return (
     <>
       <Card>
         <CardHeader>
-          <CardTitle>{t("security.password.title")}</CardTitle>
+          <CardTitle>{t("settings.security.password.title")}</CardTitle>
           <CardDescription>
-            {t("security.password.description")}
+            {t("settings.security.password.description")}
           </CardDescription>
         </CardHeader>
         <CardContent className="flex items-center justify-between gap-4 px-6 pb-5 pt-1">
           <div className="text-sm text-[var(--color-muted-foreground)]">
-            {t("security.password.recommendation")}
+            {t("settings.security.password.recommendation")}
           </div>
           <Button variant="outline" size="sm" onClick={() => setOpen(true)}>
-            {t("security.password.change")}
+            {t("settings.security.password.change")}
           </Button>
         </CardContent>
       </Card>
@@ -309,7 +307,6 @@ function PasswordField({
   autoComplete: string;
   autoFocus?: boolean;
 }) {
-  const { t } = useTranslation("settings");
   const [show, setShow] = useState(false);
   return (
     <div className="space-y-1.5">
@@ -328,7 +325,7 @@ function PasswordField({
         <button
           type="button"
           tabIndex={-1}
-          aria-label={show ? t("security.password.hide") : t("security.password.show")}
+          aria-label={show ? t("settings.security.password.hide") : t("settings.security.password.show")}
           onClick={() => setShow((s) => !s)}
           className="absolute right-1.5 top-1/2 grid size-6 -translate-y-1/2 place-items-center rounded-md text-[var(--color-muted-foreground)] outline-none transition-colors hover:text-[var(--color-foreground)] focus-visible:ring-2 focus-visible:ring-[oklch(from_var(--color-ring)_l_c_h_/_0.5)]"
         >
@@ -341,7 +338,7 @@ function PasswordField({
 
 // 0–4 heuristic: length tiers + mixed case + digit/symbol. Drives the meter only;
 // the server enforces the real policy.
-function passwordStrength(pw: string): { score: number; labelKey: ParseKeys<"settings"> | "" } {
+function passwordStrength(pw: string): { score: number; labelKey: StringKey | "" } {
   if (!pw) return { score: 0, labelKey: "" };
   let s = 0;
   if (pw.length >= 8) s++;
@@ -351,12 +348,11 @@ function passwordStrength(pw: string): { score: number; labelKey: ParseKeys<"set
   s = Math.max(1, Math.min(4, s));
   return {
     score: s,
-    labelKey: (["", "security.strength.weak", "security.strength.fair", "security.strength.good", "security.strength.strong"] as const)[s],
+    labelKey: (["", "settings.security.strength.weak", "settings.security.strength.fair", "settings.security.strength.good", "settings.security.strength.strong"] as const)[s],
   };
 }
 
 function StrengthMeter({ password }: { password: string }) {
-  const { t } = useTranslation("settings");
   if (!password) return null;
   const { score, labelKey } = passwordStrength(password);
   const tone =
@@ -393,7 +389,6 @@ function ChangePasswordDialog({
   open: boolean;
   onOpenChange: (next: boolean) => void;
 }) {
-  const { t } = useTranslation("settings");
   const [current, setCurrent] = useState("");
   const [next, setNext] = useState("");
   const [confirm, setConfirm] = useState("");
@@ -420,12 +415,12 @@ function ChangePasswordDialog({
         confirmNewPassword: confirm,
       }),
     onSuccess: () => {
-      toast.success(t("security.password.toastSuccess"), {
-        description: t("security.password.toastSuccessDesc"),
+      toast.success(t("settings.security.password.toastSuccess"), {
+        description: t("settings.security.password.toastSuccessDesc"),
       });
       onOpenChange(false);
     },
-    onError: (err) => setLocalError(apiErrorMessage(err, t("security.password.changeError"))),
+    onError: (err) => setLocalError(apiErrorMessage(err, t("settings.security.password.changeError"))),
   });
 
   const onSubmit = (e: FormEvent<HTMLFormElement>) => {
@@ -433,15 +428,15 @@ function ChangePasswordDialog({
     setLocalError(null);
 
     if (next.length < 8) {
-      setLocalError(t("security.validation.min8"));
+      setLocalError(t("settings.security.validation.min8"));
       return;
     }
     if (next !== confirm) {
-      setLocalError(t("security.validation.mismatch"));
+      setLocalError(t("settings.security.validation.mismatch"));
       return;
     }
     if (next === current) {
-      setLocalError(t("security.validation.mustDiffer"));
+      setLocalError(t("settings.security.validation.mustDiffer"));
       return;
     }
     mutation.mutate();
@@ -455,10 +450,10 @@ function ChangePasswordDialog({
             <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-[oklch(from_var(--color-primary)_l_c_h_/_0.10)] ring-1 ring-inset ring-[oklch(from_var(--color-primary)_l_c_h_/_0.20)]">
               <KeyRound className="size-4 text-[var(--color-primary)]" />
             </span>
-            <DialogTitle>{t("security.password.change")}</DialogTitle>
+            <DialogTitle>{t("settings.security.password.change")}</DialogTitle>
           </div>
           <DialogDescription>
-            {t("security.password.dialogDescription")}
+            {t("settings.security.password.dialogDescription")}
           </DialogDescription>
         </DialogHeader>
 
@@ -466,7 +461,7 @@ function ChangePasswordDialog({
           <DialogBody className="space-y-4">
             <PasswordField
               id="cp-current"
-              label={t("security.password.current")}
+              label={t("settings.security.password.current")}
               value={current}
               onChange={setCurrent}
               autoComplete="current-password"
@@ -476,7 +471,7 @@ function ChangePasswordDialog({
             <div>
               <PasswordField
                 id="cp-next"
-                label={t("security.password.new")}
+                label={t("settings.security.password.new")}
                 value={next}
                 onChange={setNext}
                 autoComplete="new-password"
@@ -487,7 +482,7 @@ function ChangePasswordDialog({
             <div>
               <PasswordField
                 id="cp-confirm"
-                label={t("security.password.confirm")}
+                label={t("settings.security.password.confirm")}
                 value={confirm}
                 onChange={setConfirm}
                 autoComplete="new-password"
@@ -495,11 +490,11 @@ function ChangePasswordDialog({
               {confirm.length > 0 &&
                 (confirm === next ? (
                   <p className="mt-1.5 flex items-center gap-1 text-xs font-medium text-[var(--color-success)]">
-                    <Check className="size-3.5" /> {t("security.password.match")}
+                    <Check className="size-3.5" /> {t("settings.security.password.match")}
                   </p>
                 ) : (
                   <p className="mt-1.5 text-xs text-[var(--color-muted-foreground)]">
-                    {t("security.password.mismatchYet")}
+                    {t("settings.security.password.mismatchYet")}
                   </p>
                 ))}
             </div>
@@ -522,14 +517,14 @@ function ChangePasswordDialog({
               onClick={() => onOpenChange(false)}
               disabled={mutation.isPending}
             >
-              {t("security.password.cancel")}
+              {t("settings.security.password.cancel")}
             </Button>
             <Button
               type="submit"
               disabled={mutation.isPending || !current || !next || !confirm}
             >
               <KeyRound className="mr-1 h-3.5 w-3.5" />
-              {mutation.isPending ? t("security.password.updating") : t("security.password.update")}
+              {mutation.isPending ? t("settings.security.password.updating") : t("settings.security.password.update")}
             </Button>
           </DialogFooter>
         </form>
@@ -543,22 +538,21 @@ function ChangePasswordDialog({
 // ─────────────────────────────────────────────────────────────────────────
 
 function TwoFactorCard({ enabled, loading }: { enabled: boolean; loading: boolean }) {
-  const { t } = useTranslation("settings");
   return (
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          {t("security.twoFa.title")}
+          {t("settings.security.twoFa.title")}
           {loading ? (
             <Skeleton className="h-5 w-16 rounded-full" />
           ) : enabled ? (
-            <Badge variant="success">{t("security.twoFa.badgeOn")}</Badge>
+            <Badge variant="success">{t("settings.security.twoFa.badgeOn")}</Badge>
           ) : (
-            <Badge variant="warning">{t("security.twoFa.badgeOff")}</Badge>
+            <Badge variant="warning">{t("settings.security.twoFa.badgeOff")}</Badge>
           )}
         </CardTitle>
         <CardDescription>
-          {t("security.twoFa.description")}
+          {t("settings.security.twoFa.description")}
         </CardDescription>
       </CardHeader>
       <CardContent className="px-6 pb-5 pt-1">
@@ -575,7 +569,6 @@ function TwoFactorCard({ enabled, loading }: { enabled: boolean; loading: boolea
 }
 
 function TwoFactorEnroll() {
-  const { t } = useTranslation("settings");
   const queryClient = useQueryClient();
   const [enrollment, setEnrollment] = useState<TwoFactorEnrollmentResponse | null>(null);
   const [code, setCode] = useState("");
@@ -592,8 +585,8 @@ function TwoFactorEnroll() {
     mutationFn: enrollTwoFactor,
     onSuccess: (data) => setEnrollment(data),
     onError: (err) =>
-      toast.error(t("security.twoFa.enrollFailed"), {
-        description: apiErrorMessage(err, t("security.twoFa.enrollStartError")),
+      toast.error(t("settings.security.twoFa.enrollFailed"), {
+        description: apiErrorMessage(err, t("settings.security.twoFa.enrollStartError")),
       }),
   });
 
@@ -601,22 +594,22 @@ function TwoFactorEnroll() {
     mutationFn: (otp: string) => verifyEnrollTwoFactor(otp),
     onSuccess: (data) => {
       if (data.success) {
-        toast.success(t("security.twoFa.enabledToast"), {
-          description: t("security.twoFa.enabledToastDesc"),
+        toast.success(t("settings.security.twoFa.enabledToast"), {
+          description: t("settings.security.twoFa.enabledToastDesc"),
         });
         setEnrollment(null);
         setCode("");
         setQr(null);
         void queryClient.invalidateQueries({ queryKey: PROFILE_KEY });
       } else {
-        toast.error(t("security.twoFa.verifyFailed"), {
-          description: t("security.twoFa.verifyMismatch"),
+        toast.error(t("settings.security.twoFa.verifyFailed"), {
+          description: t("settings.security.twoFa.verifyMismatch"),
         });
       }
     },
     onError: (err) =>
-      toast.error(t("security.twoFa.verifyFailed"), {
-        description: apiErrorMessage(err, t("security.twoFa.verifyError")),
+      toast.error(t("settings.security.twoFa.verifyFailed"), {
+        description: apiErrorMessage(err, t("settings.security.twoFa.verifyError")),
       }),
   });
 
@@ -664,10 +657,10 @@ function TwoFactorEnroll() {
           disabled={beginMutation.isPending}
         >
           <ShieldCheck className="mr-1.5 h-3.5 w-3.5" />
-          {beginMutation.isPending ? t("security.twoFa.generating") : t("security.twoFa.enable")}
+          {beginMutation.isPending ? t("settings.security.twoFa.generating") : t("settings.security.twoFa.enable")}
         </Button>
         <span className="text-xs text-[var(--color-muted-foreground)]">
-          {t("security.twoFa.enrollHint")}
+          {t("settings.security.twoFa.enrollHint")}
         </span>
       </div>
     );
@@ -679,21 +672,21 @@ function TwoFactorEnroll() {
         <div className="grid h-52 w-52 place-items-center rounded-md border border-[var(--color-border)] bg-[var(--color-card)] p-2 text-[var(--color-foreground)]">
           {qrSvg ? (
             <div
-              aria-label={t("security.twoFa.qrAlt")}
+              aria-label={t("settings.security.twoFa.qrAlt")}
               role="img"
               className="h-full w-full [&_svg]:h-full [&_svg]:w-full"
               dangerouslySetInnerHTML={{ __html: qrSvg }}
             />
           ) : (
             <span className="text-xs font-semibold uppercase tracking-wider text-[var(--color-muted-foreground)]">
-              {t("security.twoFa.rendering")}
+              {t("settings.security.twoFa.rendering")}
             </span>
           )}
         </div>
         <div className="space-y-3">
           <div>
             <div className="text-xs font-semibold uppercase tracking-wider text-[var(--color-muted-foreground)]">
-              {t("security.twoFa.manualEntry")}
+              {t("settings.security.twoFa.manualEntry")}
             </div>
             <div className="mt-1 flex items-center gap-2">
               <code className="break-all rounded-md border border-[var(--color-border)] bg-[var(--color-muted)] px-2 py-1 font-mono text-xs">
@@ -706,11 +699,11 @@ function TwoFactorEnroll() {
               >
                 {copiedKey ? (
                   <>
-                    <ClipboardCheck className="h-3 w-3" /> {t("security.twoFa.copied")}
+                    <ClipboardCheck className="h-3 w-3" /> {t("settings.security.twoFa.copied")}
                   </>
                 ) : (
                   <>
-                    <Copy className="h-3 w-3" /> {t("security.twoFa.copy")}
+                    <Copy className="h-3 w-3" /> {t("settings.security.twoFa.copy")}
                   </>
                 )}
               </button>
@@ -718,12 +711,12 @@ function TwoFactorEnroll() {
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="totp-code">{t("security.twoFa.codeLabel")}</Label>
+            <Label htmlFor="totp-code">{t("settings.security.twoFa.codeLabel")}</Label>
             <Input
               id="totp-code"
               inputMode="numeric"
               autoComplete="one-time-code"
-              placeholder={t("security.twoFa.codePlaceholder")}
+              placeholder={t("settings.security.twoFa.codePlaceholder")}
               maxLength={8}
               value={code}
               onChange={(e) => setCode(e.target.value.replace(/\s/g, ""))}
@@ -739,7 +732,7 @@ function TwoFactorEnroll() {
               onClick={() => verifyMutation.mutate(code)}
               disabled={code.length < 6 || verifyMutation.isPending}
             >
-              {verifyMutation.isPending ? t("security.twoFa.verifying") : t("security.twoFa.confirmEnable")}
+              {verifyMutation.isPending ? t("settings.security.twoFa.verifying") : t("settings.security.twoFa.confirmEnable")}
             </Button>
             <Button
               variant="ghost"
@@ -749,7 +742,7 @@ function TwoFactorEnroll() {
               }}
               disabled={verifyMutation.isPending}
             >
-              {t("security.twoFa.cancel")}
+              {t("settings.security.twoFa.cancel")}
             </Button>
           </div>
         </div>
@@ -759,7 +752,6 @@ function TwoFactorEnroll() {
 }
 
 function TwoFactorDisable() {
-  const { t } = useTranslation("settings");
   const queryClient = useQueryClient();
   const [password, setPassword] = useState("");
 
@@ -767,30 +759,30 @@ function TwoFactorDisable() {
     mutationFn: (pw: string) => disableTwoFactor(pw),
     onSuccess: (data) => {
       if (data.success) {
-        toast.success(t("security.twoFa.disabledToast"));
+        toast.success(t("settings.security.twoFa.disabledToast"));
         setPassword("");
         void queryClient.invalidateQueries({ queryKey: PROFILE_KEY });
       } else {
-        toast.error(t("security.twoFa.disableFailed"), {
-          description: t("security.twoFa.disableWrongPassword"),
+        toast.error(t("settings.security.twoFa.disableFailed"), {
+          description: t("settings.security.twoFa.disableWrongPassword"),
         });
       }
     },
     onError: (err) =>
-      toast.error(t("security.twoFa.disableFailed"), {
-        description: apiErrorMessage(err, t("security.twoFa.disableError")),
+      toast.error(t("settings.security.twoFa.disableFailed"), {
+        description: apiErrorMessage(err, t("settings.security.twoFa.disableError")),
       }),
   });
 
   return (
     <div className="space-y-3">
       <p className="text-sm text-[var(--color-muted-foreground)]">
-        {t("security.twoFa.disableDescription")}
+        {t("settings.security.twoFa.disableDescription")}
       </p>
       <div className="grid gap-3 sm:grid-cols-[1fr_auto] sm:items-end">
         <PasswordField
           id="disable-pw"
-          label={t("security.password.current")}
+          label={t("settings.security.password.current")}
           value={password}
           onChange={setPassword}
           autoComplete="current-password"
@@ -802,7 +794,7 @@ function TwoFactorDisable() {
           disabled={password.length === 0 || mutation.isPending}
         >
           <ShieldOff className="mr-1 h-3.5 w-3.5" />
-          {mutation.isPending ? t("security.twoFa.disabling") : t("security.twoFa.disable")}
+          {mutation.isPending ? t("settings.security.twoFa.disabling") : t("settings.security.twoFa.disable")}
         </Button>
       </div>
     </div>

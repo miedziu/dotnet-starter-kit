@@ -1,8 +1,8 @@
-import { useTranslation } from "react-i18next";
-import type { TFunction } from "i18next";
+import type { TFunction } from "@/locales/pl";
 import { isRouteErrorResponse, useNavigate, useRouteError } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { t } from "@/locales/pl";
 
 /**
  * Route-level error element. React Router v7 passes any error thrown during rendering,
@@ -14,7 +14,6 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
  * exposing the call stack to end users gives nothing actionable and leaks internals.
  */
 export function RouteError() {
-  const { t } = useTranslation();
   const error = useRouteError();
   const navigate = useNavigate();
 
@@ -25,7 +24,7 @@ export function RouteError() {
     <div className="flex min-h-[60vh] items-center justify-center p-6">
       <Card className="w-full max-w-lg">
         <CardHeader>
-          <CardTitle>{t("routeError.title")}</CardTitle>
+          <CardTitle>{t("common.routeError.title")}</CardTitle>
           <CardDescription>{title}</CardDescription>
         </CardHeader>
         {showDetail && (
@@ -36,8 +35,8 @@ export function RouteError() {
           </CardContent>
         )}
         <CardFooter className="gap-2">
-          <Button onClick={() => navigate(0)}>{t("routeError.reload")}</Button>
-          <Button variant="outline" onClick={() => navigate("/")}>{t("routeError.goHome")}</Button>
+          <Button onClick={() => navigate(0)}>{t("common.routeError.reload")}</Button>
+          <Button variant="outline" onClick={() => navigate("/")}>{t("common.routeError.goHome")}</Button>
         </CardFooter>
       </Card>
     </div>
@@ -54,5 +53,5 @@ function describe(error: unknown, t: TFunction): { title: string; detail?: strin
   if (error instanceof Error) {
     return { title: error.message, detail: error.stack };
   }
-  return { title: t("routeError.unexpected"), detail: String(error) };
+  return { title: t("common.routeError.unexpected"), detail: String(error) };
 }

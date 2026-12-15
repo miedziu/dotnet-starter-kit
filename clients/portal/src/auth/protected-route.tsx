@@ -1,9 +1,8 @@
 import { Navigate, Outlet, useLocation } from "react-router-dom";
-import { useTranslation } from "react-i18next";
 import { useAuth } from "@/auth/use-auth";
+import { t } from "@/locales/pl";
 
 export function ProtectedRoute() {
-  const { t } = useTranslation("common");
   const { isAuthenticated, isInitializing } = useAuth();
   const location = useLocation();
 
@@ -17,7 +16,7 @@ export function ProtectedRoute() {
         role="status"
         aria-busy="true"
       >
-        <span className="sr-only">{t("session.restoring")}</span>
+        <span className="sr-only">{t("common.session.restoring")}</span>
         <span
           className="size-5 animate-spin rounded-full border-2 border-current border-t-transparent"
           aria-hidden

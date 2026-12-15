@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { useTranslation } from "react-i18next";
 import { AlertCircle, ArrowRight, CheckCircle2, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { AuthHeadline, AuthShell } from "@/components/auth/auth-shell";
 import { confirmEmail } from "@/api/identity";
 import { ApiRequestError } from "@/lib/api-client";
+import { t } from "@/locales/pl";
 
 /**
  * Confirm-email landing — the link sent during registration brings the
@@ -25,7 +25,6 @@ type Status =
   | { kind: "error"; message: string };
 
 export function ConfirmEmailPage() {
-  const { t } = useTranslation("auth");
   const [params] = useSearchParams();
   const userId = params.get("userId") ?? "";
   const code = params.get("code") ?? "";
@@ -40,7 +39,7 @@ ${code}
 ${tenant}`;
   const [result, setResult] = useState<{ key: string; status: Status } | null>(null);
   const status: Status = malformed
-    ? { kind: "error", message: t("confirm.malformed") }
+    ? { kind: "error", message: t("auth.confirm.malformed") }
     : result?.key === requestKey
       ? result.status
       : { kind: "loading" };
@@ -63,7 +62,7 @@ ${tenant}`;
             message:
               typeof message === "string" && message.length > 0
                 ? message
-                : t("confirm.successFallback"),
+                : t("auth.confirm.successFallback"),
           },
         });
       })
@@ -79,7 +78,7 @@ ${tenant}`;
     return () => {
       cancelled = true;
     };
-  }, [userId, code, tenant, malformed, requestKey, t]);
+  }, [userId, code, tenant, malformed, requestKey]);
 
   return (
     <AuthShell
@@ -88,7 +87,7 @@ ${tenant}`;
           to="/login"
           className="text-[var(--color-foreground)] underline-offset-4 hover:underline"
         >
-          {t("confirm.backLink")}
+          {t("auth.confirm.backLink")}
         </Link>
       }
     >
@@ -103,9 +102,9 @@ ${tenant}`;
             </span>
           </div>
           <div>
-            <AuthHeadline lead={t("confirm.verifyingLead")} accent={t("confirm.verifyingAccent")} />
+            <AuthHeadline lead={t("auth.confirm.verifyingLead")} accent={t("auth.confirm.verifyingAccent")} />
             <p className="text-sm leading-relaxed text-[var(--color-muted-foreground)]">
-              {t("confirm.verifyingBody")}
+              {t("auth.confirm.verifyingBody")}
             </p>
           </div>
         </div>
@@ -122,14 +121,14 @@ ${tenant}`;
             </span>
           </div>
           <div>
-            <AuthHeadline lead={t("confirm.successLead")} accent={t("confirm.successAccent")} />
+            <AuthHeadline lead={t("auth.confirm.successLead")} accent={t("auth.confirm.successAccent")} />
             <p className="text-sm leading-relaxed text-[var(--color-muted-foreground)]">
               {status.message}
             </p>
           </div>
           <Link to="/login" className="block">
             <Button type="button" className="group h-11 w-full text-sm font-semibold">
-              <span>{t("confirm.continueSignIn")}</span>
+              <span>{t("auth.confirm.continueSignIn")}</span>
               <ArrowRight className="size-[14px] opacity-60 transition-all duration-200 group-hover:translate-x-0.5 group-hover:opacity-100" />
             </Button>
           </Link>
@@ -148,26 +147,26 @@ ${tenant}`;
           </div>
           <div>
             <AuthHeadline
-              lead={t("confirm.errorLead")}
-              accent={t("confirm.errorAccent")}
-              trail={t("confirm.errorTrail")}
+              lead={t("auth.confirm.errorLead")}
+              accent={t("auth.confirm.errorAccent")}
+              trail={t("auth.confirm.errorTrail")}
             />
             <p className="text-sm leading-relaxed text-[var(--color-muted-foreground)]">
               {status.message}
             </p>
             <p className="mt-2 text-sm leading-relaxed text-[var(--color-muted-foreground)]">
-              {t("confirm.errorHint")}
+              {t("auth.confirm.errorHint")}
             </p>
           </div>
           <div className="flex items-center justify-center gap-2 pt-1">
             <Link to="/login">
               <Button type="button" variant="outline">
-                {t("confirm.backToSignIn")}
+                {t("auth.confirm.backToSignIn")}
               </Button>
             </Link>
             <Link to="/zapomniane-haslo">
               <Button type="button" variant="ghost">
-                {t("confirm.resetInstead")}
+                {t("auth.confirm.resetInstead")}
               </Button>
             </Link>
           </div>

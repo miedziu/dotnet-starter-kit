@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { useTranslation } from "react-i18next";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowRight, Loader2, Search, ThumbsDown, ThumbsUp } from "lucide-react";
 import { toast } from "sonner";
@@ -25,6 +24,7 @@ import {
   BrowsingScopeBar,
   type BrowsingScope,
 } from "@/components/civic/browsing-scope";
+import { t } from "@/locales/pl";
 
 function errorText(error: unknown, fallback: string): string {
   if (error instanceof ApiRequestError) {
@@ -45,7 +45,6 @@ function parseTags(value: string): string[] {
 }
 
 export function ProposalsPage() {
-  const { t } = useTranslation("civic");
   const { user, isAuthenticated } = useAuth();
   const queryClient = useQueryClient();
   const [params, setParams] = useSearchParams();
@@ -154,20 +153,20 @@ export function ProposalsPage() {
   const create = useMutation({
     mutationFn: (input: CreateProposalInput) => createProposal(input),
     onSuccess: () => {
-      toast.success(t("proposals.created"));
+      toast.success(t("civic.proposals.created"));
       invalidateProposals();
     },
-    onError: (e) => toast.error(errorText(e, t("proposals.createError"))),
+    onError: (e) => toast.error(errorText(e, t("civic.proposals.createError"))),
   });
 
   const approval = useMutation({
     mutationFn: (input: { id: string; approve: boolean }) =>
       setProposalApproval(input.id, input.approve),
     onSuccess: () => {
-      toast.success(t("proposals.created"));
+      toast.success(t("civic.proposals.created"));
       invalidateProposals();
     },
-    onError: (e) => toast.error(errorText(e, t("proposals.createError"))),
+    onError: (e) => toast.error(errorText(e, t("civic.proposals.createError"))),
   });
 
   const totalPages = proposals.data?.totalPages ?? 0;
@@ -175,14 +174,14 @@ export function ProposalsPage() {
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-12 md:px-6">
       <header className="max-w-2xl">
-        <h1 className="font-display text-3xl font-semibold tracking-tight">{t("proposals.title")}</h1>
-        <p className="mt-2 text-sm text-[var(--color-muted-foreground)]">{t("proposals.subtitle")}</p>
+        <h1 className="font-display text-3xl font-semibold tracking-tight">{t("civic.proposals.title")}</h1>
+        <p className="mt-2 text-sm text-[var(--color-muted-foreground)]">{t("civic.proposals.subtitle")}</p>
       </header>
 
       {isAuthenticated ? (
         <Card className="mt-6">
           <CardContent className="p-5">
-            <h2 className="font-display text-lg font-semibold">{t("proposals.createTitle")}</h2>
+            <h2 className="font-display text-lg font-semibold">{t("civic.proposals.createTitle")}</h2>
             <form
               className="mt-4 grid gap-3"
               onSubmit={(event) => {
@@ -210,21 +209,21 @@ export function ProposalsPage() {
                 name="title"
                 required
                 maxLength={200}
-                placeholder={t("proposals.titleLabel")}
-                aria-label={t("proposals.titleLabel")}
+                placeholder={t("civic.proposals.titleLabel")}
+                aria-label={t("civic.proposals.titleLabel")}
                 className="h-10"
               />
               <textarea
                 name="description"
                 required
                 maxLength={4000}
-                placeholder={t("proposals.descriptionLabel")}
-                aria-label={t("proposals.descriptionLabel")}
+                placeholder={t("civic.proposals.descriptionLabel")}
+                aria-label={t("civic.proposals.descriptionLabel")}
                 className="h-24 rounded-md border border-[var(--color-input)] bg-[var(--color-card)] px-3 py-2 text-sm"
               />
               <label className="grid gap-1 text-sm">
                 <span className="text-[var(--color-muted-foreground)]">
-                  Treść szczegółowa (Markdown, opcjonalnie)
+                  {t("civic.proposals.bodyLabel")}
                 </span>
                 <textarea
                   name="bodyMarkdown"
@@ -234,38 +233,38 @@ export function ProposalsPage() {
               </label>
               <label className="grid gap-1 text-sm" htmlFor="proposal-create-tags">
                 <span className="text-[var(--color-muted-foreground)]">
-                  Etykiety (po przecinku)
+                  {t("civic.proposals.tagsLabel")}
                 </span>
                 <Input
                   id="proposal-create-tags"
                   name="tags"
-                  placeholder="np. drogi, oświetlenie"
-                  aria-label="Etykiety (po przecinku)"
+                  placeholder={t("civic.proposals.tagsPlaceholder")}
+                  aria-label={t("civic.proposals.tagsLabel")}
                   className="h-10"
                 />
                 <span className="text-xs text-[var(--color-muted-foreground)]">
-                  np. drogi, oświetlenie
+                  {t("civic.proposals.tagsPlaceholder")}
                 </span>
               </label>
               <ProposalScopeSelect value={scope} onChange={setScope} />
               <div className="flex flex-wrap items-center gap-3">
                 <label className="text-sm">
                   <span className="mr-2 text-[var(--color-muted-foreground)]">
-                    {t("proposals.typeLabel")}
+                    {t("civic.proposals.typeLabel")}
                   </span>
                   <select
                     value={proposalType}
                     onChange={(e) => setProposalType(e.target.value)}
                     className="h-10 rounded-md border border-[var(--color-input)] bg-[var(--color-card)] px-3 text-sm"
                   >
-                    <option value="Perpetual">{t("proposals.typePerpetual")}</option>
-                    <option value="Dated">{t("proposals.typeDated")}</option>
+                    <option value="Perpetual">{t("civic.proposals.typePerpetual")}</option>
+                    <option value="Dated">{t("civic.proposals.typeDated")}</option>
                   </select>
                 </label>
                 {proposalType === "Dated" ? (
                   <label className="text-sm">
                     <span className="mr-2 text-[var(--color-muted-foreground)]">
-                      {t("proposals.endDateLabel")}
+                      {t("civic.proposals.endDateLabel")}
                     </span>
                     <input
                       name="endDate"
@@ -279,7 +278,7 @@ export function ProposalsPage() {
               <div>
                 <Button type="submit" className="h-10" disabled={create.isPending || scope.scopeId <= 0}>
                   {create.isPending ? <Loader2 className="size-4 animate-spin" aria-hidden /> : null}
-                  {t("proposals.createCta")}
+                  {t("civic.proposals.createCta")}
                 </Button>
               </div>
             </form>
@@ -298,20 +297,19 @@ export function ProposalsPage() {
             onChange={(e) =>
               handleScopeModeChange(e.target.value as ProposalScopeMode)
             }
-            aria-label="Zakres propozycji"
+            aria-label={t("civic.proposals.scopeAria")}
             className="h-10 rounded-md border border-[var(--color-input)] bg-[var(--color-card)] px-3 text-sm"
           >
-            <option value="Mine">Moje terytorium</option>
+            <option value="Mine">{t("civic.proposals.scopeMine")}</option>
             <option value="SameLevel" disabled={!specificScope}>
               Ten sam poziom
             </option>
-            <option value="All">Wszystko</option>
+            <option value="All">{t("civic.proposals.scopeAll")}</option>
           </select>
         </div>
       ) : (
         <p className="mt-6 text-xs text-[var(--color-muted-foreground)]">
-          Zakres terytorialny jest dostępny po zalogowaniu — pokazywane są
-          wszystkie propozycje.
+          {t("civic.proposals.scopeSignedOut")}
         </p>
       )}
 
@@ -319,8 +317,8 @@ export function ProposalsPage() {
         <Input
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
-          placeholder={t("proposals.searchPlaceholder")}
-          aria-label={t("proposals.searchPlaceholder")}
+          placeholder={t("civic.proposals.searchPlaceholder")}
+          aria-label={t("civic.proposals.searchPlaceholder")}
           className="h-10 min-w-52 flex-1"
         />
         <Input
@@ -332,12 +330,12 @@ export function ProposalsPage() {
         />
         <Button type="submit" variant="secondary" className="h-10">
           <Search className="size-4" aria-hidden />
-          {t("proposals.searchCta")}
+          {t("civic.proposals.searchCta")}
         </Button>
       </form>
 
       <p className="mt-4 text-xs text-[var(--color-muted-foreground)]">
-        {t("proposals.resultCount", { count: proposals.data?.totalCount ?? 0 })}
+        {t("civic.proposals.resultCount", { count: proposals.data?.totalCount ?? 0 })}
       </p>
 
       <div className="mt-4 grid gap-3 sm:grid-cols-2">
@@ -350,10 +348,10 @@ export function ProposalsPage() {
                     <div className="flex items-center justify-between gap-2">
                       <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--color-primary-soft)] px-2 py-0.5 text-xs font-medium text-[var(--color-primary)]">
                         <ThumbsUp className="size-3" aria-hidden />
-                        {t("proposals.votes", { count: d.voteCount })}
+                        {t("civic.proposals.votes", { count: d.voteCount })}
                       </span>
                       <span className="text-xs text-[var(--color-muted-foreground)]">
-                        {d.isOpen ? t("proposals.open") : t("proposals.closed")}
+                        {d.isOpen ? t("civic.proposals.open") : t("civic.proposals.closed")}
                       </span>
                     </div>
                     <h2 className="mt-3 font-display text-lg font-semibold tracking-tight">{d.title}</h2>
@@ -376,22 +374,22 @@ export function ProposalsPage() {
                       to={`/postulaty/${d.id}`}
                       className="mt-auto inline-flex items-center gap-1 pt-4 text-xs font-medium text-[var(--color-primary)] hover:underline"
                     >
-                      {t("proposals.view")}
+                      {t("civic.proposals.view")}
                       <ArrowRight className="size-3.5" aria-hidden />
                     </Link>
                   </CardContent>
                 </Card>
               ))
             : (
-              <p className="text-sm text-[var(--color-muted-foreground)]">{t("proposals.empty")}</p>
+              <p className="text-sm text-[var(--color-muted-foreground)]">{t("civic.proposals.empty")}</p>
             )}
       </div>
 
       {isAuthenticated ? (
         <section className="mt-10">
-          <h2 className="font-display text-xl font-semibold">{t("proposals.pendingTitle")}</h2>
+          <h2 className="font-display text-xl font-semibold">{t("civic.proposals.pendingTitle")}</h2>
           <p className="mt-1 max-w-2xl text-sm text-[var(--color-muted-foreground)]">
-            {t("proposals.pendingBody")}
+            {t("civic.proposals.pendingBody")}
           </p>
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
             {pending.data?.items.length ? (
@@ -403,7 +401,7 @@ export function ProposalsPage() {
                         {d.scopeName} · {d.scopeLevel}
                       </span>
                       <span className="text-xs text-[var(--color-muted-foreground)]">
-                        {t("proposals.approvalProgress", {
+                        {t("civic.proposals.approvalProgress", {
                           weight: d.approvalWeight,
                           threshold: d.approvalThreshold,
                         })}
@@ -430,7 +428,7 @@ export function ProposalsPage() {
                         to={`/postulaty/${d.id}`}
                         className="inline-flex items-center text-xs font-medium text-[var(--color-primary)] hover:underline"
                       >
-                        {t("proposals.view")}
+                        {t("civic.proposals.view")}
                       </Link>
                       {!d.isAuthor ? (
                         <>
@@ -442,7 +440,7 @@ export function ProposalsPage() {
                             onClick={() => approval.mutate({ id: d.id, approve: true })}
                           >
                             <ThumbsUp className="size-3.5" aria-hidden />
-                            {t("proposals.approve")}
+                            {t("civic.proposals.approve")}
                           </Button>
                           <Button
                             type="button"
@@ -452,7 +450,7 @@ export function ProposalsPage() {
                             onClick={() => approval.mutate({ id: d.id, approve: false })}
                           >
                             <ThumbsDown className="size-3.5" aria-hidden />
-                            {t("proposals.disapprove")}
+                            {t("civic.proposals.disapprove")}
                           </Button>
                         </>
                       ) : null}
@@ -462,7 +460,7 @@ export function ProposalsPage() {
               ))
             ) : (
               <p className="text-sm text-[var(--color-muted-foreground)]">
-                {pending.isLoading ? "…" : t("proposals.pendingEmpty")}
+                {pending.isLoading ? "…" : t("civic.proposals.pendingEmpty")}
               </p>
             )}
           </div>
@@ -477,10 +475,10 @@ export function ProposalsPage() {
             disabled={page <= 1}
             onClick={() => update({ page: String(page - 1) })}
           >
-            {t("proposals.previous")}
+            {t("civic.proposals.previous")}
           </Button>
           <span className="text-xs text-[var(--color-muted-foreground)]">
-            {t("proposals.pageOf", { page, total: totalPages })}
+            {t("civic.proposals.pageOf", { page, total: totalPages })}
           </span>
           <Button
             variant="outline"
@@ -488,7 +486,7 @@ export function ProposalsPage() {
             disabled={page >= totalPages}
             onClick={() => update({ page: String(page + 1) })}
           >
-            {t("proposals.next")}
+            {t("civic.proposals.next")}
           </Button>
         </div>
       ) : null}

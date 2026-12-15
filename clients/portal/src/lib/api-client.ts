@@ -1,5 +1,5 @@
 import { env } from "@/env";
-import i18n from "@/i18n";
+import { PL_LOCALE } from "@/locales/pl";
 import { tokenStore } from "@/auth/token-store";
 import { decodeJwt } from "@/auth/jwt";
 
@@ -218,7 +218,7 @@ export async function apiFetch<T = unknown>(
   // Tell the backend which culture to localize responses in. The portal is
   // Polish-only, so this is always pl-PL.
   if (!mergedHeaders.has("Accept-Language")) {
-    mergedHeaders.set("Accept-Language", i18n.resolvedLanguage || "pl-PL");
+    mergedHeaders.set("Accept-Language", PL_LOCALE);
   }
 
   const url = path.startsWith("http") ? path : `${env.apiBase}${path}`;

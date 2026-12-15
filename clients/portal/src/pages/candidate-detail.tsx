@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { useTranslation } from "react-i18next";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, Loader2, Mail, MapPin, ThumbsDown, ThumbsUp, UserRound } from "lucide-react";
 import { toast } from "sonner";
@@ -40,12 +39,13 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { CandidateSupportCard } from "@/components/civic/support-card";
 import { MarkdownBody } from "@/components/civic/markdown-body";
 import { ImageInput } from "@/components/file/image-input";
+import { t } from "@/locales/pl";
 
 const MANAGE_REPUTATION_PERMISSION = "Permissions.Civic.Users.ManageReputation";
 
 function sentimentLabel(sentiment: string): string {
-  if (sentiment === "Like") return "Lubię";
-  if (sentiment === "Dislike") return "Nie lubię";
+  if (sentiment === "Like") return t("civic.sentiment.like");
+  if (sentiment === "Dislike") return t("civic.sentiment.dislike");
   return sentiment;
 }
 
@@ -61,7 +61,6 @@ function errorText(error: unknown, fallback: string): string {
 }
 
 export function CandidateDetailPage() {
-  const { t } = useTranslation("civic");
   const { candidateId = "" } = useParams();
   const { isAuthenticated, user } = useAuth();
   const queryClient = useQueryClient();
@@ -95,78 +94,78 @@ export function CandidateDetailPage() {
     mutationFn: (arg: { candidateId: string; sentiment: string; note: string | null }) =>
       castCandidateSentiment(arg.candidateId, arg.sentiment, arg.note),
     onSuccess: () => {
-      toast.success("Zapisano sentyment");
+      toast.success(t("civic.sentiment.savedToast"));
       invalidateSentiment();
     },
-    onError: (e) => toast.error(errorText(e, "Nie udało się zapisać sentymentu")),
+    onError: (e) => toast.error(errorText(e, t("civic.sentiment.saveError"))),
   });
   const withdrawSentiment = useMutation({
     mutationFn: (id: string) => withdrawCandidateSentiment(id),
     onSuccess: () => {
-      toast.success("Wycofano sentyment");
+      toast.success(t("civic.sentiment.withdrawnToast"));
       invalidateSentiment();
     },
-    onError: (e) => toast.error(errorText(e, "Nie udało się wycofać sentymentu")),
+    onError: (e) => toast.error(errorText(e, t("civic.sentiment.withdrawError"))),
   });
   const updateAdminNote = useMutation({
     mutationFn: (arg: { sentimentId: string; note: string | null }) =>
       updateAdminCandidateSentimentNote(arg.sentimentId, arg.note),
     onSuccess: () => {
-      toast.success("Zapisano notatkę");
+      toast.success(t("civic.sentiment.noteSavedToast"));
       setEditingSentimentId(null);
       setEditingNoteText("");
       invalidateSentiment();
     },
-    onError: (e) => toast.error(errorText(e, "Nie udało się zapisać notatki")),
+    onError: (e) => toast.error(errorText(e, t("civic.sentiment.noteSaveError"))),
   });
   const deleteAdminNote = useMutation({
     mutationFn: (sentimentId: string) => deleteAdminCandidateSentimentNote(sentimentId),
     onSuccess: () => {
-      toast.success("Usunięto notatkę");
+      toast.success(t("civic.sentiment.noteDeletedToast"));
       invalidateSentiment();
     },
-    onError: (e) => toast.error(errorText(e, "Nie udało się usunąć notatki")),
+    onError: (e) => toast.error(errorText(e, t("civic.sentiment.noteDeleteError"))),
   });
   const deleteAdminVote = useMutation({
     mutationFn: (sentimentId: string) => deleteAdminCandidateSentiment(sentimentId),
     onSuccess: () => {
-      toast.success("Usunięto głos");
+      toast.success(t("civic.sentiment.voteDeletedToast"));
       invalidateSentiment();
     },
-    onError: (e) => toast.error(errorText(e, "Nie udało się usunąć głosu")),
+    onError: (e) => toast.error(errorText(e, t("civic.sentiment.voteDeleteError"))),
   });
 
   const update = useMutation({
     mutationFn: (input: CandidateInput) => updateMyCandidate(input),
     onSuccess: () => {
-      toast.success(t("candidates.saved"));
+      toast.success(t("civic.candidates.saved"));
       invalidateCandidate();
     },
-    onError: (e) => toast.error(errorText(e, t("candidates.lifecycleError"))),
+    onError: (e) => toast.error(errorText(e, t("civic.candidates.lifecycleError"))),
   });
   const withdraw = useMutation({
     mutationFn: () => withdrawMyCandidate(),
     onSuccess: () => {
-      toast.success(t("candidates.saved"));
+      toast.success(t("civic.candidates.saved"));
       invalidateCandidate();
     },
-    onError: (e) => toast.error(errorText(e, t("candidates.lifecycleError"))),
+    onError: (e) => toast.error(errorText(e, t("civic.candidates.lifecycleError"))),
   });
   const reactivate = useMutation({
     mutationFn: () => reactivateMyCandidate(),
     onSuccess: () => {
-      toast.success(t("candidates.saved"));
+      toast.success(t("civic.candidates.saved"));
       invalidateCandidate();
     },
-    onError: (e) => toast.error(errorText(e, t("candidates.lifecycleError"))),
+    onError: (e) => toast.error(errorText(e, t("civic.candidates.lifecycleError"))),
   });
   const remove = useMutation({
     mutationFn: () => deleteMyCandidate(),
     onSuccess: () => {
-      toast.success(t("candidates.saved"));
+      toast.success(t("civic.candidates.saved"));
       invalidateCandidate();
     },
-    onError: (e) => toast.error(errorText(e, t("candidates.lifecycleError"))),
+    onError: (e) => toast.error(errorText(e, t("civic.candidates.lifecycleError"))),
   });
   const lifecycleBusy = update.isPending || withdraw.isPending || reactivate.isPending || remove.isPending;
 
@@ -204,9 +203,9 @@ export function CandidateDetailPage() {
   if (profile.isError || !profile.data) {
     return (
       <div className="mx-auto w-full max-w-3xl px-4 py-16 md:px-6">
-        <p className="text-sm text-[var(--color-muted-foreground)]">{t("profile.notFound")}</p>
+        <p className="text-sm text-[var(--color-muted-foreground)]">{t("civic.profile.notFound")}</p>
         <Button asChild variant="outline" size="sm" className="mt-4">
-          <Link to="/kandydaci">{t("profile.back")}</Link>
+          <Link to="/kandydaci">{t("civic.profile.back")}</Link>
         </Button>
       </div>
     );
@@ -248,7 +247,7 @@ export function CandidateDetailPage() {
         className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)]"
       >
         <ArrowLeft className="size-3.5" aria-hidden />
-        {t("profile.back")}
+        {t("civic.profile.back")}
       </Link>
 
       <Card className="mt-4">
@@ -264,14 +263,14 @@ export function CandidateDetailPage() {
             <div className="min-w-0">
               <h1 className="font-display text-2xl font-semibold tracking-tight">{r.fullName}</h1>
               <p className="mt-0.5 text-sm text-[var(--color-muted-foreground)]">
-                {r.party ?? t("candidates.independent")}
+                {r.party ?? t("civic.candidates.independent")}
               </p>
               <div className="mt-2 flex flex-wrap items-center gap-2">
                 <Badge variant="outline">
                   <MapPin className="mr-1 size-3" aria-hidden />
                   {r.electoralDistrictName}
                 </Badge>
-                {!r.isActive ? <Badge variant="danger">{t("profile.inactive")}</Badge> : null}
+                {!r.isActive ? <Badge variant="danger">{t("civic.profile.inactive")}</Badge> : null}
                 {r.tags?.map((tagName) => (
                   <Badge key={tagName} variant="brand">
                     {tagName}
@@ -284,7 +283,7 @@ export function CandidateDetailPage() {
           {r.bio ? (
             <section className="mt-6">
               <h2 className="text-xs font-semibold uppercase tracking-wider text-[var(--color-muted-foreground)]">
-                {t("profile.about")}
+                {t("civic.profile.about")}
               </h2>
               <p className="mt-2 whitespace-pre-line text-sm leading-relaxed">{r.bio}</p>
             </section>
@@ -293,7 +292,7 @@ export function CandidateDetailPage() {
           {r.bodyMarkdown ? (
             <section className="mt-6">
               <h2 className="text-xs font-semibold uppercase tracking-wider text-[var(--color-muted-foreground)]">
-                Program / dłuższy opis
+                {t("civic.candidates.programLabel")}
               </h2>
               <div className="mt-2">
                 <MarkdownBody markdown={r.bodyMarkdown} />
@@ -305,7 +304,7 @@ export function CandidateDetailPage() {
             {r.email ? (
               <div className="rounded-lg border border-[var(--color-border)] p-3">
                 <p className="text-xs uppercase tracking-wider text-[var(--color-muted-foreground)]">
-                  {t("profile.email")}
+                  {t("civic.profile.email")}
                 </p>
                 <a
                   href={`mailto:${r.email}`}
@@ -318,7 +317,7 @@ export function CandidateDetailPage() {
             ) : null}
             <div className="rounded-lg border border-[var(--color-border)] p-3">
               <p className="text-xs uppercase tracking-wider text-[var(--color-muted-foreground)]">
-                {t("profile.registered")}
+                {t("civic.profile.registered")}
               </p>
               <p className="mt-1 text-sm">
                 {new Intl.DateTimeFormat("pl-PL", { dateStyle: "medium" }).format(new Date(r.createdAtUtc))}
@@ -334,22 +333,22 @@ export function CandidateDetailPage() {
 
       <Card className="mt-4">
         <CardContent className="p-6">
-          <h2 className="font-display text-lg font-semibold">Sentyment wyborców</h2>
+          <h2 className="font-display text-lg font-semibold">{t("civic.sentiment.title")}</h2>
           <p className="mt-2 flex flex-wrap items-center gap-3 text-sm">
             <span className="inline-flex items-center gap-1.5">
               <ThumbsUp className="size-4" aria-hidden />
-              Lubię: {sentiment.data?.likeCount ?? 0}
+              {t("civic.sentiment.likesCount", { count: sentiment.data?.likeCount ?? 0 })}
             </span>
             <span aria-hidden>·</span>
             <span className="inline-flex items-center gap-1.5">
               <ThumbsDown className="size-4" aria-hidden />
-              Nie lubię: {sentiment.data?.dislikeCount ?? 0}
+              {t("civic.sentiment.dislikesCount", { count: sentiment.data?.dislikeCount ?? 0 })}
             </span>
           </p>
 
           {isAuthenticated && hasMySentiment ? (
             <p className="mt-3 text-sm text-[var(--color-muted-foreground)]">
-              Twój sentyment: {sentimentLabel(mySentiment)}
+              {t("civic.sentiment.yours")} {sentimentLabel(mySentiment)}
               {sentiment.data?.myNote ? ` — ${sentiment.data.myNote}` : null}
             </p>
           ) : null}
@@ -365,7 +364,7 @@ export function CandidateDetailPage() {
                   onClick={() => setChosenSentiment("Like")}
                 >
                   <ThumbsUp className="size-4" aria-hidden />
-                  Lubię
+                  {t("civic.sentiment.like")}
                 </Button>
                 <Button
                   type="button"
@@ -375,15 +374,15 @@ export function CandidateDetailPage() {
                   onClick={() => setChosenSentiment("Dislike")}
                 >
                   <ThumbsDown className="size-4" aria-hidden />
-                  Nie lubię
+                  {t("civic.sentiment.dislike")}
                 </Button>
               </div>
               <textarea
                 value={sentimentNote}
                 onChange={(e) => setSentimentNote(e.target.value)}
                 maxLength={2000}
-                placeholder="Notatka (opcjonalnie)"
-                aria-label="Notatka do sentymentu (opcjonalnie)"
+                placeholder={t("civic.sentiment.notePlaceholder")}
+                aria-label={t("civic.sentiment.noteAria")}
                 className="mt-3 h-24 w-full rounded-md border border-[var(--color-input)] bg-[var(--color-card)] px-3 py-2 text-sm"
               />
               <p className="mt-1 text-right text-xs tabular-nums text-[var(--color-muted-foreground)]">
@@ -399,7 +398,7 @@ export function CandidateDetailPage() {
                   {castSentiment.isPending ? (
                     <Loader2 className="size-4 animate-spin" aria-hidden />
                   ) : null}
-                  Zapisz sentyment
+                  {t("civic.sentiment.save")}
                 </Button>
                 {hasMySentiment ? (
                   <Button
@@ -409,20 +408,20 @@ export function CandidateDetailPage() {
                     disabled={sentimentBusy}
                     onClick={() => withdrawSentiment.mutate(r.id)}
                   >
-                    Wycofaj
+                    {t("civic.sentiment.withdraw")}
                   </Button>
                 ) : null}
               </div>
             </div>
           ) : isAuthenticated ? null : (
             <p className="mt-3 text-xs text-[var(--color-muted-foreground)]">
-              Zaloguj się, aby wyrazić sentyment.
+              {t("civic.sentiment.signInHint")}
             </p>
           )}
 
           {sentimentNotes.data && sentimentNotes.data.length > 0 ? (
             <div className="mt-6">
-              <h3 className="text-sm font-semibold">Opinie wyborców</h3>
+              <h3 className="text-sm font-semibold">{t("civic.sentiment.opinionsTitle")}</h3>
               <ul className="mt-2 space-y-2">
                 {sentimentNotes.data.map((note, index) => (
                   <li
@@ -447,10 +446,10 @@ export function CandidateDetailPage() {
         <Card className="mt-4">
           <CardContent className="p-6">
             <h2 className="font-display text-lg font-semibold">
-              Moderacja sentymentu (admin)
+              {t("civic.sentiment.adminTitle")}
             </h2>
             {adminSentiments.isLoading ? (
-              <p className="mt-3 text-sm text-[var(--color-muted-foreground)]">Ładowanie…</p>
+              <p className="mt-3 text-sm text-[var(--color-muted-foreground)]">{t("common.list.loading")}</p>
             ) : adminSentiments.data && adminSentiments.data.length > 0 ? (
               <ul className="mt-3 space-y-3">
                 {adminSentiments.data.map((row) => (
@@ -476,7 +475,7 @@ export function CandidateDetailPage() {
                           value={editingNoteText}
                           onChange={(e) => setEditingNoteText(e.target.value)}
                           maxLength={2000}
-                          aria-label="Treść notatki"
+                          aria-label={t("civic.sentiment.noteContentAria")}
                           className="h-10"
                         />
                         <div className="mt-2 flex flex-wrap gap-2">
@@ -491,7 +490,7 @@ export function CandidateDetailPage() {
                               })
                             }
                           >
-                            Zapisz notatkę
+                            {t("civic.sentiment.saveNote")}
                           </Button>
                           <Button
                             type="button"
@@ -502,7 +501,7 @@ export function CandidateDetailPage() {
                               setEditingNoteText("");
                             }}
                           >
-                            Anuluj
+                            {t("common.signOut.cancel")}
                           </Button>
                         </div>
                       </div>
@@ -521,7 +520,7 @@ export function CandidateDetailPage() {
                               setEditingNoteText(row.note ?? "");
                             }}
                           >
-                            Edytuj notatkę
+                            {t("civic.sentiment.editNote")}
                           </Button>
                           <Button
                             type="button"
@@ -530,7 +529,7 @@ export function CandidateDetailPage() {
                             disabled={deleteAdminNote.isPending}
                             onClick={() => setPendingDelete({ kind: "note", id: row.id })}
                           >
-                            Usuń notatkę
+                            {t("civic.sentiment.deleteNote")}
                           </Button>
                           <Button
                             type="button"
@@ -539,7 +538,7 @@ export function CandidateDetailPage() {
                             disabled={deleteAdminVote.isPending}
                             onClick={() => setPendingDelete({ kind: "vote", id: row.id })}
                           >
-                            Usuń głos
+                            {t("civic.sentiment.deleteVote")}
                           </Button>
                         </div>
                       </>
@@ -548,7 +547,7 @@ export function CandidateDetailPage() {
                 ))}
               </ul>
             ) : (
-              <p className="mt-3 text-sm text-[var(--color-muted-foreground)]">Brak wpisów.</p>
+              <p className="mt-3 text-sm text-[var(--color-muted-foreground)]">{t("civic.sentiment.noEntries")}</p>
             )}
           </CardContent>
         </Card>
@@ -576,15 +575,15 @@ export function CandidateDetailPage() {
         <DialogContent>
           <DialogHeader>
             <DialogTitle>
-              {pendingDelete?.kind === "vote" ? "Usunąć głos?" : "Usunąć notatkę?"}
+              {pendingDelete?.kind === "vote" ? t("civic.sentiment.deleteVoteConfirm") : t("civic.sentiment.deleteNoteConfirm")}
             </DialogTitle>
             <DialogDescription>
-              Ta operacja obniży reputację autora o 5 punktów (−5 reputacji autora).
+              {t("civic.sentiment.deleteWarning")}
             </DialogDescription>
           </DialogHeader>
           <DialogBody>
             <p className="text-sm text-[var(--color-muted-foreground)]">
-              Czy na pewno chcesz kontynuować?
+              {t("civic.sentiment.deleteConfirmQuestion")}
             </p>
           </DialogBody>
           <DialogFooter>
@@ -594,7 +593,7 @@ export function CandidateDetailPage() {
               size="sm"
               onClick={() => setPendingDelete(null)}
             >
-              Anuluj
+              {t("common.signOut.cancel")}
             </Button>
             <Button
               type="button"
@@ -603,7 +602,7 @@ export function CandidateDetailPage() {
               disabled={deleteAdminNote.isPending || deleteAdminVote.isPending}
               onClick={confirmPendingDelete}
             >
-              Usuń
+              {t("civic.sentiment.delete")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -631,13 +630,12 @@ function CandidateEditForm({
   onReactivate: () => void;
   onRemove: () => void;
 }) {
-  const { t } = useTranslation("civic");
   const [photoUrl, setPhotoUrl] = useState(r.photoUrl ?? "");
 
   return (
     <Card className="mt-4">
       <CardContent className="p-6">
-        <h2 className="font-display text-lg font-semibold">{t("candidates.editTitle")}</h2>
+        <h2 className="font-display text-lg font-semibold">{t("civic.candidates.editTitle")}</h2>
         <form
           className="mt-4 grid gap-3 sm:grid-cols-2"
           onSubmit={(event) => {
@@ -662,11 +660,11 @@ function CandidateEditForm({
             });
           }}
         >
-          <Input name="fullName" required defaultValue={r.fullName} aria-label={t("candidates.fullName")} className="h-10" />
-          <Input name="party" defaultValue={r.party ?? ""} placeholder={t("candidates.party")} aria-label={t("candidates.party")} className="h-10" />
-          <Input name="email" type="email" defaultValue={r.email ?? ""} placeholder={t("candidates.email")} aria-label={t("candidates.email")} className="h-10" />
+          <Input name="fullName" required defaultValue={r.fullName} aria-label={t("civic.candidates.fullName")} className="h-10" />
+          <Input name="party" defaultValue={r.party ?? ""} placeholder={t("civic.candidates.party")} aria-label={t("civic.candidates.party")} className="h-10" />
+          <Input name="email" type="email" defaultValue={r.email ?? ""} placeholder={t("civic.candidates.email")} aria-label={t("civic.candidates.email")} className="h-10" />
           <div className="sm:col-span-2">
-            <p className="mb-2 text-sm font-medium">Zdjęcie kandydata</p>
+            <p className="mb-2 text-sm font-medium">{t("civic.candidates.photoLabel")}</p>
             <ImageInput
               value={photoUrl}
               onChange={setPhotoUrl}
@@ -678,36 +676,36 @@ function CandidateEditForm({
           <textarea
             name="bio"
             defaultValue={r.bio ?? ""}
-            placeholder={t("candidates.bio")}
-            aria-label={t("candidates.bio")}
+            placeholder={t("civic.candidates.bio")}
+            aria-label={t("civic.candidates.bio")}
             className="h-24 rounded-md border border-[var(--color-input)] bg-[var(--color-card)] px-3 py-2 text-sm sm:col-span-2"
           />
           <textarea
             name="bodyMarkdown"
             defaultValue={r.bodyMarkdown ?? ""}
-            placeholder="Program / dłuższy opis (Markdown, opcjonalnie)"
-            aria-label="Program / dłuższy opis (Markdown, opcjonalnie)"
+            placeholder={t("civic.candidates.programPlaceholder")}
+            aria-label={t("civic.candidates.programPlaceholder")}
             className="h-32 rounded-md border border-[var(--color-input)] bg-[var(--color-card)] px-3 py-2 text-sm sm:col-span-2"
           />
           <Input
             name="tags"
             defaultValue={(r.tags ?? []).join(", ")}
-            placeholder="Tagi (oddzielone przecinkami)"
-            aria-label="Tagi (oddzielone przecinkami)"
+            placeholder={t("civic.candidates.tagsPlaceholder")}
+            aria-label={t("civic.candidates.tagsPlaceholder")}
             className="h-10 sm:col-span-2"
           />
           <div className="flex flex-wrap gap-2 sm:col-span-2">
             <Button type="submit" disabled={busy}>
               {saving ? <Loader2 className="size-4 animate-spin" aria-hidden /> : null}
-              {t("candidates.saveCta")}
+              {t("civic.candidates.saveCta")}
             </Button>
             {r.isActive ? (
               <Button type="button" variant="outline" disabled={busy} onClick={onWithdraw}>
-                {t("candidates.withdrawCta")}
+                {t("civic.candidates.withdrawCta")}
               </Button>
             ) : (
               <Button type="button" variant="outline" disabled={busy} onClick={onReactivate}>
-                {t("candidates.reactivateCta")}
+                {t("civic.candidates.reactivateCta")}
               </Button>
             )}
             <Button
@@ -715,10 +713,10 @@ function CandidateEditForm({
               variant="destructive"
               disabled={busy}
               onClick={() => {
-                if (window.confirm(t("candidates.deleteCta") + "?")) onRemove();
+                if (window.confirm(t("civic.candidates.deleteCta") + "?")) onRemove();
               }}
             >
-              {t("candidates.deleteCta")}
+              {t("civic.candidates.deleteCta")}
             </Button>
           </div>
         </form>

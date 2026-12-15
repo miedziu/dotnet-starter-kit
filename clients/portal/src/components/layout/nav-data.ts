@@ -5,19 +5,19 @@ import {
   Settings,
   UserRound,
 } from "lucide-react";
-import type { ParseKeys } from "i18next";
+import type { StringKey } from "@/locales/pl";
 
 export type NavSpec = {
   /** Route path. Public entries intentionally leave the /app shell. */
   to: string;
-  /** `common` namespace key resolved at render time (labels localize live). */
-  labelKey: ParseKeys<"common">;
+  /** Klucz z pl.ts (`common.*`) rozwiązywany przy renderowaniu. */
+  labelKey: StringKey;
   icon: React.ComponentType<{ className?: string }>;
 };
 
 export type NavSection = {
   id: string;
-  captionKey: ParseKeys<"common">;
+  captionKey: StringKey;
   icon: React.ComponentType<{ className?: string }>;
   items: NavSpec[];
 };
@@ -26,23 +26,23 @@ export type NavSection = {
 // permission gate in the product yet. When one is added, mirror the permission
 // the endpoint enforces - the sidebar must never offer a page the API rejects.
 export const topNavTop: NavSpec[] = [
-  { to: "/konto", labelKey: "nav.app", icon: LayoutDashboard },
+  { to: "/konto", labelKey: "common.nav.app", icon: LayoutDashboard },
 ];
 
 export const topNavBottom: NavSpec[] = [
-  { to: "/ustawienia", labelKey: "nav.settings", icon: Settings },
+  { to: "/ustawienia", labelKey: "common.nav.settings", icon: Settings },
 ];
 
 export const sections: NavSection[] = [
   {
     id: "browse",
-    captionKey: "nav.section.browse",
+    captionKey: "common.nav.section.browse",
     icon: MapPin,
     items: [
-      { to: "/rejony", labelKey: "nav.units", icon: MapPin },
-      { to: "/okregi-wyborcze", labelKey: "nav.districts", icon: MapPin },
-      { to: "/postulaty", labelKey: "nav.proposals", icon: Megaphone },
-      { to: "/kandydaci", labelKey: "nav.candidates", icon: UserRound },
+      { to: "/rejony", labelKey: "common.nav.units", icon: MapPin },
+      { to: "/okregi-wyborcze", labelKey: "common.nav.districts", icon: MapPin },
+      { to: "/postulaty", labelKey: "common.nav.proposals", icon: Megaphone },
+      { to: "/kandydaci", labelKey: "common.nav.candidates", icon: UserRound },
     ],
   },
 ];

@@ -1,5 +1,4 @@
 import { Link, useParams } from "react-router-dom";
-import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft, ArrowRight, MapPin, Users } from "lucide-react";
 import { getElectoralDistrict } from "@/api/civic";
@@ -8,9 +7,9 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { UnitChat } from "@/components/civic/unit-chat";
+import { t } from "@/locales/pl";
 
 export function ElectoralDistrictDetailPage() {
-  const { t } = useTranslation("civic");
   const { electoralDistrictId = "" } = useParams();
 
   const district = useQuery({
@@ -32,9 +31,9 @@ export function ElectoralDistrictDetailPage() {
   if (district.isError || !district.data) {
     return (
       <div className="mx-auto w-full max-w-3xl px-4 py-16 md:px-6">
-        <p className="text-sm text-[var(--color-muted-foreground)]">{t("district.notFound")}</p>
+        <p className="text-sm text-[var(--color-muted-foreground)]">{t("civic.district.notFound")}</p>
         <Button asChild variant="outline" size="sm" className="mt-4">
-          <Link to="/okregi-wyborcze">{t("district.back")}</Link>
+          <Link to="/okregi-wyborcze">{t("civic.district.back")}</Link>
         </Button>
       </div>
     );
@@ -49,7 +48,7 @@ export function ElectoralDistrictDetailPage() {
         className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)]"
       >
         <ArrowLeft className="size-3.5" aria-hidden />
-        {t("district.back")}
+        {t("civic.district.back")}
       </Link>
 
       <Card>
@@ -61,16 +60,16 @@ export function ElectoralDistrictDetailPage() {
           <div className="mt-3 flex flex-wrap items-center gap-2">
             <Badge variant="outline">
               <MapPin className="mr-1 size-3" aria-hidden />
-              {d.seatCity ?? t("districts.noSeat")}
+              {d.seatCity ?? t("civic.districts.noSeat")}
             </Badge>
             <Badge variant="outline">
               <Users className="mr-1 size-3" aria-hidden />
-              {t("districts.candidates", { count: d.candidateCount })}
+              {t("civic.districts.candidates", { count: d.candidateCount })}
             </Badge>
           </div>
           <Button asChild size="sm" className="mt-5">
             <Link to={`/kandydaci?electoralDistrictId=${d.id}`}>
-              {t("districts.view")}
+              {t("civic.districts.view")}
               <ArrowRight className="size-4" aria-hidden />
             </Link>
           </Button>

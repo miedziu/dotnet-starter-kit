@@ -15,6 +15,7 @@ import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
 import { SettingsSection } from "@/pages/settings/settings-layout";
+import { t } from "@/locales/pl";
 
 const PROFILE_KEY = ["civic", "profile", "me"] as const;
 
@@ -22,7 +23,7 @@ function errorMessage(error: unknown): string {
   if (error instanceof ApiRequestError) {
     return error.problem?.detail ?? error.problem?.title ?? error.message;
   }
-  return error instanceof Error ? error.message : "Nie udało się zapisać ustawień.";
+  return error instanceof Error ? error.message : t("settings.privacy.errorSave");
 }
 
 /**
@@ -49,7 +50,7 @@ export function PrivacySettings() {
     mutationFn: setVoteVisibilityDefaults,
     onSuccess: (updated) => {
       queryClient.setQueryData(PROFILE_KEY, updated);
-      toast.success("Zapisano ustawienia prywatności głosów.");
+      toast.success(t("settings.privacy.toastSaved"));
     },
     onError: (error) => toast.error(errorMessage(error)),
   });
@@ -76,7 +77,7 @@ export function PrivacySettings() {
       link.click();
       URL.revokeObjectURL(url);
       setExportPassword("");
-      toast.success("Pobrano eksport danych.");
+      toast.success(t("settings.privacy.toastExported"));
     },
     onError: (error) => toast.error(errorMessage(error)),
   });
@@ -93,7 +94,7 @@ export function PrivacySettings() {
       setConfirmDeletion(false);
       setConfirmVotesDeleted(false);
       setConfirmIrreversible(false);
-      toast.success("Rozpoczęto okres karencji (30 dni). Możesz go anulować poniżej.");
+      toast.success(t("settings.privacy.toastErasureStarted"));
     },
     onError: (error) => toast.error(errorMessage(error)),
   });
@@ -102,7 +103,7 @@ export function PrivacySettings() {
     mutationFn: cancelAccountErasure,
     onSuccess: (updated) => {
       queryClient.setQueryData(PROFILE_KEY, updated);
-      toast.success("Anulowano usunięcie konta.");
+      toast.success(t("settings.privacy.toastErasureCancelled"));
     },
     onError: (error) => toast.error(errorMessage(error)),
   });
@@ -115,9 +116,9 @@ export function PrivacySettings() {
   return (
     <div className="space-y-6 ">
       <SettingsSection
-        title="Widoczność głosów"
+        title={t("settings.privacy.votesTitle")}
         icon={Eye}
-        description="Wybierz, czy Twoje przyszłe głosy mają być domyślnie pokazywane publicznie z Twoją nazwą, czy liczone tylko w wynikach zbiorczych. Pojedynczy głos da się zawsze zmienić przy propozycji lub kandydacie."
+        description={t("settings.privacy.votesDescription")}
       >
         {profile.isLoading ? (
           <div className="space-y-3">
@@ -135,21 +136,20 @@ export function PrivacySettings() {
               size="sm"
               onClick={() => void profile.refetch()}
             >
-              Spróbuj ponownie
+              {t("settings.privacy.retry")}
             </Button>
           </div>
         ) : (
           <div className="space-y-5">
             <div className="flex items-start justify-between gap-4">
               <div>
-                <p className="text-sm font-medium">Głosy na propozycje</p>
+                <p className="text-sm font-medium">{t("settings.privacy.proposalVotesLabel")}</p>
                 <p className="mt-0.5 text-xs text-[var(--color-muted-foreground)]">
-                  Domyślnie prywatne. Włącz, aby Twoje poparcie propozycji było
-                  publicznie podpisane Twoją nazwą.
+                  {t("settings.privacy.proposalVotesHint")}
                 </p>
               </div>
               <Switch
-                aria-label="Domyślnie publiczne głosy na propozycje"
+                aria-label={t("settings.privacy.proposalVotesAria")}
                 checked={proposalPublic}
                 disabled={mutation.isPending}
                 onCheckedChange={(checked) => apply(checked, candidatePublic)}
@@ -157,14 +157,13 @@ export function PrivacySettings() {
             </div>
             <div className="flex items-start justify-between gap-4 border-t border-[var(--color-border)] pt-5">
               <div>
-                <p className="text-sm font-medium">Głosy punktowe na kandydatów</p>
+                <p className="text-sm font-medium">{t("settings.privacy.candidateVotesLabel")}</p>
                 <p className="mt-0.5 text-xs text-[var(--color-muted-foreground)]">
-                  Domyślnie prywatne. Włącz, aby oddane punkty były publicznie
-                  podpisane Twoją nazwą.
+                  {t("settings.privacy.candidateVotesHint")}
                 </p>
               </div>
               <Switch
-                aria-label="Domyślnie publiczne głosy na kandydatów"
+                aria-label={t("settings.privacy.candidateVotesAria")}
                 checked={candidatePublic}
                 disabled={mutation.isPending}
                 onCheckedChange={(checked) => apply(proposalPublic, checked)}
@@ -172,7 +171,7 @@ export function PrivacySettings() {
             </div>
             {mutation.isPending && (
               <p className="flex items-center gap-2 text-xs text-[var(--color-muted-foreground)]">
-                <Loader2 className="size-3.5 animate-spin" aria-hidden /> Zapisywanie…
+                <Loader2 className="size-3.5 animate-spin" aria-hidden /> {t("settings.profile.saving")}
               </p>
             )}
           </div>
@@ -180,19 +179,18 @@ export function PrivacySettings() {
       </SettingsSection>
 
       <SettingsSection
-        title="Sentyment wobec kandydatów (lubię / nie lubię)"
-        description="Głosy sentymentu są zawsze prywatne — nikt nie zobaczy, kto je oddał, a na stronie kandydata widać jedynie sumy. Notatka przy głosie jest natomiast publikowana bez autora; wyłącznie administrator może połączyć ją z autorem."
+        title={t("settings.privacy.sentimentTitle")}
+        description={t("settings.privacy.sentimentDescription")}
       >
         <p className="text-sm text-[var(--color-muted-foreground)]">
-          Tych ustawień nie da się zmienić — prywatność sentymentu jest regułą
-          całego serwisu, a nie preferencją konta.
+          {t("settings.privacy.sentimentNote")}
         </p>
       </SettingsSection>
 
       <SettingsSection
-        title="Eksport moich danych"
+        title={t("settings.privacy.exportTitle")}
         icon={Download}
-        description="Pobierz plik JSON ze swoimi danymi: kontem i profilem, kandydaturami oraz oddanymi głosami. Wymaga ponownego podania hasła."
+        description={t("settings.privacy.exportDescription")}
       >
         <form
           className="flex flex-wrap items-end gap-2"
@@ -204,12 +202,12 @@ export function PrivacySettings() {
           <Input
             type="password"
             autoComplete="current-password"
-            placeholder="Hasło"
+            placeholder={t("settings.privacy.password")}
             value={exportPassword}
             onChange={(e) => setExportPassword(e.target.value)}
             required
             className="h-10 max-w-56"
-            aria-label="Hasło do eksportu danych"
+            aria-label={t("settings.privacy.exportPasswordAria")}
           />
           <Button type="submit" disabled={exportMutation.isPending}>
             {exportMutation.isPending ? (
@@ -217,23 +215,20 @@ export function PrivacySettings() {
             ) : (
               <Download className="size-4" aria-hidden />
             )}
-            Pobierz eksport
+            {t("settings.privacy.downloadExport")}
           </Button>
         </form>
       </SettingsSection>
 
       <SettingsSection
-        title="Usunięcie konta (zapomnienie)"
+        title={t("settings.privacy.deleteTitle")}
         icon={Trash2}
-        description="Po usunięciu Twoje dane osobowe znikają, kandydatura znika całkowicie, a oddane głosy są usuwane. Własne propozycje i notatki o kandydatach mogą zostać anonimowe. Najpierw rozpoczyna się 30-dniowy okres karencji — w jego trakcie możesz anulować usunięcie."
+        description={t("settings.privacy.deleteDescription")}
       >
         {erasureRequestedAt ? (
           <div className="space-y-3">
             <p className="text-sm leading-relaxed">
-              Usunięcie konta rozpoczęto{" "}
-              {new Date(erasureRequestedAt).toLocaleDateString("pl-PL")}. Jeśli
-              go nie anulujesz, zapomnienie nastąpi po upływie okresu karencji
-              (około {erasureCompletesAt?.toLocaleDateString("pl-PL")}).
+              {t("settings.privacy.erasureStarted", { requested: new Date(erasureRequestedAt).toLocaleDateString("pl-PL"), completes: erasureCompletesAt?.toLocaleDateString("pl-PL") ?? "" })}
             </p>
             <Button
               type="button"
@@ -244,7 +239,7 @@ export function PrivacySettings() {
               {cancelErasureMutation.isPending ? (
                 <Loader2 className="size-4 animate-spin" aria-hidden />
               ) : null}
-              Anuluj usunięcie konta
+              {t("settings.privacy.cancelDeletion")}
             </Button>
           </div>
         ) : (
@@ -263,12 +258,12 @@ export function PrivacySettings() {
             <Input
               type="password"
               autoComplete="current-password"
-              placeholder="Hasło"
+              placeholder={t("settings.privacy.password")}
               value={erasurePassword}
               onChange={(e) => setErasurePassword(e.target.value)}
               required
               className="h-10 max-w-56"
-              aria-label="Hasło do usunięcia konta"
+              aria-label={t("settings.privacy.deletePasswordAria")}
             />
             <label className="flex items-start gap-2 text-sm">
               <input
@@ -278,7 +273,7 @@ export function PrivacySettings() {
                 onChange={(e) => setConfirmDeletion(e.target.checked)}
                 required
               />
-              <span>Tak, chcę usunąć konto.</span>
+              <span>{t("settings.privacy.confirmDeleteAccount")}</span>
             </label>
             <label className="flex items-start gap-2 text-sm">
               <input
@@ -288,7 +283,7 @@ export function PrivacySettings() {
                 onChange={(e) => setConfirmVotesDeleted(e.target.checked)}
                 required
               />
-              <span>Rozumiem, że moje oddane głosy zostaną usunięte.</span>
+              <span>{t("settings.privacy.confirmVotesDeleted")}</span>
             </label>
             <label className="flex items-start gap-2 text-sm">
               <input
@@ -298,7 +293,7 @@ export function PrivacySettings() {
                 onChange={(e) => setConfirmIrreversible(e.target.checked)}
                 required
               />
-              <span>Rozumiem, że po upływie 30 dni operacja jest nieodwracalna.</span>
+              <span>{t("settings.privacy.confirmIrreversible")}</span>
             </label>
             <Button
               type="submit"
@@ -310,7 +305,7 @@ export function PrivacySettings() {
               ) : (
                 <Trash2 className="size-4" aria-hidden />
               )}
-              Rozpocznij usuwanie konta
+              {t("settings.privacy.startDeletion")}
             </Button>
           </form>
         )}

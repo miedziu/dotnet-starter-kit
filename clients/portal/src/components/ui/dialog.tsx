@@ -1,8 +1,8 @@
 import * as React from "react";
-import { useTranslation } from "react-i18next";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
 import { cn } from "@/lib/cn";
+import { t } from "@/locales/pl";
 
 /**
  * Dialog primitives — Radix-based, styled to the FSH design system.
@@ -47,7 +47,6 @@ export const DialogContent = React.forwardRef<
   React.ComponentRef<typeof DialogPrimitive.Content>,
   React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content>
 >(({ className, children, ...props }, ref) => {
-  const { t } = useTranslation();
   return (
   <DialogPortal>
     <DialogOverlay />
@@ -66,7 +65,7 @@ export const DialogContent = React.forwardRef<
       {children}
       <DialogPrimitive.Close
         data-slot="dialog-close"
-        aria-label={t("close")}
+        aria-label={t("common.close")}
         className={cn(
           "absolute top-3.5 right-3.5 size-9 rounded-lg flex items-center justify-center",
           "text-[oklch(from_var(--color-muted-foreground)_l_c_h_/_0.6)] hover:text-[var(--color-foreground)]",
@@ -158,7 +157,6 @@ export const SheetContent = React.forwardRef<
     showClose?: boolean;
   }
 >(({ className, children, side = "right", showClose = true, ...props }, ref) => {
-  const { t } = useTranslation();
   return (
   <DialogPortal>
     <DialogOverlay />
@@ -174,7 +172,7 @@ export const SheetContent = React.forwardRef<
       {children}
       {showClose && (
         <DialogPrimitive.Close
-          aria-label={t("close")}
+          aria-label={t("common.close")}
           className={cn(
             "absolute right-3 top-3 grid h-7 w-7 place-items-center rounded-md",
             "text-[var(--color-muted-foreground)] transition-colors",

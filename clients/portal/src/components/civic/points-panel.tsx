@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import { useTranslation } from "react-i18next";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Coins, Gift, Link2, Minus, Plus, Share2, Vote } from "lucide-react";
 import { toast } from "sonner";
@@ -20,6 +19,7 @@ import {
   decrementReferralHighlight,
   getReferralUsernames,
 } from "@/hooks/use-referral";
+import { t } from "@/locales/pl";
 
 const MIN_VALUE = 10;
 const MAX_VALUE = 20;
@@ -32,7 +32,6 @@ function message(error: unknown, fallback: string): string {
 }
 
 export function PointsPanel() {
-  const { t } = useTranslation("civic");
   const queryClient = useQueryClient();
   const [proposed, setProposed] = useState<number | null>(null);
   const sectionRef = useRef<HTMLElement>(null);
@@ -50,14 +49,14 @@ export function PointsPanel() {
     const usernames = getReferralUsernames();
     if (usernames.length > 0) {
       toast.success(
-        t("points.referredByWelcome", { name: usernames[usernames.length - 1] }),
+        t("civic.points.referredByWelcome", { name: usernames[usernames.length - 1] }),
       );
     }
     sectionRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
     const timer = setTimeout(() => setHighlighted(false), 5000);
     decrementReferralHighlight();
     return () => clearTimeout(timer);
-  }, [hasReferralHighlight, t]);
+  }, [hasReferralHighlight]);
 
   const points = useQuery({ queryKey: ["civic", "points", "me"], queryFn: getMyPoints });
   const profile = useQuery({ queryKey: ["civic", "profile", "me"], queryFn: getMyCivicProfile });
@@ -69,19 +68,19 @@ export function PointsPanel() {
   const referralVote = useMutation({
     mutationFn: (value: number) => castReferralValueVote(value),
     onSuccess: () => {
-      toast.success(t("points.referralVoteSaved"));
+      toast.success(t("civic.points.referralVoteSaved"));
       refresh();
     },
-    onError: (e) => toast.error(message(e, t("points.referralVoteError"))),
+    onError: (e) => toast.error(message(e, t("civic.points.referralVoteError"))),
   });
 
   const withdraw = useMutation({
     mutationFn: () => withdrawCandidateVote(),
     onSuccess: () => {
-      toast.success(t("points.withdrawn"));
+      toast.success(t("civic.points.withdrawn"));
       refresh();
     },
-    onError: (e) => toast.error(message(e, t("points.withdrawError"))),
+    onError: (e) => toast.error(message(e, t("civic.points.withdrawError"))),
   });
 
   const candidateVisibility = useMutation({
@@ -91,7 +90,7 @@ export function PointsPanel() {
       toast.success("Zapisano");
       refresh();
     },
-    onError: (e) => toast.error(message(e, t("points.supportError"))),
+    onError: (e) => toast.error(message(e, t("civic.points.supportError"))),
   });
 
   const data = points.data;
@@ -105,9 +104,9 @@ export function PointsPanel() {
   const copyReferralLink = async () => {
     try {
       await navigator.clipboard.writeText(referralLink);
-      toast.success(t("points.copied"));
+      toast.success(t("civic.points.copied"));
     } catch {
-      toast.error(t("points.copyError"));
+      toast.error(t("civic.points.copyError"));
     }
   };
 
@@ -115,8 +114,8 @@ export function PointsPanel() {
     if (navigator.share) {
       try {
         await navigator.share({
-          title: t("points.referralShareTitle"),
-          text: t("points.referralShareText"),
+          title: t("civic.points.referralShareTitle"),
+          text: t("civic.points.referralShareText"),
           url: referralLink,
         });
       } catch {
@@ -136,21 +135,21 @@ export function PointsPanel() {
     <>
       <SettingsSection
         ref={sectionRef}
-        title={t("points.title")}
+        title={t("civic.points.title")}
         icon={Coins}
-        description={t("points.description")}
+        description={t("civic.points.description")}
         className={highlighted ? "ring-2 ring-primary" : undefined}
       >
         <div className="grid gap-3 sm:grid-cols-3">
-          <Stat label={t("points.balance")} value={data ? String(data.balance) : "—"} />
-          <Stat label={t("points.basePoints")} value={data ? String(data.basePoints) : "—"} />
-          <Stat label={t("points.referrals")} value={data ? String(data.referralCount) : "—"} />
+          <Stat label={t("civic.points.balance")} value={data ? String(data.balance) : "—"} />
+          <Stat label={t("civic.points.basePoints")} value={data ? String(data.basePoints) : "—"} />
+          <Stat label={t("civic.points.referrals")} value={data ? String(data.referralCount) : "—"} />
           <Stat
-            label={t("points.referralValue")}
+            label={t("civic.points.referralValue")}
             value={data ? String(data.referralPointValue) : "—"}
           />
           <Stat
-            label={t("points.reputation")}
+            label={t("civic.points.reputation")}
             value={profile.data ? String(profile.data.reputation) : "—"}
           />
         </div>
@@ -158,15 +157,15 @@ export function PointsPanel() {
         <div className="mt-4 rounded-lg border border-[var(--color-border)] p-4">
           <div className="flex items-center gap-2">
             <Vote className="size-4 text-[var(--color-muted-foreground)]" aria-hidden />
-            <p className="text-sm font-medium">{t("points.voteTitle")}</p>
+            <p className="text-sm font-medium">{t("civic.points.voteTitle")}</p>
           </div>
           <p className="mt-1 text-xs text-[var(--color-muted-foreground)]">
             {data
-              ? t("points.voteBody", {
+              ? t("civic.points.voteBody", {
                   count: data.referralVoteCount,
                   value: data.referralPointValue,
                 })
-              : t("points.voteBodyLoading")}
+              : t("civic.points.voteBodyLoading")}
           </p>
 
           <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -174,7 +173,7 @@ export function PointsPanel() {
               type="button"
               variant="outline"
               size="icon"
-              aria-label={t("points.decrease")}
+              aria-label={t("civic.points.decrease")}
               disabled={value <= MIN_VALUE}
               onClick={() => stepValue(-1)}
             >
@@ -185,7 +184,7 @@ export function PointsPanel() {
               type="button"
               variant="outline"
               size="icon"
-              aria-label={t("points.increase")}
+              aria-label={t("civic.points.increase")}
               disabled={value >= MAX_VALUE}
               onClick={() => stepValue(1)}
             >
@@ -197,11 +196,11 @@ export function PointsPanel() {
               disabled={referralVote.isPending || data?.myReferralVote === value}
               onClick={() => referralVote.mutate(value)}
             >
-              {referralVote.isPending ? t("points.saving") : t("points.castVote")}
+              {referralVote.isPending ? t("civic.points.saving") : t("civic.points.castVote")}
             </Button>
             {data?.myReferralVote != null ? (
               <span className="text-xs text-[var(--color-muted-foreground)]">
-                {t("points.yourVote", { value: data.myReferralVote })}
+                {t("civic.points.yourVote", { value: data.myReferralVote })}
               </span>
             ) : null}
           </div>
@@ -210,16 +209,16 @@ export function PointsPanel() {
         <div className="mt-4 rounded-lg border border-[var(--color-border)] p-4">
           <div className="flex items-center gap-2">
             <Gift className="size-4 text-[var(--color-muted-foreground)]" aria-hidden />
-            <p className="text-sm font-medium">{t("points.referralLinkTitle")}</p>
+            <p className="text-sm font-medium">{t("civic.points.referralLinkTitle")}</p>
           </div>
           <p className="mt-1 text-xs text-[var(--color-muted-foreground)]">
-            {t("points.referralLinkBody")}
+            {t("civic.points.referralLinkBody")}
           </p>
           <div className="mt-2 flex gap-2">
             <Input
               readOnly
               value={referralLink || "—"}
-              aria-label={t("points.referralLinkTitle")}
+              aria-label={t("civic.points.referralLinkTitle")}
               className={`h-10 font-mono text-xs ${
                 highlighted ? "border-primary bg-primary/10" : ""
               }`}
@@ -236,7 +235,7 @@ export function PointsPanel() {
                 onClick={() => void copyReferralLink()}
               >
                 <Link2 className="size-4" aria-hidden />
-                {t("points.copy")}
+                {t("civic.points.copy")}
               </Button>
               <Button
                 type="button"
@@ -246,21 +245,21 @@ export function PointsPanel() {
                 onClick={() => void shareReferralLink()}
               >
                 <Share2 className="size-4" aria-hidden />
-                {t("points.share")}
+                {t("civic.points.share")}
               </Button>
             </div>
           ) : null}
         </div>
 
         <div className="mt-4 rounded-lg border border-[var(--color-border)] p-4">
-          <p className="text-sm font-medium">{t("points.candidateTitle")}</p>
+          <p className="text-sm font-medium">{t("civic.points.candidateTitle")}</p>
           {data?.candidateId ? (
             <div>
               <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
                 <p className="text-sm">
                   {data.candidateVoteReleased
-                    ? t("points.candidateReleased", { name: data.candidateName ?? "" })
-                    : t("points.supporting", { name: data.candidateName ?? "" })}
+                    ? t("civic.points.candidateReleased", { name: data.candidateName ?? "" })
+                    : t("civic.points.supporting", { name: data.candidateName ?? "" })}
                 </p>
                 <Button
                   type="button"
@@ -269,12 +268,12 @@ export function PointsPanel() {
                   disabled={withdraw.isPending}
                   onClick={() => withdraw.mutate()}
                 >
-                  {withdraw.isPending ? t("points.saving") : t("points.withdraw")}
+                  {withdraw.isPending ? t("civic.points.saving") : t("civic.points.withdraw")}
                 </Button>
               </div>
               <div className="mt-3 flex items-center justify-between gap-3">
                 <span className="text-sm" id="candidate-vote-public-label">
-                  Publiczny głos punktowy
+                  {t("civic.points.publicPointVote")}
                 </span>
                 <Switch
                   checked={data.candidateVoteIsPublic}
@@ -290,13 +289,13 @@ export function PointsPanel() {
             </div>
           ) : (
             <p className="mt-1 text-xs text-[var(--color-muted-foreground)]">
-              {t("points.noCandidate")}
+              {t("civic.points.noCandidate")}
             </p>
           )}
         </div>
 
         <p className="mt-3 text-xs text-[var(--color-muted-foreground)]">
-          {t("points.note")}
+          {t("civic.points.note")}
         </p>
       </SettingsSection>
     </>

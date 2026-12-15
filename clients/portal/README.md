@@ -69,7 +69,6 @@ src/
 │   ├── sse-api.ts      # POST /api/v1/sse/token
 │   └── sse-context.tsx # SSE connection manager (fetch-based streaming)
 ├── styles/globals.css  # Tailwind 4 CSS-first + shadcn variables
-├── i18n.ts       		# eager shell catalogs + lazy route catalogs
 └── App.tsx, main.tsx, routes.tsx
 ```
 

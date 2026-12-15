@@ -1,6 +1,5 @@
 import { useState, type FormEvent } from "react";
 import { Link, Navigate } from "react-router-dom";
-import { useTranslation } from "react-i18next";
 import { useMutation } from "@tanstack/react-query";
 import {
   AlertCircle,
@@ -20,6 +19,7 @@ import { requestPasswordReset } from "@/api/identity";
 import { ApiRequestError } from "@/lib/api-client";
 import { cn } from "@/lib/cn";
 import { env } from "@/env";
+import { t } from "@/locales/pl";
 
 /**
  * Forgot-password — step 1 of the reset flow. Collects (email, tenant)
@@ -31,7 +31,6 @@ import { env } from "@/env";
  * inbox" success state after a 2xx.
  */
 export function ForgotPasswordPage() {
-  const { t } = useTranslation("auth");
   const { isAuthenticated } = useAuth();
   const [email, setEmail] = useState("");
   const [tenant, setTenant] = useState(env.defaultTenant);
@@ -67,12 +66,12 @@ export function ForgotPasswordPage() {
     <AuthShell
       footer={
         <span>
-          {t("forgot.remembered")}{" "}
+          {t("auth.forgot.remembered")}{" "}
           <Link
             to="/login"
             className="text-[var(--color-foreground)] underline-offset-4 hover:underline"
           >
-            {t("forgot.signIn")}
+            {t("auth.forgot.signIn")}
           </Link>
         </span>
       }
@@ -88,23 +87,23 @@ export function ForgotPasswordPage() {
             </span>
           </div>
           <div>
-            <AuthHeadline lead={t("forgot.successLead")} accent={t("forgot.successAccent")} />
+            <AuthHeadline lead={t("auth.forgot.successLead")} accent={t("auth.forgot.successAccent")} />
             <p className="text-sm leading-relaxed text-[var(--color-muted-foreground)]">
-              {t("forgot.successPre")}{" "}
+              {t("auth.forgot.successPre")}{" "}
               <span className="text-[var(--color-foreground)]">{email}</span>{" "}
-              {t("forgot.successMid")}{" "}
+              {t("auth.forgot.successMid")}{" "}
               <span className="text-[var(--color-foreground)]">{tenant}</span>
-              {t("forgot.successPost")}
+              {t("auth.forgot.successPost")}
             </p>
           </div>
           <ul className="space-y-1.5 text-left text-sm text-[var(--color-muted-foreground)]">
             <li className="flex items-start gap-2">
               <Check className="mt-0.5 size-3.5 shrink-0 text-[var(--color-success)]" />
-              {t("forgot.tip1")}
+              {t("auth.forgot.tip1")}
             </li>
             <li className="flex items-start gap-2">
               <Check className="mt-0.5 size-3.5 shrink-0 text-[var(--color-success)]" />
-              {t("forgot.tip2")}
+              {t("auth.forgot.tip2")}
             </li>
           </ul>
           <div className="flex items-center gap-2 pt-1">
@@ -116,11 +115,11 @@ export function ForgotPasswordPage() {
                 setError(null);
               }}
             >
-              {t("forgot.tryDifferent")}
+              {t("auth.forgot.tryDifferent")}
             </Button>
             <Link to="/login" className="ml-auto">
               <Button type="button" variant="outline">
-                {t("forgot.backToSignIn")}
+                {t("auth.forgot.backToSignIn")}
               </Button>
             </Link>
           </div>
@@ -128,9 +127,9 @@ export function ForgotPasswordPage() {
       ) : (
         <>
           <div className="mb-6 sm:mb-8">
-            <AuthHeadline lead={t("forgot.titleLead")} accent={t("forgot.titleAccent")} />
+            <AuthHeadline lead={t("auth.forgot.titleLead")} accent={t("auth.forgot.titleAccent")} />
             <p className="text-sm text-[var(--color-muted-foreground)]">
-              {t("forgot.subtitle")}
+              {t("auth.forgot.subtitle")}
             </p>
           </div>
 
@@ -140,7 +139,7 @@ export function ForgotPasswordPage() {
                 htmlFor="reset-tenant"
                 className="block text-xs font-semibold uppercase tracking-wider text-[var(--color-muted-foreground)]"
               >
-                {t("forgot.tenant")}
+                {t("auth.forgot.tenant")}
               </Label>
               <div className="relative">
                 <Building2 className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-[oklch(from_var(--color-muted-foreground)_l_c_h_/_0.6)]" />
@@ -148,7 +147,7 @@ export function ForgotPasswordPage() {
                   id="reset-tenant"
                   value={tenant}
                   onChange={(e) => setTenant(e.target.value)}
-                  placeholder={t("forgot.tenantPlaceholder")}
+                  placeholder={t("auth.forgot.tenantPlaceholder")}
                   autoComplete="organization"
                   required
                   aria-invalid={error ? true : undefined}
@@ -163,7 +162,7 @@ export function ForgotPasswordPage() {
                 htmlFor="reset-email"
                 className="block text-xs font-semibold uppercase tracking-wider text-[var(--color-muted-foreground)]"
               >
-                {t("forgot.email")}
+                {t("auth.forgot.email")}
               </Label>
               <div className="relative">
                 <Mail className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-[oklch(from_var(--color-muted-foreground)_l_c_h_/_0.6)]" />
@@ -172,7 +171,7 @@ export function ForgotPasswordPage() {
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder={t("forgot.emailPlaceholder")}
+                  placeholder={t("auth.forgot.emailPlaceholder")}
                   autoComplete="email"
                   required
                   autoFocus
@@ -208,11 +207,11 @@ export function ForgotPasswordPage() {
                 {mutation.isPending ? (
                   <>
                     <Loader2 className="size-4 animate-spin" />
-                    <span>{t("forgot.submitting")}</span>
+                    <span>{t("auth.forgot.submitting")}</span>
                   </>
                 ) : (
                   <>
-                    <span>{t("forgot.submit")}</span>
+                    <span>{t("auth.forgot.submit")}</span>
                     <ArrowRight className="size-[14px] opacity-60 transition-all duration-200 group-hover:translate-x-0.5 group-hover:opacity-100" />
                   </>
                 )}

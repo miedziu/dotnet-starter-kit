@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState } from "react";
-import { useTranslation } from "react-i18next";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Home, Loader2, ShieldAlert, Star } from "lucide-react";
 import { toast } from "sonner";
@@ -20,6 +19,7 @@ import {
   TerritoryTripleSelect,
   type TerritoryTriple,
 } from "@/components/civic/territory-select";
+import { t } from "@/locales/pl";
 
 function message(error: unknown, fallback: string): string {
   if (error instanceof ApiRequestError) {
@@ -47,7 +47,6 @@ const REPUTATION_MANAGE_PERMISSION = "Permissions.Civic.Users.ManageReputation";
  * display and the Admin reputation setter.
  */
 export function AddressChangePanel() {
-  const { t } = useTranslation("civic");
   const { user } = useAuth();
   const queryClient = useQueryClient();
 
@@ -90,21 +89,21 @@ export function AddressChangePanel() {
   const changeTerritory = useMutation({
     mutationFn: (next: TerritoryTriple) => changeMyTerritory(next),
     onSuccess: () => {
-      toast.success(t("address.saved"));
+      toast.success(t("civic.address.saved"));
       void queryClient.invalidateQueries({ queryKey: ["civic", "profile"] });
       void queryClient.invalidateQueries({ queryKey: ["civic", "points"] });
       void queryClient.invalidateQueries({ queryKey: ["civic", "candidates"] });
     },
-    onError: (e) => toast.error(message(e, t("address.error"))),
+    onError: (e) => toast.error(message(e, t("civic.address.error"))),
   });
 
   const setReputation = useMutation({
     mutationFn: (value: number) => setUserReputation(user?.id ?? "", value),
     onSuccess: () => {
-      toast.success(t("address.reputationSaved"));
+      toast.success(t("civic.address.reputationSaved"));
       void queryClient.invalidateQueries({ queryKey: ["civic", "profile"] });
     },
-    onError: (e) => toast.error(message(e, t("address.reputationError"))),
+    onError: (e) => toast.error(message(e, t("civic.address.reputationError"))),
   });
 
   const isAdmin = (user?.permissions ?? []).includes(REPUTATION_MANAGE_PERMISSION);
@@ -131,25 +130,25 @@ export function AddressChangePanel() {
 
   return (
     <SettingsSection
-      title={t("address.title")}
+      title={t("civic.address.title")}
       icon={Home}
-      description={t("address.description")}
+      description={t("civic.address.description")}
     >
       <div className="space-y-3">
         <p className="text-sm">
-          <span className="text-[var(--color-muted-foreground)]">{t("address.current")}: </span>
+          <span className="text-[var(--color-muted-foreground)]">{t("civic.address.current")}: </span>
           <span className="font-medium">{currentTerritoryName(profile.data)}</span>
         </p>
 
         <p className="flex items-center gap-1.5 text-xs text-[var(--color-muted-foreground)]">
           <Star className="size-3.5" aria-hidden />
-          {t("address.reputation")}:{" "}
+          {t("civic.address.reputation")}:{" "}
           <span className="font-semibold text-[var(--color-foreground)]">
             {profile.data ? profile.data.reputation : "—"}
           </span>
           {profile.data && profile.data.reputation >= 20 ? (
             <span className="rounded-full bg-[var(--color-primary-soft)] px-2 py-0.5 font-medium text-[var(--color-primary)]">
-              {t("address.moderator")}
+              {t("civic.address.moderator")}
             </span>
           ) : null}
         </p>
@@ -157,7 +156,7 @@ export function AddressChangePanel() {
         {profile.data?.nextProposalAllowedAtUtc ? (
           <p className="flex items-center gap-1.5 text-xs text-[var(--color-destructive)]">
             <ShieldAlert className="size-3.5" aria-hidden />
-            {t("address.proposalDelay", {
+            {t("civic.address.proposalDelay", {
               date: new Date(profile.data.nextProposalAllowedAtUtc).toLocaleString(),
             })}
           </p>
@@ -165,7 +164,7 @@ export function AddressChangePanel() {
 
         {blocked && blockedUntil ? (
           <p role="alert" className="rounded-lg border border-[var(--color-border)] bg-[var(--color-muted)] px-3 py-2 text-sm">
-            {t("address.blockedUntil", {
+            {t("civic.address.blockedUntil", {
               countdown: formatCountdown(new Date(blockedUntil).getTime() - now),
               date: new Date(blockedUntil).toLocaleString(),
             })}
@@ -186,18 +185,18 @@ export function AddressChangePanel() {
             onClick={() => selected && changeTerritory.mutate(selected)}
           >
             {changeTerritory.isPending ? <Loader2 className="size-4 animate-spin" aria-hidden /> : null}
-            {t("address.changeCta")}
+            {t("civic.address.changeCta")}
           </Button>
           <p className="text-xs text-[var(--color-muted-foreground)]">
-            {t("address.movePolicy", { count: profile.data?.addressChangeCount ?? 0 })}
+            {t("civic.address.movePolicy", { count: profile.data?.addressChangeCount ?? 0 })}
           </p>
         </div>
 
         {isAdmin && user ? (
           <div className="border-t border-[var(--color-border)] pt-4">
-            <p className="text-sm font-medium">{t("address.adminTitle")}</p>
+            <p className="text-sm font-medium">{t("civic.address.adminTitle")}</p>
             <p className="mt-1 text-xs text-[var(--color-muted-foreground)]">
-              {t("address.adminBody")}
+              {t("civic.address.adminBody")}
             </p>
             <div className="mt-3 flex flex-wrap items-center gap-2">
               <Button
@@ -207,7 +206,7 @@ export function AddressChangePanel() {
                 disabled={setReputation.isPending}
                 onClick={() => setReputation.mutate(-127)}
               >
-                {t("address.setBot")}
+                {t("civic.address.setBot")}
               </Button>
               <Button
                 type="button"
@@ -216,13 +215,13 @@ export function AddressChangePanel() {
                 disabled={setReputation.isPending}
                 onClick={() => setReputation.mutate(1)}
               >
-                {t("address.setRestore")}
+                {t("civic.address.setRestore")}
               </Button>
               <Input
                 value={adminValue}
                 onChange={(e) => setAdminValue(e.target.value.replace(/[^0-9-]/g, ""))}
-                placeholder={t("address.reputationPlaceholder")}
-                aria-label={t("address.reputationPlaceholder")}
+                placeholder={t("civic.address.reputationPlaceholder")}
+                aria-label={t("civic.address.reputationPlaceholder")}
                 className="h-9 w-32"
                 inputMode="numeric"
               />
@@ -238,7 +237,7 @@ export function AddressChangePanel() {
                 }
                 onClick={() => setReputation.mutate(Number(adminValue))}
               >
-                {t("address.setCustom")}
+                {t("civic.address.setCustom")}
               </Button>
             </div>
           </div>

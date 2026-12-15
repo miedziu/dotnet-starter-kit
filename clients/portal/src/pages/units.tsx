@@ -1,5 +1,4 @@
 import { Link, useSearchParams } from "react-router-dom";
-import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, Building2, MessageSquare } from "lucide-react";
 import { listCommunes, type CommuneDto } from "@/api/civic";
@@ -7,31 +6,31 @@ import { VOIVODESHIPS, districtName, districtsOf, voivodeshipName } from "@/data
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { t } from "@/locales/pl";
 
 type UnitTypeKey =
-  | "units.typeUrban"
-  | "units.typeRural"
-  | "units.typeUrbanRural"
-  | "units.typeCity"
-  | "units.typeRuralArea";
+  | "civic.units.typeUrban"
+  | "civic.units.typeRural"
+  | "civic.units.typeUrbanRural"
+  | "civic.units.typeCity"
+  | "civic.units.typeRuralArea";
 
 function typeKey(type: number): UnitTypeKey {
   switch (type) {
     case 1:
-      return "units.typeUrban";
+      return "civic.units.typeUrban";
     case 2:
-      return "units.typeRural";
+      return "civic.units.typeRural";
     case 3:
-      return "units.typeUrbanRural";
+      return "civic.units.typeUrbanRural";
     case 4:
-      return "units.typeCity";
+      return "civic.units.typeCity";
     default:
-      return "units.typeRuralArea";
+      return "civic.units.typeRuralArea";
   }
 }
 
 export function UnitsPage() {
-  const { t } = useTranslation("civic");
   const [params, setParams] = useSearchParams();
 
   const wojParam = Number(params.get("woj") ?? "");
@@ -60,14 +59,14 @@ export function UnitsPage() {
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-12 md:px-6">
       <header className="max-w-2xl">
-        <h1 className="font-display text-3xl font-semibold tracking-tight">{t("units.title")}</h1>
-        <p className="mt-2 text-sm text-[var(--color-muted-foreground)]">{t("units.subtitle")}</p>
+        <h1 className="font-display text-3xl font-semibold tracking-tight">{t("civic.units.title")}</h1>
+        <p className="mt-2 text-sm text-[var(--color-muted-foreground)]">{t("civic.units.subtitle")}</p>
       </header>
 
       <div className="mt-6 grid gap-3 sm:grid-cols-2">
         <label className="block">
           <span className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[var(--color-muted-foreground)]">
-            {t("units.voivodeship")}
+            {t("civic.units.voivodeship")}
           </span>
           <select
             value={wojParam || ""}
@@ -76,7 +75,7 @@ export function UnitsPage() {
             }
             className="h-10 w-full rounded-md border border-[var(--color-input)] bg-[var(--color-card)] px-3 text-sm"
           >
-            <option value="">{t("units.chooseVoivodeship")}</option>
+            <option value="">{t("civic.units.chooseVoivodeship")}</option>
             {VOIVODESHIPS.map((v) => (
               <option key={v.code} value={v.code}>
                 {v.name}
@@ -87,7 +86,7 @@ export function UnitsPage() {
 
         <label className="block">
           <span className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[var(--color-muted-foreground)]">
-            {t("units.district")}
+            {t("civic.units.district")}
           </span>
           <select
             value={powiatParam || ""}
@@ -95,7 +94,7 @@ export function UnitsPage() {
             disabled={!voivodeshipLabel}
             className="h-10 w-full rounded-md border border-[var(--color-input)] bg-[var(--color-card)] px-3 text-sm disabled:opacity-60"
           >
-            <option value="">{t("units.chooseDistrict")}</option>
+            <option value="">{t("civic.units.chooseDistrict")}</option>
             {powiaty.map((d) => (
               <option key={d.code} value={d.code}>
                 {d.name}
@@ -110,14 +109,14 @@ export function UnitsPage() {
           <Button asChild variant="outline" size="sm">
             <Link to={`/rejony/wojewodztwo/${wojParam}`}>
               <MessageSquare className="size-4" aria-hidden />
-              {t("units.openVoivodeshipChat", { name: voivodeshipLabel })}
+              {t("civic.units.openVoivodeshipChat", { name: voivodeshipLabel })}
             </Link>
           </Button>
           {powiatLabel ? (
             <Button asChild variant="outline" size="sm">
               <Link to={`/rejony/powiat/${powiatParam}`}>
                 <MessageSquare className="size-4" aria-hidden />
-                {t("units.openDistrictChat", { name: powiatLabel })}
+                {t("civic.units.openDistrictChat", { name: powiatLabel })}
               </Link>
             </Button>
           ) : null}
@@ -125,18 +124,18 @@ export function UnitsPage() {
       ) : null}
 
       <section className="mt-8">
-        <h2 className="font-display text-lg font-semibold tracking-tight">{t("units.communes")}</h2>
-        <p className="mt-1 text-sm text-[var(--color-muted-foreground)]">{t("units.communesHint")}</p>
+        <h2 className="font-display text-lg font-semibold tracking-tight">{t("civic.units.communes")}</h2>
+        <p className="mt-1 text-sm text-[var(--color-muted-foreground)]">{t("civic.units.communesHint")}</p>
 
         <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {!powiatLabel ? (
-            <p className="text-sm text-[var(--color-muted-foreground)]">{t("units.pickDistrict")}</p>
+            <p className="text-sm text-[var(--color-muted-foreground)]">{t("civic.units.pickDistrict")}</p>
           ) : communes.isLoading ? (
             Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="h-20 rounded-xl" />)
           ) : communes.data?.length ? (
             communes.data.map((c) => <CommuneCard key={c.code} commune={c} />)
           ) : (
-            <p className="text-sm text-[var(--color-muted-foreground)]">{t("units.noCommunes")}</p>
+            <p className="text-sm text-[var(--color-muted-foreground)]">{t("civic.units.noCommunes")}</p>
           )}
         </div>
       </section>
@@ -145,7 +144,6 @@ export function UnitsPage() {
 }
 
 function CommuneCard({ commune }: { commune: CommuneDto }) {
-  const { t } = useTranslation("civic");
   return (
     <Link to={`/rejony/gmina/${commune.code}`} className="group">
       <Card className="h-full transition-colors group-hover:border-[var(--color-primary)]">
@@ -158,7 +156,7 @@ function CommuneCard({ commune }: { commune: CommuneDto }) {
             {t(typeKey(commune.type))}
           </p>
           <span className="mt-auto inline-flex items-center gap-1 pt-3 text-xs font-medium text-[var(--color-primary)]">
-            {t("units.openChat")}
+            {t("civic.units.openChat")}
             <ArrowRight className="size-3.5" aria-hidden />
           </span>
         </CardContent>

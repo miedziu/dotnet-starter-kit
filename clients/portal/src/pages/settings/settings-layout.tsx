@@ -1,6 +1,5 @@
 import { NavLink, Outlet, useLocation } from "react-router-dom";
-import type { ParseKeys } from "i18next";
-import { useTranslation } from "react-i18next";
+import type { StringKey } from "@/locales/pl";
 import {
   ChevronRight,
   Eye,
@@ -12,11 +11,12 @@ import type { LucideIcon } from "lucide-react";
 import { EntityPageHeader } from "@/components/list";
 import { useAuth } from "@/auth/use-auth";
 import { cn } from "@/lib/cn";
+import { t } from "@/locales/pl";
 
 type Tab = {
   to: string;
-  labelKey: ParseKeys<"settings">;
-  hintKey: ParseKeys<"settings">;
+  labelKey: StringKey;
+  hintKey: StringKey;
   icon: LucideIcon;
   /**
    * Permission required to see this tab. Tabs without a `perm` are visible to
@@ -28,9 +28,9 @@ type Tab = {
 };
 
 const TABS: Tab[] = [
-  { to: "/ustawienia/profil", labelKey: "tab.profile.label", hintKey: "tab.profile.hint", icon: UserRound },
-  { to: "/ustawienia/prywatnosc", labelKey: "tab.privacy.label", hintKey: "tab.privacy.hint", icon: Eye },
-  { to: "/ustawienia/bezpieczenstwo", labelKey: "tab.security.label", hintKey: "tab.security.hint", icon: Shield },
+  { to: "/ustawienia/profil", labelKey: "settings.tab.profile.label", hintKey: "settings.tab.profile.hint", icon: UserRound },
+  { to: "/ustawienia/prywatnosc", labelKey: "settings.tab.privacy.label", hintKey: "settings.tab.privacy.hint", icon: Eye },
+  { to: "/ustawienia/bezpieczenstwo", labelKey: "settings.tab.security.label", hintKey: "settings.tab.security.hint", icon: Shield },
 ];
 
 const pad2 = (n: number) => n.toString().padStart(2, "0");
@@ -42,7 +42,6 @@ const pad2 = (n: number) => n.toString().padStart(2, "0");
  * masthead at the top of the content, sections rendered as warm-paper cards.
  */
 export function SettingsLayout() {
-  const { t } = useTranslation("settings");
   const location = useLocation();
   const { user } = useAuth();
   const perms = user?.permissions ?? [];
@@ -64,7 +63,7 @@ export function SettingsLayout() {
         icon={SettingsIcon}
         title={
           <span className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
-            <span>{t("title")}</span>
+            <span>{t("settings.title")}</span>
             <span
               aria-hidden
               className="text-[oklch(from_var(--color-border-strong)_l_c_h_/_0.7)]"
@@ -81,11 +80,11 @@ export function SettingsLayout() {
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[260px_1fr] lg:gap-10">
         {/* ─── Editorial left nav ─── */}
-        <nav aria-label={t("sectionsNav")}>
+        <nav aria-label={t("settings.sectionsNav")}>
           {/* Desktop: vertical numbered list */}
           <div className="sticky top-6 hidden lg:block">
             <p className="mb-4 pl-5 text-xs font-semibold uppercase tracking-[0.18em] text-[oklch(from_var(--color-muted-foreground)_l_c_h_/_0.6)]">
-              {t("sections")}
+              {t("settings.sections")}
             </p>
             <ul className="relative space-y-px">
               {/* Faint vertical rail tying the numbers together */}

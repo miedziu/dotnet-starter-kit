@@ -1,11 +1,13 @@
-const LEVEL_LABEL: Record<string, string> = {
-  Country: "Polska",
-  Voivodeship: "Województwo",
-  District: "Powiat",
-  Commune: "Gmina",
+import { t, type StringKey } from "@/locales/pl";
+
+const LEVEL_LABEL: Record<string, StringKey> = {
+  Country: "common.scopeLevel.country",
+  Voivodeship: "common.scopeLevel.voivodeship",
+  District: "common.scopeLevel.district",
+  Commune: "common.scopeLevel.commune",
 };
 
 /** Human label for a scope level (used by Same-level selectors). */
 export function scopeLevelLabel(level: string): string {
-  return LEVEL_LABEL[level] ?? level;
+  return LEVEL_LABEL[level] ? t(LEVEL_LABEL[level]) : level;
 }

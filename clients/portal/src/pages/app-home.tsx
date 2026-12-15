@@ -1,4 +1,3 @@
-import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, MapPin, Megaphone, UserRound } from "lucide-react";
@@ -7,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/auth/use-auth";
+import { t } from "@/locales/pl";
 
 /**
  * Signed-in landing page. Kept deliberately small: the product's centre of
@@ -14,7 +14,6 @@ import { useAuth } from "@/auth/use-auth";
  * and routes back into them.
  */
 export function AppHomePage() {
-  const { t } = useTranslation("civic");
   const { user } = useAuth();
 
   const districts = useQuery({
@@ -33,12 +32,12 @@ export function AppHomePage() {
     <div className="mx-auto w-full max-w-5xl space-y-6">
       <header>
         <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--color-muted-foreground)]">
-          {t("account.eyebrow")}
+          {t("civic.account.eyebrow")}
         </p>
         <h1 className="mt-1 font-display text-2xl font-semibold tracking-tight">
-          {t("account.welcome", { name: user?.name ?? user?.email ?? "" })}
+          {t("civic.account.welcome", { name: user?.name ?? user?.email ?? "" })}
         </h1>
-        <p className="mt-1 text-sm text-[var(--color-muted-foreground)]">{t("account.subtitle")}</p>
+        <p className="mt-1 text-sm text-[var(--color-muted-foreground)]">{t("civic.account.subtitle")}</p>
       </header>
 
       <div className="grid gap-3 sm:grid-cols-2">
@@ -46,14 +45,14 @@ export function AppHomePage() {
           <CardContent className="p-5">
             <div className="flex items-center gap-2 text-[var(--color-muted-foreground)]">
               <MapPin className="size-4" aria-hidden />
-              <span className="text-xs font-medium uppercase tracking-wider">{t("account.districts")}</span>
+              <span className="text-xs font-medium uppercase tracking-wider">{t("civic.account.districts")}</span>
             </div>
             <p className="mt-2 text-3xl font-semibold tracking-tight">
               {districts.isLoading ? "—" : districts.data?.length ?? 0}
             </p>
             <Button asChild variant="outline" size="sm" className="mt-4">
               <Link to="/okregi-wyborcze">
-                {t("account.browseDistricts")}
+                {t("civic.account.browseDistricts")}
                 <ArrowRight className="size-4" aria-hidden />
               </Link>
             </Button>
@@ -63,14 +62,14 @@ export function AppHomePage() {
           <CardContent className="p-5">
             <div className="flex items-center gap-2 text-[var(--color-muted-foreground)]">
               <UserRound className="size-4" aria-hidden />
-              <span className="text-xs font-medium uppercase tracking-wider">{t("account.candidates")}</span>
+              <span className="text-xs font-medium uppercase tracking-wider">{t("civic.account.candidates")}</span>
             </div>
             <p className="mt-2 text-3xl font-semibold tracking-tight">
               {candidates.isLoading ? "—" : candidates.data?.totalCount ?? 0}
             </p>
             <Button asChild variant="outline" size="sm" className="mt-4">
               <Link to="/kandydaci">
-                {t("account.browseCandidates")}
+                {t("civic.account.browseCandidates")}
                 <ArrowRight className="size-4" aria-hidden />
               </Link>
             </Button>
@@ -79,7 +78,7 @@ export function AppHomePage() {
       </div>
 
       <section>
-        <h2 className="font-display text-lg font-semibold tracking-tight">{t("account.latest")}</h2>
+        <h2 className="font-display text-lg font-semibold tracking-tight">{t("civic.account.latest")}</h2>
         <div className="mt-3 space-y-2">
           {candidates.isLoading ? (
             Array.from({ length: 3 }).map((_, i) => <Skeleton key={i} className="h-14 rounded-lg" />)
@@ -100,7 +99,7 @@ export function AppHomePage() {
               </Link>
             ))
           ) : (
-            <p className="text-sm text-[var(--color-muted-foreground)]">{t("account.empty")}</p>
+            <p className="text-sm text-[var(--color-muted-foreground)]">{t("civic.account.empty")}</p>
           )}
         </div>
       </section>
@@ -108,23 +107,21 @@ export function AppHomePage() {
       <section className="rounded-xl border border-[var(--color-border)] bg-[var(--color-muted)]/40 p-5">
         <div className="flex items-center gap-2">
           <Megaphone className="size-4 text-[var(--color-muted-foreground)]" aria-hidden />
-          <h2 className="font-display text-sm font-semibold">Postulaty i reprezentanci</h2>
+          <h2 className="font-display text-sm font-semibold">{t("civic.appHome.sectionTitle")}</h2>
         </div>
         <p className="mt-1 text-sm text-[var(--color-muted-foreground)]">
-          Przeglądanie jest publiczne, a głosowanie wymaga konta. Na listach postulatów i
-          reprezentantów możesz zawęzić widok do swojego terytorium za pomocą paska zakresu
-          przeglądania.
+          {t("civic.appHome.sectionBody")}
         </p>
         <div className="mt-4 flex flex-wrap gap-2">
           <Button asChild variant="outline" size="sm">
             <Link to="/postulaty">
-              Postulaty
+              {t("civic.appHome.proposalsLink")}
               <ArrowRight className="size-4" aria-hidden />
             </Link>
           </Button>
           <Button asChild variant="outline" size="sm">
             <Link to="/kandydaci">
-              Reprezentanci
+              {t("civic.appHome.representativesLink")}
               <ArrowRight className="size-4" aria-hidden />
             </Link>
           </Button>

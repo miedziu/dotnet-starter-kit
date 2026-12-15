@@ -5,7 +5,6 @@ import { AppShell } from "@/components/layout/app-shell";
 import { ProtectedRoute } from "@/auth/protected-route";
 import { RouteError } from "@/components/route-error";
 import { SuspenseRoute } from "@/components/route-fallback";
-import { loadNamespaces, type LazyNamespace } from "@/i18n";
 import { HomePage } from "@/pages/home";
 import { ElectoralDistrictsPage } from "@/pages/electoral-districts";
 import { ProposalsPage } from "@/pages/proposals";
@@ -22,10 +21,9 @@ import { LegalPage } from "@/pages/legal";
 function lazyNamed<T extends Record<string, unknown>, K extends keyof T>(
   importer: () => Promise<T>,
   name: K,
-  namespaces: readonly LazyNamespace[] = [],
 ) {
   return lazy(async () => {
-    const [mod] = await Promise.all([importer(), loadNamespaces(namespaces)]);
+    const mod = await importer();
     return { default: mod[name] as ComponentType<unknown> };
   });
 }
@@ -46,10 +44,10 @@ const ElectoralDistrictDetailPage = lazyNamed(
   () => import("@/pages/electoral-district-detail"),
   "ElectoralDistrictDetailPage",
 );
-const SettingsLayout = lazyNamed(() => import("@/pages/settings/settings-layout"), "SettingsLayout", ["settings"]);
-const ProfileSettings = lazyNamed(() => import("@/pages/settings/profile"), "ProfileSettings", ["settings", "files"]);
-const SecuritySettings = lazyNamed(() => import("@/pages/settings/security"), "SecuritySettings", ["settings"]);
-const PrivacySettings = lazyNamed(() => import("@/pages/settings/privacy"), "PrivacySettings", ["settings"]);
+const SettingsLayout = lazyNamed(() => import("@/pages/settings/settings-layout"), "SettingsLayout");
+const ProfileSettings = lazyNamed(() => import("@/pages/settings/profile"), "ProfileSettings");
+const SecuritySettings = lazyNamed(() => import("@/pages/settings/security"), "SecuritySettings");
+const PrivacySettings = lazyNamed(() => import("@/pages/settings/privacy"), "PrivacySettings");
 
 
 export const router = createBrowserRouter([

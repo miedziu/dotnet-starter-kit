@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, MapPin, Search, ThumbsUp, UserRound, Vote } from "lucide-react";
 import {
@@ -16,6 +15,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
+import { t } from "@/locales/pl";
 
 function errorText(error: unknown, fallback: string): string {
   if (error instanceof ApiRequestError) {
@@ -25,7 +25,6 @@ function errorText(error: unknown, fallback: string): string {
 }
 
 export function HomePage() {
-  const { t } = useTranslation("civic");
   const { isAuthenticated } = useAuth();
   const navigate = useNavigate();
   const [term, setTerm] = useState("");
@@ -82,30 +81,25 @@ export function HomePage() {
       <section className="border-b border-[var(--color-border)]">
         <div className="mx-auto w-full max-w-6xl px-4 py-16 md:px-6 md:py-24">
           <p className="text-sm italic text-[var(--color-muted-foreground)]">
-            „Do triumfu zła wystarczy bierności ludzi dobrych” – Edmund Burke
+            {t("civic.home.quote")}
           </p>
           <h1 className="mt-3 max-w-3xl font-display text-4xl font-semibold leading-tight tracking-tight md:text-5xl">
-            Czas zjednoczyć dobrych ludzi wobec patologii obecnego systemu!
+            {t("civic.home.heroTitle")}
           </h1>
           <p className="mt-4 max-w-2xl text-base font-medium text-[var(--color-primary)]">
-            Chcesz żyć w normalnym kraju? Masz dość absurdów III RP? Nie jesteś sam!
+            {t("civic.home.heroLead")}
           </p>
           <p className="mt-4 max-w-3xl text-base leading-relaxed text-[var(--color-muted-foreground)]">
-            To my, polskie społeczeństwo, które ma już dość chorego systemu, jaki stworzyły nam tzw.
-            „elity III RP”. Zabetonowanemu układowi partyjnemu i obecnej klasie politycznej już
-            dziękujemy! Dość hipokryzji, obłudy i zakłamania polityków oraz mediów. Tu ustalimy
-            wspólnie priorytety zmian i połączymy siły, żeby przywrócić w Polsce normalność. To my —
-            normalni, zwykli ludzie chcący żyć uczciwie i godnie — jesteśmy w Polsce większością i
-            czas to sobie uświadomić!
+            {t("civic.home.heroBody")}
           </p>
 
           <div className="mt-6 flex flex-wrap gap-2">
             <Button asChild size="lg">
-              <Link to="/o-co-chodzi">Zobacz więcej</Link>
+              <Link to="/o-co-chodzi">{t("civic.home.seeMore")}</Link>
             </Button>
             {!isAuthenticated ? (
               <Button asChild size="lg" variant="outline">
-                <Link to="/rejestracja">Przyłącz się</Link>
+                <Link to="/rejestracja">{t("civic.home.join")}</Link>
               </Button>
             ) : null}
           </div>
@@ -114,32 +108,32 @@ export function HomePage() {
             <Input
               value={term}
               onChange={(e) => setTerm(e.target.value)}
-              placeholder={t("home.searchPlaceholder")}
-              aria-label={t("home.searchPlaceholder")}
+              placeholder={t("civic.home.searchPlaceholder")}
+              aria-label={t("civic.home.searchPlaceholder")}
               className="h-11 flex-1 text-sm"
             />
             <Button type="submit" size="lg" className="h-11">
               <Search className="size-4" aria-hidden />
-              {t("home.searchCta")}
+              {t("civic.home.searchCta")}
             </Button>
           </form>
 
           <div className="mt-10 grid gap-3 sm:grid-cols-3">
-            <Stat icon={<MapPin className="size-4" />} value={String(districts.data?.length ?? 41)} label={t("home.statDistricts")} />
-            <Stat icon={<Vote className="size-4" />} value={t("home.statVoteValue")} label={t("home.statVote")} />
-            <Stat icon={<ArrowRight className="size-4" />} value={t("home.statOpenValue")} label={t("home.statOpen")} />
+            <Stat icon={<MapPin className="size-4" />} value={String(districts.data?.length ?? 41)} label={t("civic.home.statDistricts")} />
+            <Stat icon={<Vote className="size-4" />} value={t("civic.home.statVoteValue")} label={t("civic.home.statVote")} />
+            <Stat icon={<ArrowRight className="size-4" />} value={t("civic.home.statOpenValue")} label={t("civic.home.statOpen")} />
           </div>
         </div>
       </section>
 
       <section className="mx-auto w-full max-w-6xl px-4 py-14 md:px-6">
         <h2 className="font-display text-2xl font-semibold tracking-tight">
-          Priorytety zmian – najpopularniejsze propozycje
+          {t("civic.home.prioritiesTitle")}
         </h2>
 
         {proposals.isError ? (
           <div className="mt-6">
-            <ErrorBand message={errorText(proposals.error, "Nie udało się wczytać propozycji.")} />
+            <ErrorBand message={errorText(proposals.error, t("civic.home.proposalsLoadError"))} />
           </div>
         ) : null}
 
@@ -153,7 +147,7 @@ export function HomePage() {
                       <CardContent className="flex h-full flex-col p-5">
                         <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-[var(--color-primary-soft)] px-2 py-0.5 text-xs font-medium text-[var(--color-primary)]">
                           <ThumbsUp className="size-3" aria-hidden />
-                          {t("proposals.votes", { count: d.voteCount })}
+                          {t("civic.proposals.votes", { count: d.voteCount })}
                         </span>
                         <h3 className="mt-3 font-display text-lg font-semibold tracking-tight">{d.title}</h3>
                         <p className="mt-1 line-clamp-3 text-sm text-[var(--color-muted-foreground)]">
@@ -165,7 +159,7 @@ export function HomePage() {
                 ))
               : (
                 <p className="text-sm text-[var(--color-muted-foreground)]">
-                  Nie ma jeszcze żadnych propozycji.
+                  {t("civic.home.noProposals")}
                 </p>
               )}
         </div>
@@ -173,7 +167,7 @@ export function HomePage() {
         <div className="mt-6">
           <Button asChild>
             <Link to="/postulaty">
-              Zobacz propozycje użytkowników
+              {t("civic.home.seeUserProposals")}
               <ArrowRight className="size-4" aria-hidden />
             </Link>
           </Button>
@@ -183,19 +177,15 @@ export function HomePage() {
       <section className="border-t border-[var(--color-border)] bg-[var(--color-muted)]/40">
         <div className="mx-auto w-full max-w-6xl px-4 py-14 md:px-6">
           <h2 className="font-display text-2xl font-semibold tracking-tight">
-            Lista społeczna – co to takiego?
+            {t("civic.home.socialListTitle")}
           </h2>
           <p className="mt-3 max-w-3xl text-base leading-relaxed text-[var(--color-muted-foreground)]">
-            Lista Społeczna to wspólna, niezależna lista wyborcza tworzona oddolnie w 41 okręgach,
-            dzięki której obywatele mogą startować do Sejmu na równych zasadach, bez narzucanych
-            odgórnie kandydatów przez partie. Kandydatów w okręgach wyłaniają jawne prawybory, a wyborcy
-            sami decydują, kto znajdzie się najwyżej na liście. Jej celem jest odebranie władzy partiom
-            i przekazanie jej suwerenowi — obywatelom.
+            {t("civic.home.socialListBody")}
           </p>
           <div className="mt-5">
             <Button asChild variant="outline">
               <Link to="/o-co-chodzi">
-                Poznaj zasady Listy Społecznej
+                {t("civic.home.learnRules")}
                 <ArrowRight className="size-4" aria-hidden />
               </Link>
             </Button>
@@ -205,12 +195,12 @@ export function HomePage() {
 
       <section className="mx-auto w-full max-w-6xl px-4 py-14 md:px-6">
         <h2 className="font-display text-2xl font-semibold tracking-tight">
-          Reprezentanci i liderzy
+          {t("civic.home.representativesTitle")}
         </h2>
 
         {candidates.isError ? (
           <div className="mt-6">
-            <ErrorBand message={errorText(candidates.error, "Nie udało się wczytać reprezentantów.")} />
+            <ErrorBand message={errorText(candidates.error, t("civic.home.candidatesLoadError"))} />
           </div>
         ) : null}
 
@@ -233,7 +223,7 @@ export function HomePage() {
                           <div className="min-w-0">
                             <p className="truncate font-medium">{r.fullName}</p>
                             <p className="truncate text-xs text-[var(--color-muted-foreground)]">
-                              {r.party ?? t("candidates.independent")}
+                              {r.party ?? t("civic.candidates.independent")}
                             </p>
                           </div>
                         </div>
@@ -250,7 +240,7 @@ export function HomePage() {
                 ))
               : (
                 <p className="text-sm text-[var(--color-muted-foreground)]">
-                  Nie ma jeszcze żadnych reprezentantów.
+                  {t("civic.home.noRepresentatives")}
                 </p>
               )}
         </div>
@@ -258,7 +248,7 @@ export function HomePage() {
         <div className="mt-6">
           <Button asChild>
             <Link to="/kandydaci">
-              Zobacz wszystkich reprezentantów
+              {t("civic.home.seeAllRepresentatives")}
               <ArrowRight className="size-4" aria-hidden />
             </Link>
           </Button>
@@ -272,11 +262,10 @@ export function HomePage() {
               <CardContent className="flex items-center justify-between gap-4 p-5">
                 <div>
                   <h2 className="font-display text-xl font-semibold tracking-tight">
-                    Okręgi wyborcze — zobacz mapę
+                    {t("civic.home.districtsMapTitle")}
                   </h2>
                   <p className="mt-1 text-sm text-[var(--color-muted-foreground)]">
-                    41 okręgów wyborczych do Sejmu — kliknij, aby zobaczyć mapę i kandydatów w każdym
-                    okręgu.
+                    {t("civic.home.districtsMapBody")}
                   </p>
                 </div>
                 <ArrowRight className="size-5 shrink-0 text-[var(--color-primary)]" aria-hidden />

@@ -8,6 +8,7 @@ import {
 } from "@/api/civic";
 import { districtName, voivodeshipName } from "@/data/terc";
 import { cn } from "@/lib/cn";
+import { t } from "@/locales/pl";
 
 /** Browsing-scope selection shared by list pages (never an address change). */
 export type BrowsingScope =
@@ -124,8 +125,8 @@ export function BrowsingScopeBar({
   }
 
   return (
-    <nav aria-label="Zakres przeglądania terytorium" className="flex flex-wrap items-center gap-1 text-sm">
-      <span className="mr-1 text-[var(--color-muted-foreground)]">Zakres:</span>
+    <nav aria-label={t("civic.scope.ariaLabel")} className="flex flex-wrap items-center gap-1 text-sm">
+      <span className="mr-1 text-[var(--color-muted-foreground)]">{t("civic.scope.label")}</span>
       {segments.map((segment, index) => (
         <span key={segment.label} className="flex items-center gap-1">
           {index > 0 && (
@@ -147,7 +148,7 @@ export function BrowsingScopeBar({
         </span>
       ))}
       {profile.isLoading && (
-        <span className="text-xs text-[var(--color-muted-foreground)]">Ładowanie…</span>
+        <span className="text-xs text-[var(--color-muted-foreground)]">{t("common.list.loading")}</span>
       )}
     </nav>
   );

@@ -1,6 +1,5 @@
 import { useCallback, useRef, useState } from "react";
-import type { ParseKeys, TFunction } from "i18next";
-import { useTranslation } from "react-i18next";
+import type { StringKey, TFunction } from "@/locales/pl";
 import {
   finalizeUpload,
   requestUploadUrl,
@@ -10,6 +9,7 @@ import {
   type VisibilityValue,
 } from "@/api/files";
 import { ApiRequestError } from "@/lib/api-client";
+import { t } from "@/locales/pl";
 
 export type UploadOptions = {
   ownerType?: string;
@@ -82,11 +82,11 @@ const DEFAULT_OPTIONS = {
  * where no `t` exists, and they are shown to the user rather than logged.
  */
 export class UploadError extends Error {
-  readonly messageKey: ParseKeys<"common">;
+  readonly messageKey: StringKey;
 
   readonly params?: Record<string, string | number>;
 
-  constructor(messageKey: ParseKeys<"common">, params?: Record<string, string | number>) {
+  constructor(messageKey: StringKey, params?: Record<string, string | number>) {
     super(messageKey);
     this.name = "UploadError";
     this.messageKey = messageKey;
@@ -95,7 +95,6 @@ export class UploadError extends Error {
 }
 
 export function useFileUpload(options: UploadOptions): UseFileUploadResult {
-  const { t } = useTranslation("common");
   const [progress, setProgress] = useState<UploadProgress | null>(null);
   const xhrRef = useRef<XMLHttpRequest | null>(null);
   const cancelledRef = useRef(false);
@@ -121,7 +120,7 @@ export function useFileUpload(options: UploadOptions): UseFileUploadResult {
         const dot = file.name.lastIndexOf(".");
         const ext = dot >= 0 ? file.name.slice(dot).toLowerCase() : "";
         if (!opts.allowedExtensions.includes(ext)) {
-          const message = t("upload.extensionNotAllowed", { extension: ext || t("upload.noExtension") });
+          const message = t("common.upload.extensionNotAllowed", { extension: ext || t("common.upload.noExtension") });
           setProgress({
             fileName: file.name,
             totalBytes: file.size,
@@ -134,7 +133,7 @@ export function useFileUpload(options: UploadOptions): UseFileUploadResult {
         }
       }
       if (opts.maxBytes !== undefined && file.size > opts.maxBytes) {
-        const message = t("upload.tooLarge", {
+        const message = t("common.upload.tooLarge", {
           size: formatBytes(file.size),
           limit: formatBytes(opts.maxBytes),
         });
@@ -180,7 +179,7 @@ export function useFileUpload(options: UploadOptions): UseFileUploadResult {
         );
         throw e;
       }
-      if (cancelledRef.current) throw new UploadError("upload.cancelled");
+      if (cancelledRef.current) throw new UploadError("common.upload.cancelled");
 
       setProgress((p) =>
         p ? { ...p, status: "uploading", fileAssetId: presigned.fileAssetId } : null,
@@ -208,7 +207,7 @@ export function useFileUpload(options: UploadOptions): UseFileUploadResult {
         setProgress((p) => (p ? { ...p, status: "error", error: message } : null));
         throw e instanceof Error ? e : new Error(message);
       }
-      if (cancelledRef.current) throw new UploadError("upload.cancelled");
+      if (cancelledRef.current) throw new UploadError("common.upload.cancelled");
 
       setProgress((p) => (p ? { ...p, status: "finalizing", percent: 99 } : null));
 
@@ -228,7 +227,7 @@ export function useFileUpload(options: UploadOptions): UseFileUploadResult {
       xhrRef.current = null;
       return dto;
     },
-    [options, t],
+    [options],
   );
 
   return {
@@ -261,10 +260,10 @@ function xhrPut(
     };
     xhr.onload = () => {
       if (xhr.status >= 200 && xhr.status < 300) resolve();
-      else reject(new UploadError("upload.putFailed", { status: `${xhr.status} ${xhr.statusText || ""}`.trim() }));
+      else reject(new UploadError("common.upload.putFailed", { status: `${xhr.status} ${xhr.statusText || ""}`.trim() }));
     };
-    xhr.onerror = () => reject(new UploadError("upload.networkError"));
-    xhr.onabort = () => reject(new UploadError("upload.cancelled"));
+    xhr.onerror = () => reject(new UploadError("common.upload.networkError"));
+    xhr.onabort = () => reject(new UploadError("common.upload.cancelled"));
     xhr.send(body);
   });
 }
@@ -274,7 +273,7 @@ function xhrPut(
  * because it is raised where no translator is in scope; a server error already carries prose the
  * API localized for this caller, so it is passed through as-is.
  */
-export function describeUploadError(e: unknown, t: TFunction<"common">, fallback?: string): string {
+export function describeUploadError(e: unknown, t: TFunction, fallback?: string): string {
   if (e instanceof UploadError) {
     // No defaultValue: it would render the key itself ("upload.cancelled") if the catalog
     // ever lost the entry. Falling through to the missing-key handler gives "Cancelled" instead.
@@ -283,7 +282,7 @@ export function describeUploadError(e: unknown, t: TFunction<"common">, fallback
 
   if (e instanceof ApiRequestError) {
     // ProblemDetails comes back in the caller's language: apiFetch sends Accept-Language from
-    // i18n.resolvedLanguage and the API negotiates on it, so this text is already localized.
+    // the API negotiates on it, so this text is already localized.
     return e.problem?.detail ?? e.problem?.title ?? e.message;
   }
 
@@ -294,7 +293,7 @@ export function describeUploadError(e: unknown, t: TFunction<"common">, fallback
   if (e instanceof Error) {
     console.error("[upload] unhandled failure", e);
   }
-  return fallback ?? t("upload.unknownError");
+  return fallback ?? t("common.upload.unknownError");
 }
 
 export function formatBytes(bytes: number): string {

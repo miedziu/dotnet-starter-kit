@@ -1,7 +1,7 @@
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { useTranslation } from "react-i18next";
 import { ArrowLeft, FileQuestion, Home } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { t } from "@/locales/pl";
 
 /**
  * NotFoundPage — calm centered "page not found" card.
@@ -13,7 +13,6 @@ import { Button } from "@/components/ui/button";
  * menu and footer like every other public page.
  */
 export function NotFoundPage() {
-  const { t } = useTranslation("common");
   const navigate = useNavigate();
   const location = useLocation();
   const requested = location.pathname + location.search;
@@ -39,10 +38,10 @@ export function NotFoundPage() {
         </div>
 
         <h1 className="mb-2 font-display text-display-stat font-semibold tracking-tight text-[var(--color-foreground)]">
-          {t("notFound.title")}
+          {t("common.notFound.title")}
         </h1>
         <p className="mb-2 max-w-[380px] text-sm leading-relaxed text-[var(--color-muted-foreground)]">
-          {t("notFound.body")}
+          {t("common.notFound.body")}
         </p>
 
         {/* Requested path — soft inline display, no mono receipt */}
@@ -51,7 +50,7 @@ export function NotFoundPage() {
           title={requested}
         >
           <span className="text-[oklch(from_var(--color-muted-foreground)_l_c_h_/_0.6)]">
-            {t("notFound.requested")}
+            {t("common.notFound.requested")}
           </span>
           <span className="truncate text-[var(--color-foreground)]">{requested}</span>
         </p>
@@ -61,7 +60,7 @@ export function NotFoundPage() {
           <Button asChild className="group h-11 px-5 text-sm font-semibold">
             <Link to="/">
               <Home className="size-4" />
-              <span>{t("notFound.backHome")}</span>
+              <span>{t("common.notFound.backHome")}</span>
             </Link>
           </Button>
         </div>
@@ -73,7 +72,7 @@ export function NotFoundPage() {
           className="mt-5 inline-flex items-center gap-1.5 text-sm text-[var(--color-muted-foreground)] transition-colors hover:text-[var(--color-foreground)]"
         >
           <ArrowLeft className="size-3.5" />
-          <span>{t("notFound.goBack")}</span>
+          <span>{t("common.notFound.goBack")}</span>
         </button>
       </div>
     </div>
