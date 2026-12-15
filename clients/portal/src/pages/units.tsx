@@ -3,8 +3,7 @@ import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, Building2, MessageSquare } from "lucide-react";
 import { listCommunes, type CommuneDto } from "@/api/civic";
-import { DISTRICTS, districtsOf, type District, type Voivodeship } from "@/data/terc";
-import { VOIVODESHIPS } from "@/data/terc";
+import { VOIVODESHIPS, districtName, districtsOf, voivodeshipName } from "@/data/terc";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -38,14 +37,14 @@ export function UnitsPage() {
   const wojParam = Number(params.get("woj") ?? "");
   const powiatParam = Number(params.get("powiat") ?? "");
 
-  const voivodeship: Voivodeship | undefined = VOIVODESHIPS.find((v) => v.code === wojParam);
-  const powiat: District | undefined = DISTRICTS.find((d) => d.code === powiatParam);
-  const powiaty = voivodeship ? districtsOf(voivodeship.code) : [];
+  const voivodeshipLabel = voivodeshipName(wojParam);
+  const powiatLabel = districtName(powiatParam);
+  const powiaty = voivodeshipLabel ? districtsOf(wojParam) : [];
 
   const communes = useQuery({
-    queryKey: ["civic", "communes", powiat?.code],
-    queryFn: () => listCommunes(powiat!.code),
-    enabled: Boolean(powiat),
+    queryKey: ["civic", "communes", powiatParam],
+    queryFn: () => listCommunes(powiatParam),
+    enabled: Boolean(powiatLabel),
     staleTime: 30 * 60_000,
   });
 
@@ -93,7 +92,7 @@ export function UnitsPage() {
           <select
             value={powiatParam || ""}
             onChange={(e) => update({ powiat: e.target.value || null })}
-            disabled={!voivodeship}
+            disabled={!voivodeshipLabel}
             className="h-10 w-full rounded-md border border-[var(--color-input)] bg-[var(--color-card)] px-3 text-sm disabled:opacity-60"
           >
             <option value="">{t("units.chooseDistrict")}</option>
@@ -106,19 +105,19 @@ export function UnitsPage() {
         </label>
       </div>
 
-      {voivodeship ? (
+      {voivodeshipLabel ? (
         <div className="mt-6 flex flex-wrap gap-2">
           <Button asChild variant="outline" size="sm">
-            <Link to={`/rejony/wojewodztwo/${voivodeship.code}`}>
+            <Link to={`/rejony/wojewodztwo/${wojParam}`}>
               <MessageSquare className="size-4" aria-hidden />
-              {t("units.openVoivodeshipChat", { name: voivodeship.name })}
+              {t("units.openVoivodeshipChat", { name: voivodeshipLabel })}
             </Link>
           </Button>
-          {powiat ? (
+          {powiatLabel ? (
             <Button asChild variant="outline" size="sm">
-              <Link to={`/rejony/powiat/${powiat.code}`}>
+              <Link to={`/rejony/powiat/${powiatParam}`}>
                 <MessageSquare className="size-4" aria-hidden />
-                {t("units.openDistrictChat", { name: powiat.name })}
+                {t("units.openDistrictChat", { name: powiatLabel })}
               </Link>
             </Button>
           ) : null}
@@ -130,7 +129,7 @@ export function UnitsPage() {
         <p className="mt-1 text-sm text-[var(--color-muted-foreground)]">{t("units.communesHint")}</p>
 
         <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {!powiat ? (
+          {!powiatLabel ? (
             <p className="text-sm text-[var(--color-muted-foreground)]">{t("units.pickDistrict")}</p>
           ) : communes.isLoading ? (
             Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="h-20 rounded-xl" />)

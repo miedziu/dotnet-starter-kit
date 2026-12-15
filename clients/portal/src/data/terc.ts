@@ -6,416 +6,443 @@ export type Voivodeship = { code: number; name: string };
 
 export type District = { code: number; voivodeshipCode: number; name: string };
 
-export const VOIVODESHIPS: Voivodeship[] = [
-  { code: 2, name: "Dolnośląskie" },
-  { code: 4, name: "Kujawsko-Pomorskie" },
-  { code: 6, name: "Lubelskie" },
-  { code: 8, name: "Lubuskie" },
-  { code: 10, name: "Łódzkie" },
-  { code: 12, name: "Małopolskie" },
-  { code: 14, name: "Mazowieckie" },
-  { code: 16, name: "Opolskie" },
-  { code: 18, name: "Podkarpackie" },
-  { code: 20, name: "Podlaskie" },
-  { code: 22, name: "Pomorskie" },
-  { code: 24, name: "Śląskie" },
-  { code: 26, name: "Świętokrzyskie" },
-  { code: 28, name: "Warmińsko-Mazurskie" },
-  { code: 30, name: "Wielkopolskie" },
-  { code: 32, name: "Zachodniopomorskie" },
-];
+// Indexed directly by voivodeship code; holes are codes that do not exist.
+const VOIVODESHIP_NAMES: (string | undefined)[] = [];
+VOIVODESHIP_NAMES[2] = "Dolnośląskie";
+VOIVODESHIP_NAMES[4] = "Kujawsko-Pomorskie";
+VOIVODESHIP_NAMES[6] = "Lubelskie";
+VOIVODESHIP_NAMES[8] = "Lubuskie";
+VOIVODESHIP_NAMES[10] = "Łódzkie";
+VOIVODESHIP_NAMES[12] = "Małopolskie";
+VOIVODESHIP_NAMES[14] = "Mazowieckie";
+VOIVODESHIP_NAMES[16] = "Opolskie";
+VOIVODESHIP_NAMES[18] = "Podkarpackie";
+VOIVODESHIP_NAMES[20] = "Podlaskie";
+VOIVODESHIP_NAMES[22] = "Pomorskie";
+VOIVODESHIP_NAMES[24] = "Śląskie";
+VOIVODESHIP_NAMES[26] = "Świętokrzyskie";
+VOIVODESHIP_NAMES[28] = "Warmińsko-Mazurskie";
+VOIVODESHIP_NAMES[30] = "Wielkopolskie";
+VOIVODESHIP_NAMES[32] = "Zachodniopomorskie";
 
-export const DISTRICTS: District[] = [
-  { code: 201, voivodeshipCode: 2, name: "Bolesławiecki" },
-  { code: 202, voivodeshipCode: 2, name: "Dzierżoniowski" },
-  { code: 203, voivodeshipCode: 2, name: "Głogowski" },
-  { code: 204, voivodeshipCode: 2, name: "Górowski" },
-  { code: 205, voivodeshipCode: 2, name: "Jaworski" },
-  { code: 206, voivodeshipCode: 2, name: "Karkonoski" },
-  { code: 207, voivodeshipCode: 2, name: "Kamiennogórski" },
-  { code: 208, voivodeshipCode: 2, name: "Kłodzki" },
-  { code: 209, voivodeshipCode: 2, name: "Legnicki" },
-  { code: 210, voivodeshipCode: 2, name: "Lubański" },
-  { code: 211, voivodeshipCode: 2, name: "Lubiński" },
-  { code: 212, voivodeshipCode: 2, name: "Lwówecki" },
-  { code: 213, voivodeshipCode: 2, name: "Milicki" },
-  { code: 214, voivodeshipCode: 2, name: "Oleśnicki" },
-  { code: 215, voivodeshipCode: 2, name: "Oławski" },
-  { code: 216, voivodeshipCode: 2, name: "Polkowicki" },
-  { code: 217, voivodeshipCode: 2, name: "Strzeliński" },
-  { code: 218, voivodeshipCode: 2, name: "Średzki" },
-  { code: 219, voivodeshipCode: 2, name: "Świdnicki" },
-  { code: 220, voivodeshipCode: 2, name: "Trzebnicki" },
-  { code: 221, voivodeshipCode: 2, name: "Wałbrzyski" },
-  { code: 222, voivodeshipCode: 2, name: "Wołowski" },
-  { code: 223, voivodeshipCode: 2, name: "Wrocławski" },
-  { code: 224, voivodeshipCode: 2, name: "Ząbkowicki" },
-  { code: 225, voivodeshipCode: 2, name: "Zgorzelecki" },
-  { code: 226, voivodeshipCode: 2, name: "Złotoryjski" },
-  { code: 261, voivodeshipCode: 2, name: "Jelenia Góra" },
-  { code: 262, voivodeshipCode: 2, name: "Legnica" },
-  { code: 264, voivodeshipCode: 2, name: "Wrocław" },
-  { code: 265, voivodeshipCode: 2, name: "Wałbrzych" },
-  { code: 401, voivodeshipCode: 4, name: "Aleksandrowski" },
-  { code: 402, voivodeshipCode: 4, name: "Brodnicki" },
-  { code: 403, voivodeshipCode: 4, name: "Bydgoski" },
-  { code: 404, voivodeshipCode: 4, name: "Chełmiński" },
-  { code: 405, voivodeshipCode: 4, name: "Golubsko-Dobrzyński" },
-  { code: 406, voivodeshipCode: 4, name: "Grudziądzki" },
-  { code: 407, voivodeshipCode: 4, name: "Inowrocławski" },
-  { code: 408, voivodeshipCode: 4, name: "Lipnowski" },
-  { code: 409, voivodeshipCode: 4, name: "Mogileński" },
-  { code: 410, voivodeshipCode: 4, name: "Nakielski" },
-  { code: 411, voivodeshipCode: 4, name: "Radziejowski" },
-  { code: 412, voivodeshipCode: 4, name: "Rypiński" },
-  { code: 413, voivodeshipCode: 4, name: "Sępoleński" },
-  { code: 414, voivodeshipCode: 4, name: "Świecki" },
-  { code: 415, voivodeshipCode: 4, name: "Toruński" },
-  { code: 416, voivodeshipCode: 4, name: "Tucholski" },
-  { code: 417, voivodeshipCode: 4, name: "Wąbrzeski" },
-  { code: 418, voivodeshipCode: 4, name: "Włocławski" },
-  { code: 419, voivodeshipCode: 4, name: "Żniński" },
-  { code: 461, voivodeshipCode: 4, name: "Bydgoszcz" },
-  { code: 462, voivodeshipCode: 4, name: "Grudziądz" },
-  { code: 463, voivodeshipCode: 4, name: "Toruń" },
-  { code: 464, voivodeshipCode: 4, name: "Włocławek" },
-  { code: 601, voivodeshipCode: 6, name: "Bialski" },
-  { code: 602, voivodeshipCode: 6, name: "Biłgorajski" },
-  { code: 603, voivodeshipCode: 6, name: "Chełmski" },
-  { code: 604, voivodeshipCode: 6, name: "Hrubieszowski" },
-  { code: 605, voivodeshipCode: 6, name: "Janowski" },
-  { code: 606, voivodeshipCode: 6, name: "Krasnostawski" },
-  { code: 607, voivodeshipCode: 6, name: "Kraśnicki" },
-  { code: 608, voivodeshipCode: 6, name: "Lubartowski" },
-  { code: 609, voivodeshipCode: 6, name: "Lubelski" },
-  { code: 610, voivodeshipCode: 6, name: "Łęczyński" },
-  { code: 611, voivodeshipCode: 6, name: "Łukowski" },
-  { code: 612, voivodeshipCode: 6, name: "Opolski" },
-  { code: 613, voivodeshipCode: 6, name: "Parczewski" },
-  { code: 614, voivodeshipCode: 6, name: "Puławski" },
-  { code: 615, voivodeshipCode: 6, name: "Radzyński" },
-  { code: 616, voivodeshipCode: 6, name: "Rycki" },
-  { code: 617, voivodeshipCode: 6, name: "Świdnicki" },
-  { code: 618, voivodeshipCode: 6, name: "Tomaszowski" },
-  { code: 619, voivodeshipCode: 6, name: "Włodawski" },
-  { code: 620, voivodeshipCode: 6, name: "Zamojski" },
-  { code: 661, voivodeshipCode: 6, name: "Biała Podlaska" },
-  { code: 662, voivodeshipCode: 6, name: "Chełm" },
-  { code: 663, voivodeshipCode: 6, name: "Lublin" },
-  { code: 664, voivodeshipCode: 6, name: "Zamość" },
-  { code: 801, voivodeshipCode: 8, name: "Gorzowski" },
-  { code: 802, voivodeshipCode: 8, name: "Krośnieński" },
-  { code: 803, voivodeshipCode: 8, name: "Międzyrzecki" },
-  { code: 804, voivodeshipCode: 8, name: "Nowosolski" },
-  { code: 805, voivodeshipCode: 8, name: "Słubicki" },
-  { code: 806, voivodeshipCode: 8, name: "Strzelecko-Drezdenecki" },
-  { code: 807, voivodeshipCode: 8, name: "Sulęciński" },
-  { code: 808, voivodeshipCode: 8, name: "Świebodziński" },
-  { code: 809, voivodeshipCode: 8, name: "Zielonogórski" },
-  { code: 810, voivodeshipCode: 8, name: "Żagański" },
-  { code: 811, voivodeshipCode: 8, name: "Żarski" },
-  { code: 812, voivodeshipCode: 8, name: "Wschowski" },
-  { code: 861, voivodeshipCode: 8, name: "Gorzów Wielkopolski" },
-  { code: 862, voivodeshipCode: 8, name: "Zielona Góra" },
-  { code: 1001, voivodeshipCode: 10, name: "Bełchatowski" },
-  { code: 1002, voivodeshipCode: 10, name: "Kutnowski" },
-  { code: 1003, voivodeshipCode: 10, name: "Łaski" },
-  { code: 1004, voivodeshipCode: 10, name: "Łęczycki" },
-  { code: 1005, voivodeshipCode: 10, name: "Łowicki" },
-  { code: 1006, voivodeshipCode: 10, name: "Łódzki Wschodni" },
-  { code: 1007, voivodeshipCode: 10, name: "Opoczyński" },
-  { code: 1008, voivodeshipCode: 10, name: "Pabianicki" },
-  { code: 1009, voivodeshipCode: 10, name: "Pajęczański" },
-  { code: 1010, voivodeshipCode: 10, name: "Piotrkowski" },
-  { code: 1011, voivodeshipCode: 10, name: "Poddębicki" },
-  { code: 1012, voivodeshipCode: 10, name: "Radomszczański" },
-  { code: 1013, voivodeshipCode: 10, name: "Rawski" },
-  { code: 1014, voivodeshipCode: 10, name: "Sieradzki" },
-  { code: 1015, voivodeshipCode: 10, name: "Skierniewicki" },
-  { code: 1016, voivodeshipCode: 10, name: "Tomaszowski" },
-  { code: 1017, voivodeshipCode: 10, name: "Wieluński" },
-  { code: 1018, voivodeshipCode: 10, name: "Wieruszowski" },
-  { code: 1019, voivodeshipCode: 10, name: "Zduńskowolski" },
-  { code: 1020, voivodeshipCode: 10, name: "Zgierski" },
-  { code: 1021, voivodeshipCode: 10, name: "Brzeziński" },
-  { code: 1061, voivodeshipCode: 10, name: "Łódź" },
-  { code: 1062, voivodeshipCode: 10, name: "Piotrków Trybunalski" },
-  { code: 1063, voivodeshipCode: 10, name: "Skierniewice" },
-  { code: 1201, voivodeshipCode: 12, name: "Bocheński" },
-  { code: 1202, voivodeshipCode: 12, name: "Brzeski" },
-  { code: 1203, voivodeshipCode: 12, name: "Chrzanowski" },
-  { code: 1204, voivodeshipCode: 12, name: "Dąbrowski" },
-  { code: 1205, voivodeshipCode: 12, name: "Gorlicki" },
-  { code: 1206, voivodeshipCode: 12, name: "Krakowski" },
-  { code: 1207, voivodeshipCode: 12, name: "Limanowski" },
-  { code: 1208, voivodeshipCode: 12, name: "Miechowski" },
-  { code: 1209, voivodeshipCode: 12, name: "Myślenicki" },
-  { code: 1210, voivodeshipCode: 12, name: "Nowosądecki" },
-  { code: 1211, voivodeshipCode: 12, name: "Nowotarski" },
-  { code: 1212, voivodeshipCode: 12, name: "Olkuski" },
-  { code: 1213, voivodeshipCode: 12, name: "Oświęcimski" },
-  { code: 1214, voivodeshipCode: 12, name: "Proszowicki" },
-  { code: 1215, voivodeshipCode: 12, name: "Suski" },
-  { code: 1216, voivodeshipCode: 12, name: "Tarnowski" },
-  { code: 1217, voivodeshipCode: 12, name: "Tatrzański" },
-  { code: 1218, voivodeshipCode: 12, name: "Wadowicki" },
-  { code: 1219, voivodeshipCode: 12, name: "Wielicki" },
-  { code: 1261, voivodeshipCode: 12, name: "Kraków" },
-  { code: 1262, voivodeshipCode: 12, name: "Nowy Sącz" },
-  { code: 1263, voivodeshipCode: 12, name: "Tarnów" },
-  { code: 1401, voivodeshipCode: 14, name: "Białobrzeski" },
-  { code: 1402, voivodeshipCode: 14, name: "Ciechanowski" },
-  { code: 1403, voivodeshipCode: 14, name: "Garwoliński" },
-  { code: 1404, voivodeshipCode: 14, name: "Gostyniński" },
-  { code: 1405, voivodeshipCode: 14, name: "Grodziski" },
-  { code: 1406, voivodeshipCode: 14, name: "Grójecki" },
-  { code: 1407, voivodeshipCode: 14, name: "Kozienicki" },
-  { code: 1408, voivodeshipCode: 14, name: "Legionowski" },
-  { code: 1409, voivodeshipCode: 14, name: "Lipski" },
-  { code: 1410, voivodeshipCode: 14, name: "Łosicki" },
-  { code: 1411, voivodeshipCode: 14, name: "Makowski" },
-  { code: 1412, voivodeshipCode: 14, name: "Miński" },
-  { code: 1413, voivodeshipCode: 14, name: "Mławski" },
-  { code: 1414, voivodeshipCode: 14, name: "Nowodworski" },
-  { code: 1415, voivodeshipCode: 14, name: "Ostrołęcki" },
-  { code: 1416, voivodeshipCode: 14, name: "Ostrowski" },
-  { code: 1417, voivodeshipCode: 14, name: "Otwocki" },
-  { code: 1418, voivodeshipCode: 14, name: "Piaseczyński" },
-  { code: 1419, voivodeshipCode: 14, name: "Płocki" },
-  { code: 1420, voivodeshipCode: 14, name: "Płoński" },
-  { code: 1421, voivodeshipCode: 14, name: "Pruszkowski" },
-  { code: 1422, voivodeshipCode: 14, name: "Przasnyski" },
-  { code: 1423, voivodeshipCode: 14, name: "Przysuski" },
-  { code: 1424, voivodeshipCode: 14, name: "Pułtuski" },
-  { code: 1425, voivodeshipCode: 14, name: "Radomski" },
-  { code: 1426, voivodeshipCode: 14, name: "Siedlecki" },
-  { code: 1427, voivodeshipCode: 14, name: "Sierpecki" },
-  { code: 1428, voivodeshipCode: 14, name: "Sochaczewski" },
-  { code: 1429, voivodeshipCode: 14, name: "Sokołowski" },
-  { code: 1430, voivodeshipCode: 14, name: "Szydłowiecki" },
-  { code: 1432, voivodeshipCode: 14, name: "Warszawski Zachodni" },
-  { code: 1433, voivodeshipCode: 14, name: "Węgrowski" },
-  { code: 1434, voivodeshipCode: 14, name: "Wołomiński" },
-  { code: 1435, voivodeshipCode: 14, name: "Wyszkowski" },
-  { code: 1436, voivodeshipCode: 14, name: "Zwoleński" },
-  { code: 1437, voivodeshipCode: 14, name: "Żuromiński" },
-  { code: 1438, voivodeshipCode: 14, name: "Żyrardowski" },
-  { code: 1461, voivodeshipCode: 14, name: "Ostrołęka" },
-  { code: 1462, voivodeshipCode: 14, name: "Płock" },
-  { code: 1463, voivodeshipCode: 14, name: "Radom" },
-  { code: 1464, voivodeshipCode: 14, name: "Siedlce" },
-  { code: 1465, voivodeshipCode: 14, name: "Warszawa" },
-  { code: 1601, voivodeshipCode: 16, name: "Brzeski" },
-  { code: 1602, voivodeshipCode: 16, name: "Głubczycki" },
-  { code: 1603, voivodeshipCode: 16, name: "Kędzierzyńsko-Kozielski" },
-  { code: 1604, voivodeshipCode: 16, name: "Kluczborski" },
-  { code: 1605, voivodeshipCode: 16, name: "Krapkowicki" },
-  { code: 1606, voivodeshipCode: 16, name: "Namysłowski" },
-  { code: 1607, voivodeshipCode: 16, name: "Nyski" },
-  { code: 1608, voivodeshipCode: 16, name: "Oleski" },
-  { code: 1609, voivodeshipCode: 16, name: "Opolski" },
-  { code: 1610, voivodeshipCode: 16, name: "Prudnicki" },
-  { code: 1611, voivodeshipCode: 16, name: "Strzelecki" },
-  { code: 1661, voivodeshipCode: 16, name: "Opole" },
-  { code: 1801, voivodeshipCode: 18, name: "Bieszczadzki" },
-  { code: 1802, voivodeshipCode: 18, name: "Brzozowski" },
-  { code: 1803, voivodeshipCode: 18, name: "Dębicki" },
-  { code: 1804, voivodeshipCode: 18, name: "Jarosławski" },
-  { code: 1805, voivodeshipCode: 18, name: "Jasielski" },
-  { code: 1806, voivodeshipCode: 18, name: "Kolbuszowski" },
-  { code: 1807, voivodeshipCode: 18, name: "Krośnieński" },
-  { code: 1808, voivodeshipCode: 18, name: "Leżajski" },
-  { code: 1809, voivodeshipCode: 18, name: "Lubaczowski" },
-  { code: 1810, voivodeshipCode: 18, name: "Łańcucki" },
-  { code: 1811, voivodeshipCode: 18, name: "Mielecki" },
-  { code: 1812, voivodeshipCode: 18, name: "Niżański" },
-  { code: 1813, voivodeshipCode: 18, name: "Przemyski" },
-  { code: 1814, voivodeshipCode: 18, name: "Przeworski" },
-  { code: 1815, voivodeshipCode: 18, name: "Ropczycko-Sędziszowski" },
-  { code: 1816, voivodeshipCode: 18, name: "Rzeszowski" },
-  { code: 1817, voivodeshipCode: 18, name: "Sanocki" },
-  { code: 1818, voivodeshipCode: 18, name: "Stalowowolski" },
-  { code: 1819, voivodeshipCode: 18, name: "Strzyżowski" },
-  { code: 1820, voivodeshipCode: 18, name: "Tarnobrzeski" },
-  { code: 1821, voivodeshipCode: 18, name: "Leski" },
-  { code: 1861, voivodeshipCode: 18, name: "Krosno" },
-  { code: 1862, voivodeshipCode: 18, name: "Przemyśl" },
-  { code: 1863, voivodeshipCode: 18, name: "Rzeszów" },
-  { code: 1864, voivodeshipCode: 18, name: "Tarnobrzeg" },
-  { code: 2001, voivodeshipCode: 20, name: "Augustowski" },
-  { code: 2002, voivodeshipCode: 20, name: "Białostocki" },
-  { code: 2003, voivodeshipCode: 20, name: "Bielski" },
-  { code: 2004, voivodeshipCode: 20, name: "Grajewski" },
-  { code: 2005, voivodeshipCode: 20, name: "Hajnowski" },
-  { code: 2006, voivodeshipCode: 20, name: "Kolneński" },
-  { code: 2007, voivodeshipCode: 20, name: "Łomżyński" },
-  { code: 2008, voivodeshipCode: 20, name: "Moniecki" },
-  { code: 2009, voivodeshipCode: 20, name: "Sejneński" },
-  { code: 2010, voivodeshipCode: 20, name: "Siemiatycki" },
-  { code: 2011, voivodeshipCode: 20, name: "Sokólski" },
-  { code: 2012, voivodeshipCode: 20, name: "Suwalski" },
-  { code: 2013, voivodeshipCode: 20, name: "Wysokomazowiecki" },
-  { code: 2014, voivodeshipCode: 20, name: "Zambrowski" },
-  { code: 2061, voivodeshipCode: 20, name: "Białystok" },
-  { code: 2062, voivodeshipCode: 20, name: "Łomża" },
-  { code: 2063, voivodeshipCode: 20, name: "Suwałki" },
-  { code: 2201, voivodeshipCode: 22, name: "Bytowski" },
-  { code: 2202, voivodeshipCode: 22, name: "Chojnicki" },
-  { code: 2203, voivodeshipCode: 22, name: "Człuchowski" },
-  { code: 2204, voivodeshipCode: 22, name: "Gdański" },
-  { code: 2205, voivodeshipCode: 22, name: "Kartuski" },
-  { code: 2206, voivodeshipCode: 22, name: "Kościerski" },
-  { code: 2207, voivodeshipCode: 22, name: "Kwidzyński" },
-  { code: 2208, voivodeshipCode: 22, name: "Lęborski" },
-  { code: 2209, voivodeshipCode: 22, name: "Malborski" },
-  { code: 2210, voivodeshipCode: 22, name: "Nowodworski" },
-  { code: 2211, voivodeshipCode: 22, name: "Pucki" },
-  { code: 2212, voivodeshipCode: 22, name: "Słupski" },
-  { code: 2213, voivodeshipCode: 22, name: "Starogardzki" },
-  { code: 2214, voivodeshipCode: 22, name: "Tczewski" },
-  { code: 2215, voivodeshipCode: 22, name: "Wejherowski" },
-  { code: 2216, voivodeshipCode: 22, name: "Sztumski" },
-  { code: 2261, voivodeshipCode: 22, name: "Gdańsk" },
-  { code: 2262, voivodeshipCode: 22, name: "Gdynia" },
-  { code: 2263, voivodeshipCode: 22, name: "Słupsk" },
-  { code: 2264, voivodeshipCode: 22, name: "Sopot" },
-  { code: 2401, voivodeshipCode: 24, name: "Będziński" },
-  { code: 2402, voivodeshipCode: 24, name: "Bielski" },
-  { code: 2403, voivodeshipCode: 24, name: "Cieszyński" },
-  { code: 2404, voivodeshipCode: 24, name: "Częstochowski" },
-  { code: 2405, voivodeshipCode: 24, name: "Gliwicki" },
-  { code: 2406, voivodeshipCode: 24, name: "Kłobucki" },
-  { code: 2407, voivodeshipCode: 24, name: "Lubliniecki" },
-  { code: 2408, voivodeshipCode: 24, name: "Mikołowski" },
-  { code: 2409, voivodeshipCode: 24, name: "Myszkowski" },
-  { code: 2410, voivodeshipCode: 24, name: "Pszczyński" },
-  { code: 2411, voivodeshipCode: 24, name: "Raciborski" },
-  { code: 2412, voivodeshipCode: 24, name: "Rybnicki" },
-  { code: 2413, voivodeshipCode: 24, name: "Tarnogórski" },
-  { code: 2414, voivodeshipCode: 24, name: "Bieruńsko-Lędziński" },
-  { code: 2415, voivodeshipCode: 24, name: "Wodzisławski" },
-  { code: 2416, voivodeshipCode: 24, name: "Zawierciański" },
-  { code: 2417, voivodeshipCode: 24, name: "Żywiecki" },
-  { code: 2461, voivodeshipCode: 24, name: "Bielsko-Biała" },
-  { code: 2462, voivodeshipCode: 24, name: "Bytom" },
-  { code: 2463, voivodeshipCode: 24, name: "Chorzów" },
-  { code: 2464, voivodeshipCode: 24, name: "Częstochowa" },
-  { code: 2465, voivodeshipCode: 24, name: "Dąbrowa Górnicza" },
-  { code: 2466, voivodeshipCode: 24, name: "Gliwice" },
-  { code: 2467, voivodeshipCode: 24, name: "Jastrzębie-Zdrój" },
-  { code: 2468, voivodeshipCode: 24, name: "Jaworzno" },
-  { code: 2469, voivodeshipCode: 24, name: "Katowice" },
-  { code: 2470, voivodeshipCode: 24, name: "Mysłowice" },
-  { code: 2471, voivodeshipCode: 24, name: "Piekary Śląskie" },
-  { code: 2472, voivodeshipCode: 24, name: "Ruda Śląska" },
-  { code: 2473, voivodeshipCode: 24, name: "Rybnik" },
-  { code: 2474, voivodeshipCode: 24, name: "Siemianowice Śląskie" },
-  { code: 2475, voivodeshipCode: 24, name: "Sosnowiec" },
-  { code: 2476, voivodeshipCode: 24, name: "Świętochłowice" },
-  { code: 2477, voivodeshipCode: 24, name: "Tychy" },
-  { code: 2478, voivodeshipCode: 24, name: "Zabrze" },
-  { code: 2479, voivodeshipCode: 24, name: "Żory" },
-  { code: 2601, voivodeshipCode: 26, name: "Buski" },
-  { code: 2602, voivodeshipCode: 26, name: "Jędrzejowski" },
-  { code: 2603, voivodeshipCode: 26, name: "Kazimierski" },
-  { code: 2604, voivodeshipCode: 26, name: "Kielecki" },
-  { code: 2605, voivodeshipCode: 26, name: "Konecki" },
-  { code: 2606, voivodeshipCode: 26, name: "Opatowski" },
-  { code: 2607, voivodeshipCode: 26, name: "Ostrowiecki" },
-  { code: 2608, voivodeshipCode: 26, name: "Pińczowski" },
-  { code: 2609, voivodeshipCode: 26, name: "Sandomierski" },
-  { code: 2610, voivodeshipCode: 26, name: "Skarżyski" },
-  { code: 2611, voivodeshipCode: 26, name: "Starachowicki" },
-  { code: 2612, voivodeshipCode: 26, name: "Staszowski" },
-  { code: 2613, voivodeshipCode: 26, name: "Włoszczowski" },
-  { code: 2661, voivodeshipCode: 26, name: "Kielce" },
-  { code: 2801, voivodeshipCode: 28, name: "Bartoszycki" },
-  { code: 2802, voivodeshipCode: 28, name: "Braniewski" },
-  { code: 2803, voivodeshipCode: 28, name: "Działdowski" },
-  { code: 2804, voivodeshipCode: 28, name: "Elbląski" },
-  { code: 2805, voivodeshipCode: 28, name: "Ełcki" },
-  { code: 2806, voivodeshipCode: 28, name: "Giżycki" },
-  { code: 2807, voivodeshipCode: 28, name: "Iławski" },
-  { code: 2808, voivodeshipCode: 28, name: "Kętrzyński" },
-  { code: 2809, voivodeshipCode: 28, name: "Lidzbarski" },
-  { code: 2810, voivodeshipCode: 28, name: "Mrągowski" },
-  { code: 2811, voivodeshipCode: 28, name: "Nidzicki" },
-  { code: 2812, voivodeshipCode: 28, name: "Nowomiejski" },
-  { code: 2813, voivodeshipCode: 28, name: "Olecki" },
-  { code: 2814, voivodeshipCode: 28, name: "Olsztyński" },
-  { code: 2815, voivodeshipCode: 28, name: "Ostródzki" },
-  { code: 2816, voivodeshipCode: 28, name: "Piski" },
-  { code: 2817, voivodeshipCode: 28, name: "Szczycieński" },
-  { code: 2818, voivodeshipCode: 28, name: "Gołdapski" },
-  { code: 2819, voivodeshipCode: 28, name: "Węgorzewski" },
-  { code: 2861, voivodeshipCode: 28, name: "Elbląg" },
-  { code: 2862, voivodeshipCode: 28, name: "Olsztyn" },
-  { code: 3001, voivodeshipCode: 30, name: "Chodzieski" },
-  { code: 3002, voivodeshipCode: 30, name: "Czarnkowsko-Trzcianecki" },
-  { code: 3003, voivodeshipCode: 30, name: "Gnieźnieński" },
-  { code: 3004, voivodeshipCode: 30, name: "Gostyński" },
-  { code: 3005, voivodeshipCode: 30, name: "Grodziski" },
-  { code: 3006, voivodeshipCode: 30, name: "Jarociński" },
-  { code: 3007, voivodeshipCode: 30, name: "Kaliski" },
-  { code: 3008, voivodeshipCode: 30, name: "Kępiński" },
-  { code: 3009, voivodeshipCode: 30, name: "Kolski" },
-  { code: 3010, voivodeshipCode: 30, name: "Koniński" },
-  { code: 3011, voivodeshipCode: 30, name: "Kościański" },
-  { code: 3012, voivodeshipCode: 30, name: "Krotoszyński" },
-  { code: 3013, voivodeshipCode: 30, name: "Leszczyński" },
-  { code: 3014, voivodeshipCode: 30, name: "Międzychodzki" },
-  { code: 3015, voivodeshipCode: 30, name: "Nowotomyski" },
-  { code: 3016, voivodeshipCode: 30, name: "Obornicki" },
-  { code: 3017, voivodeshipCode: 30, name: "Ostrowski" },
-  { code: 3018, voivodeshipCode: 30, name: "Ostrzeszowski" },
-  { code: 3019, voivodeshipCode: 30, name: "Pilski" },
-  { code: 3020, voivodeshipCode: 30, name: "Pleszewski" },
-  { code: 3021, voivodeshipCode: 30, name: "Poznański" },
-  { code: 3022, voivodeshipCode: 30, name: "Rawicki" },
-  { code: 3023, voivodeshipCode: 30, name: "Słupecki" },
-  { code: 3024, voivodeshipCode: 30, name: "Szamotulski" },
-  { code: 3025, voivodeshipCode: 30, name: "Średzki" },
-  { code: 3026, voivodeshipCode: 30, name: "Śremski" },
-  { code: 3027, voivodeshipCode: 30, name: "Turecki" },
-  { code: 3028, voivodeshipCode: 30, name: "Wągrowiecki" },
-  { code: 3029, voivodeshipCode: 30, name: "Wolsztyński" },
-  { code: 3030, voivodeshipCode: 30, name: "Wrzesiński" },
-  { code: 3031, voivodeshipCode: 30, name: "Złotowski" },
-  { code: 3061, voivodeshipCode: 30, name: "Kalisz" },
-  { code: 3062, voivodeshipCode: 30, name: "Konin" },
-  { code: 3063, voivodeshipCode: 30, name: "Leszno" },
-  { code: 3064, voivodeshipCode: 30, name: "Poznań" },
-  { code: 3201, voivodeshipCode: 32, name: "Białogardzki" },
-  { code: 3202, voivodeshipCode: 32, name: "Choszczeński" },
-  { code: 3203, voivodeshipCode: 32, name: "Drawski" },
-  { code: 3204, voivodeshipCode: 32, name: "Goleniowski" },
-  { code: 3205, voivodeshipCode: 32, name: "Gryficki" },
-  { code: 3206, voivodeshipCode: 32, name: "Gryfiński" },
-  { code: 3207, voivodeshipCode: 32, name: "Kamieński" },
-  { code: 3208, voivodeshipCode: 32, name: "Kołobrzeski" },
-  { code: 3209, voivodeshipCode: 32, name: "Koszaliński" },
-  { code: 3210, voivodeshipCode: 32, name: "Myśliborski" },
-  { code: 3211, voivodeshipCode: 32, name: "Policki" },
-  { code: 3212, voivodeshipCode: 32, name: "Pyrzycki" },
-  { code: 3213, voivodeshipCode: 32, name: "Sławieński" },
-  { code: 3214, voivodeshipCode: 32, name: "Stargardzki" },
-  { code: 3215, voivodeshipCode: 32, name: "Szczecinecki" },
-  { code: 3216, voivodeshipCode: 32, name: "Świdwiński" },
-  { code: 3217, voivodeshipCode: 32, name: "Wałecki" },
-  { code: 3218, voivodeshipCode: 32, name: "Łobeski" },
-  { code: 3261, voivodeshipCode: 32, name: "Koszalin" },
-  { code: 3262, voivodeshipCode: 32, name: "Szczecin" },
-  { code: 3263, voivodeshipCode: 32, name: "Świnoujście" },
-];
+export const VOIVODESHIPS: Voivodeship[] = VOIVODESHIP_NAMES.flatMap((name, code) =>
+  name === undefined ? [] : [{ code, name }],
+);
 
-export function voivodeshipName(code: number): string {
-  return VOIVODESHIPS.find((v) => v.code === code)?.name ?? `Województwo ${code}`;
+// Indexed by voivodeship code, then district suffix (code % 100).
+const DISTRICT_NAMES: (string | undefined)[][] = [];
+DISTRICT_NAMES[2] = [];
+DISTRICT_NAMES[2][1] = "Bolesławiecki";
+DISTRICT_NAMES[2][2] = "Dzierżoniowski";
+DISTRICT_NAMES[2][3] = "Głogowski";
+DISTRICT_NAMES[2][4] = "Górowski";
+DISTRICT_NAMES[2][5] = "Jaworski";
+DISTRICT_NAMES[2][6] = "Karkonoski";
+DISTRICT_NAMES[2][7] = "Kamiennogórski";
+DISTRICT_NAMES[2][8] = "Kłodzki";
+DISTRICT_NAMES[2][9] = "Legnicki";
+DISTRICT_NAMES[2][10] = "Lubański";
+DISTRICT_NAMES[2][11] = "Lubiński";
+DISTRICT_NAMES[2][12] = "Lwówecki";
+DISTRICT_NAMES[2][13] = "Milicki";
+DISTRICT_NAMES[2][14] = "Oleśnicki";
+DISTRICT_NAMES[2][15] = "Oławski";
+DISTRICT_NAMES[2][16] = "Polkowicki";
+DISTRICT_NAMES[2][17] = "Strzeliński";
+DISTRICT_NAMES[2][18] = "Średzki";
+DISTRICT_NAMES[2][19] = "Świdnicki";
+DISTRICT_NAMES[2][20] = "Trzebnicki";
+DISTRICT_NAMES[2][21] = "Wałbrzyski";
+DISTRICT_NAMES[2][22] = "Wołowski";
+DISTRICT_NAMES[2][23] = "Wrocławski";
+DISTRICT_NAMES[2][24] = "Ząbkowicki";
+DISTRICT_NAMES[2][25] = "Zgorzelecki";
+DISTRICT_NAMES[2][26] = "Złotoryjski";
+DISTRICT_NAMES[2][61] = "Jelenia Góra";
+DISTRICT_NAMES[2][62] = "Legnica";
+DISTRICT_NAMES[2][64] = "Wrocław";
+DISTRICT_NAMES[2][65] = "Wałbrzych";
+DISTRICT_NAMES[4] = [];
+DISTRICT_NAMES[4][1] = "Aleksandrowski";
+DISTRICT_NAMES[4][2] = "Brodnicki";
+DISTRICT_NAMES[4][3] = "Bydgoski";
+DISTRICT_NAMES[4][4] = "Chełmiński";
+DISTRICT_NAMES[4][5] = "Golubsko-Dobrzyński";
+DISTRICT_NAMES[4][6] = "Grudziądzki";
+DISTRICT_NAMES[4][7] = "Inowrocławski";
+DISTRICT_NAMES[4][8] = "Lipnowski";
+DISTRICT_NAMES[4][9] = "Mogileński";
+DISTRICT_NAMES[4][10] = "Nakielski";
+DISTRICT_NAMES[4][11] = "Radziejowski";
+DISTRICT_NAMES[4][12] = "Rypiński";
+DISTRICT_NAMES[4][13] = "Sępoleński";
+DISTRICT_NAMES[4][14] = "Świecki";
+DISTRICT_NAMES[4][15] = "Toruński";
+DISTRICT_NAMES[4][16] = "Tucholski";
+DISTRICT_NAMES[4][17] = "Wąbrzeski";
+DISTRICT_NAMES[4][18] = "Włocławski";
+DISTRICT_NAMES[4][19] = "Żniński";
+DISTRICT_NAMES[4][61] = "Bydgoszcz";
+DISTRICT_NAMES[4][62] = "Grudziądz";
+DISTRICT_NAMES[4][63] = "Toruń";
+DISTRICT_NAMES[4][64] = "Włocławek";
+DISTRICT_NAMES[6] = [];
+DISTRICT_NAMES[6][1] = "Bialski";
+DISTRICT_NAMES[6][2] = "Biłgorajski";
+DISTRICT_NAMES[6][3] = "Chełmski";
+DISTRICT_NAMES[6][4] = "Hrubieszowski";
+DISTRICT_NAMES[6][5] = "Janowski";
+DISTRICT_NAMES[6][6] = "Krasnostawski";
+DISTRICT_NAMES[6][7] = "Kraśnicki";
+DISTRICT_NAMES[6][8] = "Lubartowski";
+DISTRICT_NAMES[6][9] = "Lubelski";
+DISTRICT_NAMES[6][10] = "Łęczyński";
+DISTRICT_NAMES[6][11] = "Łukowski";
+DISTRICT_NAMES[6][12] = "Opolski";
+DISTRICT_NAMES[6][13] = "Parczewski";
+DISTRICT_NAMES[6][14] = "Puławski";
+DISTRICT_NAMES[6][15] = "Radzyński";
+DISTRICT_NAMES[6][16] = "Rycki";
+DISTRICT_NAMES[6][17] = "Świdnicki";
+DISTRICT_NAMES[6][18] = "Tomaszowski";
+DISTRICT_NAMES[6][19] = "Włodawski";
+DISTRICT_NAMES[6][20] = "Zamojski";
+DISTRICT_NAMES[6][61] = "Biała Podlaska";
+DISTRICT_NAMES[6][62] = "Chełm";
+DISTRICT_NAMES[6][63] = "Lublin";
+DISTRICT_NAMES[6][64] = "Zamość";
+DISTRICT_NAMES[8] = [];
+DISTRICT_NAMES[8][1] = "Gorzowski";
+DISTRICT_NAMES[8][2] = "Krośnieński";
+DISTRICT_NAMES[8][3] = "Międzyrzecki";
+DISTRICT_NAMES[8][4] = "Nowosolski";
+DISTRICT_NAMES[8][5] = "Słubicki";
+DISTRICT_NAMES[8][6] = "Strzelecko-Drezdenecki";
+DISTRICT_NAMES[8][7] = "Sulęciński";
+DISTRICT_NAMES[8][8] = "Świebodziński";
+DISTRICT_NAMES[8][9] = "Zielonogórski";
+DISTRICT_NAMES[8][10] = "Żagański";
+DISTRICT_NAMES[8][11] = "Żarski";
+DISTRICT_NAMES[8][12] = "Wschowski";
+DISTRICT_NAMES[8][61] = "Gorzów Wielkopolski";
+DISTRICT_NAMES[8][62] = "Zielona Góra";
+DISTRICT_NAMES[10] = [];
+DISTRICT_NAMES[10][1] = "Bełchatowski";
+DISTRICT_NAMES[10][2] = "Kutnowski";
+DISTRICT_NAMES[10][3] = "Łaski";
+DISTRICT_NAMES[10][4] = "Łęczycki";
+DISTRICT_NAMES[10][5] = "Łowicki";
+DISTRICT_NAMES[10][6] = "Łódzki Wschodni";
+DISTRICT_NAMES[10][7] = "Opoczyński";
+DISTRICT_NAMES[10][8] = "Pabianicki";
+DISTRICT_NAMES[10][9] = "Pajęczański";
+DISTRICT_NAMES[10][10] = "Piotrkowski";
+DISTRICT_NAMES[10][11] = "Poddębicki";
+DISTRICT_NAMES[10][12] = "Radomszczański";
+DISTRICT_NAMES[10][13] = "Rawski";
+DISTRICT_NAMES[10][14] = "Sieradzki";
+DISTRICT_NAMES[10][15] = "Skierniewicki";
+DISTRICT_NAMES[10][16] = "Tomaszowski";
+DISTRICT_NAMES[10][17] = "Wieluński";
+DISTRICT_NAMES[10][18] = "Wieruszowski";
+DISTRICT_NAMES[10][19] = "Zduńskowolski";
+DISTRICT_NAMES[10][20] = "Zgierski";
+DISTRICT_NAMES[10][21] = "Brzeziński";
+DISTRICT_NAMES[10][61] = "Łódź";
+DISTRICT_NAMES[10][62] = "Piotrków Trybunalski";
+DISTRICT_NAMES[10][63] = "Skierniewice";
+DISTRICT_NAMES[12] = [];
+DISTRICT_NAMES[12][1] = "Bocheński";
+DISTRICT_NAMES[12][2] = "Brzeski";
+DISTRICT_NAMES[12][3] = "Chrzanowski";
+DISTRICT_NAMES[12][4] = "Dąbrowski";
+DISTRICT_NAMES[12][5] = "Gorlicki";
+DISTRICT_NAMES[12][6] = "Krakowski";
+DISTRICT_NAMES[12][7] = "Limanowski";
+DISTRICT_NAMES[12][8] = "Miechowski";
+DISTRICT_NAMES[12][9] = "Myślenicki";
+DISTRICT_NAMES[12][10] = "Nowosądecki";
+DISTRICT_NAMES[12][11] = "Nowotarski";
+DISTRICT_NAMES[12][12] = "Olkuski";
+DISTRICT_NAMES[12][13] = "Oświęcimski";
+DISTRICT_NAMES[12][14] = "Proszowicki";
+DISTRICT_NAMES[12][15] = "Suski";
+DISTRICT_NAMES[12][16] = "Tarnowski";
+DISTRICT_NAMES[12][17] = "Tatrzański";
+DISTRICT_NAMES[12][18] = "Wadowicki";
+DISTRICT_NAMES[12][19] = "Wielicki";
+DISTRICT_NAMES[12][61] = "Kraków";
+DISTRICT_NAMES[12][62] = "Nowy Sącz";
+DISTRICT_NAMES[12][63] = "Tarnów";
+DISTRICT_NAMES[14] = [];
+DISTRICT_NAMES[14][1] = "Białobrzeski";
+DISTRICT_NAMES[14][2] = "Ciechanowski";
+DISTRICT_NAMES[14][3] = "Garwoliński";
+DISTRICT_NAMES[14][4] = "Gostyniński";
+DISTRICT_NAMES[14][5] = "Grodziski";
+DISTRICT_NAMES[14][6] = "Grójecki";
+DISTRICT_NAMES[14][7] = "Kozienicki";
+DISTRICT_NAMES[14][8] = "Legionowski";
+DISTRICT_NAMES[14][9] = "Lipski";
+DISTRICT_NAMES[14][10] = "Łosicki";
+DISTRICT_NAMES[14][11] = "Makowski";
+DISTRICT_NAMES[14][12] = "Miński";
+DISTRICT_NAMES[14][13] = "Mławski";
+DISTRICT_NAMES[14][14] = "Nowodworski";
+DISTRICT_NAMES[14][15] = "Ostrołęcki";
+DISTRICT_NAMES[14][16] = "Ostrowski";
+DISTRICT_NAMES[14][17] = "Otwocki";
+DISTRICT_NAMES[14][18] = "Piaseczyński";
+DISTRICT_NAMES[14][19] = "Płocki";
+DISTRICT_NAMES[14][20] = "Płoński";
+DISTRICT_NAMES[14][21] = "Pruszkowski";
+DISTRICT_NAMES[14][22] = "Przasnyski";
+DISTRICT_NAMES[14][23] = "Przysuski";
+DISTRICT_NAMES[14][24] = "Pułtuski";
+DISTRICT_NAMES[14][25] = "Radomski";
+DISTRICT_NAMES[14][26] = "Siedlecki";
+DISTRICT_NAMES[14][27] = "Sierpecki";
+DISTRICT_NAMES[14][28] = "Sochaczewski";
+DISTRICT_NAMES[14][29] = "Sokołowski";
+DISTRICT_NAMES[14][30] = "Szydłowiecki";
+DISTRICT_NAMES[14][32] = "Warszawski Zachodni";
+DISTRICT_NAMES[14][33] = "Węgrowski";
+DISTRICT_NAMES[14][34] = "Wołomiński";
+DISTRICT_NAMES[14][35] = "Wyszkowski";
+DISTRICT_NAMES[14][36] = "Zwoleński";
+DISTRICT_NAMES[14][37] = "Żuromiński";
+DISTRICT_NAMES[14][38] = "Żyrardowski";
+DISTRICT_NAMES[14][61] = "Ostrołęka";
+DISTRICT_NAMES[14][62] = "Płock";
+DISTRICT_NAMES[14][63] = "Radom";
+DISTRICT_NAMES[14][64] = "Siedlce";
+DISTRICT_NAMES[14][65] = "Warszawa";
+DISTRICT_NAMES[16] = [];
+DISTRICT_NAMES[16][1] = "Brzeski";
+DISTRICT_NAMES[16][2] = "Głubczycki";
+DISTRICT_NAMES[16][3] = "Kędzierzyńsko-Kozielski";
+DISTRICT_NAMES[16][4] = "Kluczborski";
+DISTRICT_NAMES[16][5] = "Krapkowicki";
+DISTRICT_NAMES[16][6] = "Namysłowski";
+DISTRICT_NAMES[16][7] = "Nyski";
+DISTRICT_NAMES[16][8] = "Oleski";
+DISTRICT_NAMES[16][9] = "Opolski";
+DISTRICT_NAMES[16][10] = "Prudnicki";
+DISTRICT_NAMES[16][11] = "Strzelecki";
+DISTRICT_NAMES[16][61] = "Opole";
+DISTRICT_NAMES[18] = [];
+DISTRICT_NAMES[18][1] = "Bieszczadzki";
+DISTRICT_NAMES[18][2] = "Brzozowski";
+DISTRICT_NAMES[18][3] = "Dębicki";
+DISTRICT_NAMES[18][4] = "Jarosławski";
+DISTRICT_NAMES[18][5] = "Jasielski";
+DISTRICT_NAMES[18][6] = "Kolbuszowski";
+DISTRICT_NAMES[18][7] = "Krośnieński";
+DISTRICT_NAMES[18][8] = "Leżajski";
+DISTRICT_NAMES[18][9] = "Lubaczowski";
+DISTRICT_NAMES[18][10] = "Łańcucki";
+DISTRICT_NAMES[18][11] = "Mielecki";
+DISTRICT_NAMES[18][12] = "Niżański";
+DISTRICT_NAMES[18][13] = "Przemyski";
+DISTRICT_NAMES[18][14] = "Przeworski";
+DISTRICT_NAMES[18][15] = "Ropczycko-Sędziszowski";
+DISTRICT_NAMES[18][16] = "Rzeszowski";
+DISTRICT_NAMES[18][17] = "Sanocki";
+DISTRICT_NAMES[18][18] = "Stalowowolski";
+DISTRICT_NAMES[18][19] = "Strzyżowski";
+DISTRICT_NAMES[18][20] = "Tarnobrzeski";
+DISTRICT_NAMES[18][21] = "Leski";
+DISTRICT_NAMES[18][61] = "Krosno";
+DISTRICT_NAMES[18][62] = "Przemyśl";
+DISTRICT_NAMES[18][63] = "Rzeszów";
+DISTRICT_NAMES[18][64] = "Tarnobrzeg";
+DISTRICT_NAMES[20] = [];
+DISTRICT_NAMES[20][1] = "Augustowski";
+DISTRICT_NAMES[20][2] = "Białostocki";
+DISTRICT_NAMES[20][3] = "Bielski";
+DISTRICT_NAMES[20][4] = "Grajewski";
+DISTRICT_NAMES[20][5] = "Hajnowski";
+DISTRICT_NAMES[20][6] = "Kolneński";
+DISTRICT_NAMES[20][7] = "Łomżyński";
+DISTRICT_NAMES[20][8] = "Moniecki";
+DISTRICT_NAMES[20][9] = "Sejneński";
+DISTRICT_NAMES[20][10] = "Siemiatycki";
+DISTRICT_NAMES[20][11] = "Sokólski";
+DISTRICT_NAMES[20][12] = "Suwalski";
+DISTRICT_NAMES[20][13] = "Wysokomazowiecki";
+DISTRICT_NAMES[20][14] = "Zambrowski";
+DISTRICT_NAMES[20][61] = "Białystok";
+DISTRICT_NAMES[20][62] = "Łomża";
+DISTRICT_NAMES[20][63] = "Suwałki";
+DISTRICT_NAMES[22] = [];
+DISTRICT_NAMES[22][1] = "Bytowski";
+DISTRICT_NAMES[22][2] = "Chojnicki";
+DISTRICT_NAMES[22][3] = "Człuchowski";
+DISTRICT_NAMES[22][4] = "Gdański";
+DISTRICT_NAMES[22][5] = "Kartuski";
+DISTRICT_NAMES[22][6] = "Kościerski";
+DISTRICT_NAMES[22][7] = "Kwidzyński";
+DISTRICT_NAMES[22][8] = "Lęborski";
+DISTRICT_NAMES[22][9] = "Malborski";
+DISTRICT_NAMES[22][10] = "Nowodworski";
+DISTRICT_NAMES[22][11] = "Pucki";
+DISTRICT_NAMES[22][12] = "Słupski";
+DISTRICT_NAMES[22][13] = "Starogardzki";
+DISTRICT_NAMES[22][14] = "Tczewski";
+DISTRICT_NAMES[22][15] = "Wejherowski";
+DISTRICT_NAMES[22][16] = "Sztumski";
+DISTRICT_NAMES[22][61] = "Gdańsk";
+DISTRICT_NAMES[22][62] = "Gdynia";
+DISTRICT_NAMES[22][63] = "Słupsk";
+DISTRICT_NAMES[22][64] = "Sopot";
+DISTRICT_NAMES[24] = [];
+DISTRICT_NAMES[24][1] = "Będziński";
+DISTRICT_NAMES[24][2] = "Bielski";
+DISTRICT_NAMES[24][3] = "Cieszyński";
+DISTRICT_NAMES[24][4] = "Częstochowski";
+DISTRICT_NAMES[24][5] = "Gliwicki";
+DISTRICT_NAMES[24][6] = "Kłobucki";
+DISTRICT_NAMES[24][7] = "Lubliniecki";
+DISTRICT_NAMES[24][8] = "Mikołowski";
+DISTRICT_NAMES[24][9] = "Myszkowski";
+DISTRICT_NAMES[24][10] = "Pszczyński";
+DISTRICT_NAMES[24][11] = "Raciborski";
+DISTRICT_NAMES[24][12] = "Rybnicki";
+DISTRICT_NAMES[24][13] = "Tarnogórski";
+DISTRICT_NAMES[24][14] = "Bieruńsko-Lędziński";
+DISTRICT_NAMES[24][15] = "Wodzisławski";
+DISTRICT_NAMES[24][16] = "Zawierciański";
+DISTRICT_NAMES[24][17] = "Żywiecki";
+DISTRICT_NAMES[24][61] = "Bielsko-Biała";
+DISTRICT_NAMES[24][62] = "Bytom";
+DISTRICT_NAMES[24][63] = "Chorzów";
+DISTRICT_NAMES[24][64] = "Częstochowa";
+DISTRICT_NAMES[24][65] = "Dąbrowa Górnicza";
+DISTRICT_NAMES[24][66] = "Gliwice";
+DISTRICT_NAMES[24][67] = "Jastrzębie-Zdrój";
+DISTRICT_NAMES[24][68] = "Jaworzno";
+DISTRICT_NAMES[24][69] = "Katowice";
+DISTRICT_NAMES[24][70] = "Mysłowice";
+DISTRICT_NAMES[24][71] = "Piekary Śląskie";
+DISTRICT_NAMES[24][72] = "Ruda Śląska";
+DISTRICT_NAMES[24][73] = "Rybnik";
+DISTRICT_NAMES[24][74] = "Siemianowice Śląskie";
+DISTRICT_NAMES[24][75] = "Sosnowiec";
+DISTRICT_NAMES[24][76] = "Świętochłowice";
+DISTRICT_NAMES[24][77] = "Tychy";
+DISTRICT_NAMES[24][78] = "Zabrze";
+DISTRICT_NAMES[24][79] = "Żory";
+DISTRICT_NAMES[26] = [];
+DISTRICT_NAMES[26][1] = "Buski";
+DISTRICT_NAMES[26][2] = "Jędrzejowski";
+DISTRICT_NAMES[26][3] = "Kazimierski";
+DISTRICT_NAMES[26][4] = "Kielecki";
+DISTRICT_NAMES[26][5] = "Konecki";
+DISTRICT_NAMES[26][6] = "Opatowski";
+DISTRICT_NAMES[26][7] = "Ostrowiecki";
+DISTRICT_NAMES[26][8] = "Pińczowski";
+DISTRICT_NAMES[26][9] = "Sandomierski";
+DISTRICT_NAMES[26][10] = "Skarżyski";
+DISTRICT_NAMES[26][11] = "Starachowicki";
+DISTRICT_NAMES[26][12] = "Staszowski";
+DISTRICT_NAMES[26][13] = "Włoszczowski";
+DISTRICT_NAMES[26][61] = "Kielce";
+DISTRICT_NAMES[28] = [];
+DISTRICT_NAMES[28][1] = "Bartoszycki";
+DISTRICT_NAMES[28][2] = "Braniewski";
+DISTRICT_NAMES[28][3] = "Działdowski";
+DISTRICT_NAMES[28][4] = "Elbląski";
+DISTRICT_NAMES[28][5] = "Ełcki";
+DISTRICT_NAMES[28][6] = "Giżycki";
+DISTRICT_NAMES[28][7] = "Iławski";
+DISTRICT_NAMES[28][8] = "Kętrzyński";
+DISTRICT_NAMES[28][9] = "Lidzbarski";
+DISTRICT_NAMES[28][10] = "Mrągowski";
+DISTRICT_NAMES[28][11] = "Nidzicki";
+DISTRICT_NAMES[28][12] = "Nowomiejski";
+DISTRICT_NAMES[28][13] = "Olecki";
+DISTRICT_NAMES[28][14] = "Olsztyński";
+DISTRICT_NAMES[28][15] = "Ostródzki";
+DISTRICT_NAMES[28][16] = "Piski";
+DISTRICT_NAMES[28][17] = "Szczycieński";
+DISTRICT_NAMES[28][18] = "Gołdapski";
+DISTRICT_NAMES[28][19] = "Węgorzewski";
+DISTRICT_NAMES[28][61] = "Elbląg";
+DISTRICT_NAMES[28][62] = "Olsztyn";
+DISTRICT_NAMES[30] = [];
+DISTRICT_NAMES[30][1] = "Chodzieski";
+DISTRICT_NAMES[30][2] = "Czarnkowsko-Trzcianecki";
+DISTRICT_NAMES[30][3] = "Gnieźnieński";
+DISTRICT_NAMES[30][4] = "Gostyński";
+DISTRICT_NAMES[30][5] = "Grodziski";
+DISTRICT_NAMES[30][6] = "Jarociński";
+DISTRICT_NAMES[30][7] = "Kaliski";
+DISTRICT_NAMES[30][8] = "Kępiński";
+DISTRICT_NAMES[30][9] = "Kolski";
+DISTRICT_NAMES[30][10] = "Koniński";
+DISTRICT_NAMES[30][11] = "Kościański";
+DISTRICT_NAMES[30][12] = "Krotoszyński";
+DISTRICT_NAMES[30][13] = "Leszczyński";
+DISTRICT_NAMES[30][14] = "Międzychodzki";
+DISTRICT_NAMES[30][15] = "Nowotomyski";
+DISTRICT_NAMES[30][16] = "Obornicki";
+DISTRICT_NAMES[30][17] = "Ostrowski";
+DISTRICT_NAMES[30][18] = "Ostrzeszowski";
+DISTRICT_NAMES[30][19] = "Pilski";
+DISTRICT_NAMES[30][20] = "Pleszewski";
+DISTRICT_NAMES[30][21] = "Poznański";
+DISTRICT_NAMES[30][22] = "Rawicki";
+DISTRICT_NAMES[30][23] = "Słupecki";
+DISTRICT_NAMES[30][24] = "Szamotulski";
+DISTRICT_NAMES[30][25] = "Średzki";
+DISTRICT_NAMES[30][26] = "Śremski";
+DISTRICT_NAMES[30][27] = "Turecki";
+DISTRICT_NAMES[30][28] = "Wągrowiecki";
+DISTRICT_NAMES[30][29] = "Wolsztyński";
+DISTRICT_NAMES[30][30] = "Wrzesiński";
+DISTRICT_NAMES[30][31] = "Złotowski";
+DISTRICT_NAMES[30][61] = "Kalisz";
+DISTRICT_NAMES[30][62] = "Konin";
+DISTRICT_NAMES[30][63] = "Leszno";
+DISTRICT_NAMES[30][64] = "Poznań";
+DISTRICT_NAMES[32] = [];
+DISTRICT_NAMES[32][1] = "Białogardzki";
+DISTRICT_NAMES[32][2] = "Choszczeński";
+DISTRICT_NAMES[32][3] = "Drawski";
+DISTRICT_NAMES[32][4] = "Goleniowski";
+DISTRICT_NAMES[32][5] = "Gryficki";
+DISTRICT_NAMES[32][6] = "Gryfiński";
+DISTRICT_NAMES[32][7] = "Kamieński";
+DISTRICT_NAMES[32][8] = "Kołobrzeski";
+DISTRICT_NAMES[32][9] = "Koszaliński";
+DISTRICT_NAMES[32][10] = "Myśliborski";
+DISTRICT_NAMES[32][11] = "Policki";
+DISTRICT_NAMES[32][12] = "Pyrzycki";
+DISTRICT_NAMES[32][13] = "Sławieński";
+DISTRICT_NAMES[32][14] = "Stargardzki";
+DISTRICT_NAMES[32][15] = "Szczecinecki";
+DISTRICT_NAMES[32][16] = "Świdwiński";
+DISTRICT_NAMES[32][17] = "Wałecki";
+DISTRICT_NAMES[32][18] = "Łobeski";
+DISTRICT_NAMES[32][61] = "Koszalin";
+DISTRICT_NAMES[32][62] = "Szczecin";
+DISTRICT_NAMES[32][63] = "Świnoujście";
+
+export function voivodeshipName(code: number | null | undefined): string | undefined {
+  if (code === null || code === undefined) return undefined;
+  return VOIVODESHIP_NAMES[code];
 }
 
-export function districtName(code: number): string {
-  return DISTRICTS.find((d) => d.code === code)?.name ?? `Powiat ${code}`;
+export function districtName(code: number | null | undefined): string | undefined {
+  if (code === null || code === undefined) return undefined;
+  return DISTRICT_NAMES[Math.floor(code / 100)]?.[code % 100];
 }
 
 export function districtsOf(voivodeshipCode: number): District[] {
-  return DISTRICTS.filter((d) => d.voivodeshipCode === voivodeshipCode);
+  const rows = DISTRICT_NAMES[voivodeshipCode];
+  return rows === undefined
+    ? []
+    : rows.flatMap((name, suffix) =>
+        name === undefined ? [] : [{ code: voivodeshipCode * 100 + suffix, voivodeshipCode, name }],
+      );
 }

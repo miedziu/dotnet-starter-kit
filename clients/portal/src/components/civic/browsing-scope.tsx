@@ -6,7 +6,7 @@ import {
   getElectoralDistrict,
   getMyCivicProfile,
 } from "@/api/civic";
-import { VOIVODESHIPS, DISTRICTS } from "@/data/terc";
+import { districtName, voivodeshipName } from "@/data/terc";
 import { cn } from "@/lib/cn";
 
 /** Browsing-scope selection shared by list pages (never an address change). */
@@ -65,12 +65,8 @@ export function BrowsingScopeBar({
   }
 
   const p = profile.data;
-  const voivodeshipName = p?.voivodeshipCode
-    ? VOIVODESHIPS.find((v) => v.code === p.voivodeshipCode)?.name
-    : undefined;
-  const districtName = p?.districtCode
-    ? DISTRICTS.find((d) => d.code === p.districtCode)?.name
-    : undefined;
+  const profileVoivodeshipName = voivodeshipName(p?.voivodeshipCode);
+  const profileDistrictName = districtName(p?.districtCode);
 
   const segments: {
     label: string;
@@ -90,9 +86,9 @@ export function BrowsingScopeBar({
     },
   ];
 
-  if (p?.voivodeshipCode && voivodeshipName) {
+  if (p?.voivodeshipCode && profileVoivodeshipName) {
     segments.push({
-      label: voivodeshipName,
+      label: profileVoivodeshipName,
       scope: {
         mode: "specific",
         level: "Voivodeship",
@@ -101,9 +97,9 @@ export function BrowsingScopeBar({
       active: scope.mode === "specific" && scope.level === "Voivodeship",
     });
   }
-  if (p?.districtCode && districtName) {
+  if (p?.districtCode && profileDistrictName) {
     segments.push({
-      label: `Powiat ${districtName}`,
+      label: `Powiat ${profileDistrictName}`,
       scope: {
         mode: "specific",
         level: "District",

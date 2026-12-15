@@ -12,7 +12,7 @@ import {
 } from "@/api/civic";
 import { useAuth } from "@/auth/use-auth";
 import { ApiRequestError } from "@/lib/api-client";
-import { VOIVODESHIPS, DISTRICTS } from "@/data/terc";
+import { districtName, voivodeshipName } from "@/data/terc";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { SettingsSection } from "@/pages/settings/settings-layout";
@@ -123,11 +123,10 @@ export function AddressChangePanel() {
 
   const currentTerritoryName = (p: CivicProfileDto | undefined): string => {
     if (!p?.voivodeshipCode) return "—";
-    const voiv = VOIVODESHIPS.find((v) => v.code === p.voivodeshipCode)?.name ?? String(p.voivodeshipCode);
-    const district =
-      DISTRICTS.find((d) => d.code === p.districtCode)?.name ?? String(p.districtCode ?? "");
+    const voivodeship = voivodeshipName(p.voivodeshipCode) ?? String(p.voivodeshipCode);
+    const district = districtName(p.districtCode) ?? String(p.districtCode ?? "");
     const commune = currentCommune.data?.name ?? String(p.communeCode ?? "");
-    return `${commune}, ${district}, ${voiv}`;
+    return `${commune}, ${district}, ${voivodeship}`;
   };
 
   return (

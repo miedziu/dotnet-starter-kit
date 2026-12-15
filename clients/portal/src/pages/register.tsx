@@ -12,12 +12,7 @@ import {
 import { tokenStore } from "@/auth/token-store";
 import { getReferralUsernames, setPendingReferralHighlight } from "@/hooks/use-referral";
 import { ApiRequestError } from "@/lib/api-client";
-import {
-  DISTRICTS,
-  VOIVODESHIPS,
-  districtsOf,
-  type District,
-} from "@/data/terc";
+import { VOIVODESHIPS, districtName, districtsOf } from "@/data/terc";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -74,7 +69,7 @@ export function RegisterPage() {
   const [lastName, setLastName] = useState("");
 
   const powiaty = voivodeshipCode ? districtsOf(voivodeshipCode) : [];
-  const selectedDistrict: District | undefined = DISTRICTS.find((d) => d.code === districtCode);
+  const selectedDistrictName = districtName(districtCode);
 
   const communes = useQuery({
     queryKey: ["civic", "communes", districtCode],
@@ -340,7 +335,7 @@ export function RegisterPage() {
                   id="reg-gmina"
                   value={communeCode || ""}
                   required
-                  disabled={!selectedDistrict || communes.isLoading}
+                  disabled={!selectedDistrictName || communes.isLoading}
                   onChange={(e) => setCommuneCode(Number(e.target.value))}
                   className="h-10 w-full rounded-md border border-[var(--color-input)] bg-[var(--color-card)] px-3 text-sm disabled:opacity-60"
                 >

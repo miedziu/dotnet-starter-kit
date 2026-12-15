@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft } from "lucide-react";
 import { getCommune } from "@/api/civic";
-import { DISTRICTS, districtName, voivodeshipName } from "@/data/terc";
+import { districtName, voivodeshipName } from "@/data/terc";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { UnitChat } from "@/components/civic/unit-chat";
@@ -67,20 +67,23 @@ export function UnitDetailPage() {
   let title: string;
   let breadcrumb: string;
   if (kind === "voivodeship") {
-    title = voivodeshipName(numericCode);
+    title = voivodeshipName(numericCode) ?? `Województwo ${numericCode}`;
     breadcrumb = t("units.voivodeship");
   } else if (kind === "district") {
-    const district = DISTRICTS.find((d) => d.code === numericCode);
-    title = districtName(numericCode);
+    const district = districtName(numericCode);
+    title = district ?? `Powiat ${numericCode}`;
+    const voivodeshipCode = Math.floor(numericCode / 100);
     breadcrumb = district
-      ? `${voivodeshipName(district.voivodeshipCode)} · ${t("units.district")}`
+      ? `${voivodeshipName(voivodeshipCode) ?? `Województwo ${voivodeshipCode}`} · ${t("units.district")}`
       : t("units.district");
   } else {
     const c = commune.data!;
     title = c.name;
-    breadcrumb = `${voivodeshipName(
-      DISTRICTS.find((d) => d.code === c.districtCode)?.voivodeshipCode ?? 0,
-    )} · ${districtName(c.districtCode)} · ${t("units.commune")}`;
+    const communeDistrictName = districtName(c.districtCode);
+    const communeVoivodeshipName = communeDistrictName
+      ? voivodeshipName(Math.floor(c.districtCode / 100))
+      : undefined;
+    breadcrumb = `${communeVoivodeshipName ?? "Województwo 0"} · ${communeDistrictName ?? `Powiat ${c.districtCode}`} · ${t("units.commune")}`;
   }
 
   return (
