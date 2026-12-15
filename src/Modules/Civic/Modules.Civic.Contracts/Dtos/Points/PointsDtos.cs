@@ -41,4 +41,6 @@ public sealed record CandidateSupportDto(
     bool MyVoteIsPublic = false);
 
 /// <summary>One publicly attributed CandidateVote with its derived points contribution.</summary>
-public sealed record CandidatePublicVoterDto(string Name, int Points);
+/// <param name="UserName">Voter public handle; null when the profile no longer exists.</param>
+/// <param name="Points">Derived points contribution.</param>
+public sealed record CandidatePublicVoterDto(string? UserName, int Points);

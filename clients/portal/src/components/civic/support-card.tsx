@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Coins, Loader2, Users } from "lucide-react";
@@ -95,10 +96,19 @@ export function CandidateSupportCard({ candidateId }: { candidateId: string }) {
             <ul className="mt-2 space-y-1.5">
               {support.data.publicVoters.map((voter, index) => (
                 <li
-                  key={`${voter.name}-${index}`}
+                  key={`${voter.userName ?? "uzytkownik"}-${index}`}
                   className="flex items-center justify-between gap-2 text-sm"
                 >
-                  <span>{voter.name}</span>
+                  {voter.userName ? (
+                    <Link
+                      to={`/uzytkownicy/${encodeURIComponent(voter.userName)}`}
+                      className="text-[var(--color-primary)] hover:underline"
+                    >
+                      {voter.userName}
+                    </Link>
+                  ) : (
+                    <span>Użytkownik</span>
+                  )}
                   <span className="tabular-nums text-[var(--color-muted-foreground)]">
                     {voter.points} pkt
                   </span>

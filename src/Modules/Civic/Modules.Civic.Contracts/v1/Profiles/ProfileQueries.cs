@@ -7,6 +7,13 @@ namespace FSH.Modules.Civic.Contracts.v1.Profiles;
 public sealed record GetMyCivicProfileQuery : IQuery<CivicProfileDto>;
 
 /// <summary>
+/// Fetch a Registered user's public profile by handle. Public: only
+/// basic data, publicly attributed votes and private-vote counts are exposed.
+/// </summary>
+/// <param name="UserName">Public handle chosen at registration.</param>
+public sealed record GetPublicUserProfileQuery(string UserName) : IQuery<PublicUserProfileDto>;
+
+/// <summary>
 /// Change the Registered user's Territory after registration. District-changing
 /// moves are counted forever and increasingly delayed; while a wait is active
 /// every address change is blocked.

@@ -32,6 +32,7 @@ function lazyNamed<T extends Record<string, unknown>, K extends keyof T>(
   });
 }
 
+const UserProfilePage = lazyNamed(() => import("@/pages/user-profile"), "UserProfilePage");
 const LoginPage = lazyNamed(() => import("@/pages/login"), "LoginPage");
 const RegisterPage = lazyNamed(() => import("@/pages/register"), "RegisterPage");
 const ReferralPage = lazyNamed(() => import("@/pages/referral"), "ReferralPage");
@@ -84,6 +85,7 @@ export const router = createBrowserRouter([
       { path: "postulaty/:proposalId", element: <ProposalDetailPage /> },
       { path: "kandydaci", element: <CandidatesPage /> },
       { path: "kandydaci/:candidateId", element: <CandidateDetailPage /> },
+      { path: "uzytkownicy/:userName", element: withSuspense(<UserProfilePage />) },
       { path: "o-co-chodzi", element: <AboutPage /> },
       { path: "polityka-prywatnosci", element: <PrivacyPolicyPage /> },
       { path: "regulamin", element: <TermsPage /> },

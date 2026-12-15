@@ -67,5 +67,5 @@ public sealed record ProposalDto(
 public sealed record ProposalVoteResultDto(int VoteCount, bool HasVoted, bool IsPublic = false);
 
 /// <summary>One publicly attributed ProposalVote (private votes never appear here).</summary>
-/// <param name="Name">Voter display name.</param>
-public sealed record ProposalPublicVoterDto(string Name);
+/// <param name="UserName">Voter public handle; null when the profile no longer exists.</param>
+public sealed record ProposalPublicVoterDto(string? UserName = null);

@@ -12,14 +12,14 @@ public static class SearchCandidatesEndpoint
     internal static RouteHandlerBuilder MapSearchCandidatesEndpoint(this IEndpointRouteBuilder endpoints)
     {
         return endpoints.MapGet("/candidates",
-                (string? search, Guid? electoralDistrictId, int pageNumber, int pageSize,
+                (string? search, Guid? electoralDistrictId, int? pageNumber, int? pageSize,
                  string? sortBy, string? sortDir, string? tag, IMediator mediator, CancellationToken ct) =>
                     mediator.Send(
                         new SearchCandidatesQuery(
                             search,
                             electoralDistrictId,
-                            pageNumber == 0 ? 1 : pageNumber,
-                            pageSize == 0 ? 20 : pageSize,
+                            pageNumber ?? 1,
+                            pageSize ?? 20,
                             sortBy,
                             sortDir,
                             tag),

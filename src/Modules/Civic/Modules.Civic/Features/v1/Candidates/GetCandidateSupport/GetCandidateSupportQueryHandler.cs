@@ -79,22 +79,22 @@ public sealed class GetCandidateSupportQueryHandler(
         }
 
         List<CandidateVote> publicRows = [.. voteRows.Where(v => v.IsPublic)];
-        Dictionary<int, string> publicNames = publicRows.Count == 0
+        Dictionary<int, string?> publicNames = publicRows.Count == 0
             ? []
-            : await dbContext.UserProfiles
+            : (await dbContext.UserProfiles
                 .AsNoTracking()
                 .Where(p => publicRows.Select(v => v.UserIntId).Contains(p.Id))
-                .Select(p => new { p.Id, p.UserName, p.DisplayName })
-                .ToDictionaryAsync(
+                .Select(p => new { p.Id, p.UserName })
+                .ToListAsync(cancellationToken)
+                .ConfigureAwait(false))
+              .ToDictionary(
                     x => x.Id,
-                    x => x.UserName ?? x.DisplayName ?? "Użytkownik",
-                    cancellationToken)
-                .ConfigureAwait(false);
+                    x => x.UserName);
 
         List<CandidatePublicVoterDto> publicVoters =
         [
             .. publicRows.Select(v => new CandidatePublicVoterDto(
-                publicNames.GetValueOrDefault(v.UserIntId, "Użytkownik"),
+                publicNames.GetValueOrDefault(v.UserIntId),
                 CivicPointsCalculator.BasePoints + (referralCounts.GetValueOrDefault(v.UserIntId) * value))),
         ];
 

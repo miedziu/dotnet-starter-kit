@@ -179,6 +179,7 @@ public browse stays anonymous and write endpoints gate themselves.
 | PUT | `/profile/vote-visibility` | JWT (per-type vote visibility defaults) |
 | GET | `/proposals/{id}/voters` | anonymous (public voters only) |
 | PUT | `/profile/territory` | JWT (address change) |
+| GET | `/users/{userName}` | anonymous (public profile by handle: basic data, public votes listed, private votes only as counts, sentiment only as Like/Dislike totals; incomplete/erased handles 404) |
 | PUT | `/users/{userId}/reputation` | `Permissions.Civic.Users.ManageReputation` |
 | GET | `/chat/{kind}/{id}/messages` | anonymous |
 | POST | `/chat/{kind}/{id}/messages` | `Permissions.Civic.Chats.Post` |

@@ -35,8 +35,7 @@ public sealed class GetProposalPublicVotersQueryHandler(
                 on vote.UserIntId equals profile.Id into profiles
             from profile in profiles.DefaultIfEmpty()
             orderby vote.CreatedAtUtc
-            select new ProposalPublicVoterDto(
-                profile.UserName ?? profile.DisplayName ?? "Użytkownik"))
+            select new ProposalPublicVoterDto(profile.UserName))
             .ToListAsync(cancellationToken)
             .ConfigureAwait(false);
 

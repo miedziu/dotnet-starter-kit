@@ -12,11 +12,11 @@ public static class ListPendingProposalsEndpoint
     internal static RouteHandlerBuilder MapListPendingProposalsEndpoint(this IEndpointRouteBuilder endpoints)
     {
         return endpoints.MapGet("/proposals/pending",
-                (int pageNumber, int pageSize, IMediator mediator, CancellationToken ct) =>
+                (int? pageNumber, int? pageSize, IMediator mediator, CancellationToken ct) =>
                     mediator.Send(
                         new ListPendingProposalsQuery(
-                            pageNumber == 0 ? 1 : pageNumber,
-                            pageSize == 0 ? 20 : pageSize),
+                            pageNumber ?? 1,
+                            pageSize ?? 20),
                         ct))
             .WithName("ListPendingProposals")
             .WithSummary("List pending proposals for approval")

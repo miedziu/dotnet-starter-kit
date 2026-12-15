@@ -404,3 +404,61 @@ test("profile highlights the last stored referrer user, decrements once, and off
     await page.evaluate(() => localStorage.getItem("fsh.portal.pendingReferralHighlight")),
   ).toBe("4");
 });
+
+test("public user profile shows public votes and private-vote counts", async ({ page }) => {
+  await mockCivicApi(page);
+  await page.route("**/api/v1/civic/users/**", (route) =>
+    route.fulfill({
+      json: {
+        userName: "anna.k",
+        displayName: "Anna Kowalska",
+        createdAtUtc: "2026-01-01T00:00:00Z",
+        registrationCompletedAtUtc: "2026-01-02T00:00:00Z",
+        reputation: 7,
+        isModerator: false,
+        voivodeshipName: "Dolnośląskie",
+        districtName: "Bolesławiec",
+        communeName: "Bolesławiec",
+        electoralDistrictName: "Okręg wyborczy nr 1",
+        electoralDistrictCode: "PL-01",
+        candidateId: null,
+        candidateName: null,
+        proposalVotesTotal: 3,
+        proposalVotesPublic: 1,
+        proposalVotesPrivate: 2,
+        candidateVotesTotal: 1,
+        candidateVotesPublic: 1,
+        candidateVotesPrivate: 0,
+        sentimentLikes: 4,
+        sentimentDislikes: 1,
+        proposalVotes: [
+          {
+            proposalId: PROPOSAL.id,
+            title: PROPOSAL.title,
+            scopeLevel: "Country",
+            createdAtUtc: "2026-02-01T00:00:00Z",
+          },
+        ],
+        candidateVotes: [
+          {
+            candidateId: "33333333-3333-3333-3333-333333333333",
+            candidateName: "Anna Kowalska",
+            electionId: "2027-parliamentary",
+            points: 25,
+            isCounted: true,
+            createdAtUtc: "2026-02-02T00:00:00Z",
+          },
+        ],
+      },
+    }),
+  );
+
+  await page.goto("/uzytkownicy/anna.k");
+
+  await expect(page.getByRole("heading", { name: "Anna Kowalska" })).toBeVisible();
+  await expect(page.getByText("@anna.k")).toBeVisible();
+  await expect(page.getByText("Głosy publiczne: 1 · Głosy prywatne (tylko liczba): 2 · Wszystkie głosy: 3")).toBeVisible();
+  await expect(page.getByRole("link", { name: PROPOSAL.title })).toBeVisible();
+  await expect(page.getByText("Lubię (łącznie): 4")).toBeVisible();
+  await expect(page.getByText("Nie lubię (łącznie): 1")).toBeVisible();
+});

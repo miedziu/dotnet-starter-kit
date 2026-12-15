@@ -490,10 +490,19 @@ export function ProposalDetailPage() {
               <ul className="mt-2 flex flex-wrap gap-1.5">
                 {publicVoters.data.map((voter, index) => (
                   <li
-                    key={`${voter.name}-${index}`}
+                    key={`${voter.userName ?? "uzytkownik"}-${index}`}
                     className="rounded-full bg-[var(--color-primary-soft)] px-2.5 py-1 text-xs font-medium text-[var(--color-primary)]"
                   >
-                    {voter.name}
+                    {voter.userName ? (
+                      <Link
+                        to={`/uzytkownicy/${encodeURIComponent(voter.userName)}`}
+                        className="text-[var(--color-primary)] hover:underline"
+                      >
+                        {voter.userName}
+                      </Link>
+                    ) : (
+                      "Użytkownik"
+                    )}
                   </li>
                 ))}
               </ul>

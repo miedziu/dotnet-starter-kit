@@ -33,6 +33,7 @@ using FSH.Modules.Civic.Features.v1.Points.GetMyPoints;
 using FSH.Modules.Civic.Features.v1.Profiles;
 using FSH.Modules.Civic.Features.v1.Profiles.ChangeTerritory;
 using FSH.Modules.Civic.Features.v1.Profiles.GetMyCivicProfile;
+using FSH.Modules.Civic.Features.v1.Profiles.GetPublicUserProfile;
 using FSH.Modules.Civic.Features.v1.Profiles.SetReputation;
 using FSH.Modules.Civic.Features.v1.Profiles.SetVoteVisibilityDefaults;
 using FSH.Modules.Civic.Features.v1.Profiles.ExportMyData;
@@ -147,6 +148,7 @@ public sealed class CivicModule : IModule
         group.MapSetRegistrationTerritoryEndpoint();
         group.MapFinalizeRegistrationEndpoint();
         group.MapGetMyCivicProfileEndpoint();
+        group.MapGetPublicUserProfileEndpoint();
         group.MapChangeTerritoryEndpoint();
         group.MapSetVoteVisibilityDefaultsEndpoint();
         group.MapSetReputationEndpoint();

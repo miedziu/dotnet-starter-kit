@@ -189,7 +189,7 @@ export type ProposalVoteResult = {
 };
 
 export type ProposalPublicVoterDto = {
-  name: string;
+  userName?: string | null;
 };
 
 export type ProposalSearch = {
@@ -471,6 +471,57 @@ export async function getMyCivicProfile(): Promise<CivicProfileDto> {
   return apiFetch<CivicProfileDto>("/api/v1/civic/profile/me");
 }
 
+export type PublicProposalVoteDto = {
+  proposalId: string;
+  title: string;
+  scopeLevel: string;
+  createdAtUtc: string;
+};
+
+export type PublicCandidateVoteDto = {
+  candidateId: string;
+  candidateName: string;
+  electionId: string;
+  points: number;
+  isCounted: boolean;
+  createdAtUtc: string;
+};
+
+/** Public profile of a Registered user, by handle. Private votes appear only as counts. */
+export type PublicUserProfileDto = {
+  userName: string;
+  displayName?: string | null;
+  createdAtUtc: string;
+  registrationCompletedAtUtc?: string | null;
+  reputation: number;
+  isModerator: boolean;
+  voivodeshipName?: string | null;
+  districtName?: string | null;
+  communeName?: string | null;
+  electoralDistrictName?: string | null;
+  electoralDistrictCode?: string | null;
+  candidateId?: string | null;
+  candidateName?: string | null;
+  proposalVotesTotal: number;
+  proposalVotesPublic: number;
+  proposalVotesPrivate: number;
+  candidateVotesTotal: number;
+  candidateVotesPublic: number;
+  candidateVotesPrivate: number;
+  sentimentLikes: number;
+  sentimentDislikes: number;
+  proposalVotes?: PublicProposalVoteDto[];
+  candidateVotes?: PublicCandidateVoteDto[];
+};
+
+/** Public user profile by handle. Public — browsing needs no session. */
+export async function getPublicUserProfile(userName: string): Promise<PublicUserProfileDto> {
+  return apiFetch<PublicUserProfileDto>(
+    `/api/v1/civic/users/${encodeURIComponent(userName)}`,
+    { skipAuth: true },
+  );
+}
+
 /** Change the Registered user's territory (district moves are throttled). */
 export async function changeMyTerritory(input: {
   voivodeshipCode: number;
@@ -603,7 +654,7 @@ export type MyPointsDto = {
 };
 
 export type CandidatePublicVoterDto = {
-  name: string;
+  userName?: string | null;
   points: number;
 };
 
