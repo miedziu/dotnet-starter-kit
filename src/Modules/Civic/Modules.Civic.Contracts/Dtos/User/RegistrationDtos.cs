@@ -13,6 +13,13 @@ public sealed record RegistrationStartedDto(
     DateTime RefreshTokenExpiresAt);
 
 /// <summary>
+/// Result of starting Civic registration for an already signed-in external-auth
+/// user: only the opaque registration token for steps 2-3 (tokens already issued).
+/// </summary>
+/// <param name="RegistrationToken">Opaque single-use token carried in <c>X-Registration-Token</c>.</param>
+public sealed record ExternalRegistrationStartedDto(string RegistrationToken);
+
+/// <summary>
 /// Current state of the signed-in user's civic profile, including reputation
 /// (stored score in [-128, 127]), the never-resetting district-changing
 /// address-move count and block timer, and the negative-reputation

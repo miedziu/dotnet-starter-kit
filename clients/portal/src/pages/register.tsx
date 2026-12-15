@@ -1,14 +1,17 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, ArrowRight, Check, Loader2 } from "lucide-react";
 import {
   completeRegistration,
+  getMyCivicProfile,
   listCommunes,
   setRegistrationTerritory,
+  startExternalRegistration,
   startRegistration,
 } from "@/api/civic";
+import { useAuth } from "@/auth/use-auth";
 import { tokenStore } from "@/auth/token-store";
 import { getReferralUsernames, setPendingReferralHighlight } from "@/hooks/use-referral";
 import { ApiRequestError } from "@/lib/api-client";
@@ -37,6 +40,26 @@ export function RegisterPage() {
   const { t } = useTranslation("civic");
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+
+  const { isAuthenticated, user } = useAuth();
+  const [externalMode, setExternalMode] = useState(false);
+
+  // Signed-in users without a completed Civic profile arrived via external
+  // sign-in: their step 1 is only the document acceptance.
+  useEffect(() => {
+    if (!isAuthenticated) return;
+    let cancelled = false;
+    getMyCivicProfile()
+      .then((profile) => {
+        if (!cancelled && !profile.isRegistrationComplete) setExternalMode(true);
+      })
+      .catch(() => {
+        // Anonymous/error path keeps the regular wizard.
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [isAuthenticated]);
 
   const [step, setStep] = useState<(typeof STEPS)[number]>(1);
   const [registrationToken, setRegistrationToken] = useState("");
@@ -99,6 +122,20 @@ export function RegisterPage() {
     onError: (e) => setError(errorMessage(e, t("register.step1Error"))),
   });
 
+  const externalStep1 = useMutation({
+    mutationFn: () =>
+      startExternalRegistration({
+        termsAccepted: documentsAccepted,
+        privacyAccepted: documentsAccepted,
+      }),
+    onSuccess: (result) => {
+      setRegistrationToken(result.registrationToken);
+      setError(null);
+      setStep(2);
+    },
+    onError: (e) => setError(errorMessage(e, t("register.externalError"))),
+  });
+
   const step2 = useMutation({
     mutationFn: () =>
       setRegistrationTerritory(registrationToken, {
@@ -130,7 +167,7 @@ export function RegisterPage() {
     onError: (e) => setError(errorMessage(e, t("register.step3Error"))),
   });
 
-  const pending = step1.isPending || step2.isPending || step3.isPending;
+  const pending = step1.isPending || externalStep1.isPending || step2.isPending || step3.isPending;
 
   return (
     <div className="mx-auto w-full max-w-xl px-4 py-12 md:px-6">
@@ -174,7 +211,47 @@ export function RegisterPage() {
 
       <Card className="mt-4">
         <CardContent className="p-6">
-          {step === 1 ? (
+          {step === 1 && externalMode ? (
+            <form
+              className="space-y-4"
+              onSubmit={(event) => {
+                event.preventDefault();
+                setError(null);
+                externalStep1.mutate();
+              }}
+            >
+              <div>
+                <h2 className="text-sm font-medium">{t("register.externalTitle")}</h2>
+                <p className="mt-1 text-sm text-[var(--color-muted-foreground)]">
+                  {t("register.externalBody")}
+                </p>
+                {user?.email ? (
+                  <p className="mt-1 text-sm text-[var(--color-muted-foreground)]">{user.email}</p>
+                ) : null}
+              </div>
+              <label className="flex items-start gap-2 text-sm">
+                <input
+                  type="checkbox"
+                  className="mt-0.5"
+                  checked={documentsAccepted}
+                  onChange={(e) => setDocumentsAccepted(e.target.checked)}
+                  required
+                />
+                <span>
+                  {t("register.acceptDocumentsPre")}{" "}
+                  <Link to="/regulamin" className="font-medium text-[var(--color-primary)] hover:underline">
+                    {t("register.termsLink")}
+                  </Link>{" "}
+                  {t("register.and")}{" "}
+                  <Link to="/polityka-prywatnosci" className="font-medium text-[var(--color-primary)] hover:underline">
+                    {t("register.privacyLink")}
+                  </Link>
+                  .
+                </span>
+              </label>
+              <SubmitRow pending={pending} label={t("register.externalCta")} error={error} />
+            </form>
+          ) : step === 1 ? (
             <form
               className="space-y-4"
               onSubmit={(event) => {

@@ -57,6 +57,7 @@ using FSH.Modules.Civic.Features.v1.Proposals.SoftDeleteProposal;
 using FSH.Modules.Civic.Features.v1.Proposals.UpdateProposal;
 using FSH.Modules.Civic.Features.v1.Registration.CompleteRegistration;
 using FSH.Modules.Civic.Features.v1.Registration.SetRegistrationTerritory;
+using FSH.Modules.Civic.Features.v1.Registration.StartExternalRegistration;
 using FSH.Modules.Civic.Features.v1.Registration.StartRegistration;
 using FSH.Modules.Civic.Features.v1.Territories.GetCommuneByCode;
 using FSH.Modules.Civic.Features.v1.Territories.GetCommunesByDistrict;
@@ -145,6 +146,7 @@ public sealed class CivicModule : IModule
 
         // User concern.
         group.MapStartRegistrationEndpoint();
+        group.MapStartExternalRegistrationEndpoint();
         group.MapSetRegistrationTerritoryEndpoint();
         group.MapFinalizeRegistrationEndpoint();
         group.MapGetMyCivicProfileEndpoint();

@@ -31,6 +31,7 @@ function lazyNamed<T extends Record<string, unknown>, K extends keyof T>(
 }
 
 const UserProfilePage = lazyNamed(() => import("@/pages/user-profile"), "UserProfilePage");
+const OAuthCallbackPage = lazyNamed(() => import("@/pages/oauth-callback"), "OAuthCallbackPage");
 const LoginPage = lazyNamed(() => import("@/pages/login"), "LoginPage");
 const RegisterPage = lazyNamed(() => import("@/pages/register"), "RegisterPage");
 const ReferralPage = lazyNamed(() => import("@/pages/referral"), "ReferralPage");
@@ -79,6 +80,7 @@ export const router = createBrowserRouter([
       // the centered card, not the chrome.
       { path: "rejestracja", element: <SuspenseRoute><RegisterPage /></SuspenseRoute> },
       { path: "login", element: <SuspenseRoute><LoginPage /></SuspenseRoute> },
+      { path: "zaloguj-oauth", element: <SuspenseRoute><OAuthCallbackPage /></SuspenseRoute> },
       { path: "zapomniane-haslo", element: <SuspenseRoute><ForgotPasswordPage /></SuspenseRoute> },
       { path: "reset-hasla", element: <SuspenseRoute><ResetPasswordPage /></SuspenseRoute> },
       { path: "potwierdz-email", element: <SuspenseRoute><ConfirmEmailPage /></SuspenseRoute> },

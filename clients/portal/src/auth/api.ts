@@ -1,4 +1,5 @@
 import { ApiRequestError, apiFetch } from "@/lib/api-client";
+import { env } from "@/env";
 
 export type TokenResponse = {
   accessToken: string;
@@ -40,6 +41,21 @@ function problemCode(error: unknown): string | undefined {
   if (!(error instanceof ApiRequestError) || error.status !== 401) return undefined;
   const code = error.problem?.code;
   return typeof code === "string" ? code : undefined;
+}
+
+export type ExternalProvider = {
+  id: string;
+  displayName: string;
+};
+
+/** Configured external sign-in providers (empty until the API has credentials). */
+export function getExternalProviders() {
+  return apiFetch<ExternalProvider[]>("/api/v1/identity/auth/providers", { skipAuth: true });
+}
+
+/** Full-page redirect that starts an external sign-in; tokens return in the URL fragment. */
+export function externalLoginUrl(providerId: string, returnUrl: string): string {
+  return `${env.apiBase}/api/v1/identity/auth/login/${encodeURIComponent(providerId)}?returnUrl=${encodeURIComponent(returnUrl)}`;
 }
 
 /** The password was right, but the account has 2FA on and no code was sent. */

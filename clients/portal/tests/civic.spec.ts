@@ -462,3 +462,22 @@ test("public user profile shows public votes and private-vote counts", async ({ 
   await expect(page.getByText("Lubię (łącznie): 4")).toBeVisible();
   await expect(page.getByText("Nie lubię (łącznie): 1")).toBeVisible();
 });
+
+test("login page shows external provider buttons when the API configures them", async ({ page }) => {
+  await mockCivicApi(page);
+  await page.route("**/api/v1/identity/auth/providers", (route) =>
+    route.fulfill({
+      json: [
+        { id: "google", displayName: "Google" },
+        { id: "govpl", displayName: "mObywatel / login.gov.pl" },
+      ],
+    }),
+  );
+
+  await page.goto("/login");
+
+  await expect(page.getByRole("button", { name: "Kontynuuj przez Google" })).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Kontynuuj przez mObywatel / login.gov.pl" }),
+  ).toBeVisible();
+});

@@ -2,8 +2,14 @@ import { useState, type FormEvent } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { AlertCircle, ArrowRight, Eye, EyeOff, Loader2, TimerOff } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/auth/use-auth";
-import { isTwoFactorInvalidError, isTwoFactorRequiredError } from "@/auth/api";
+import {
+  externalLoginUrl,
+  getExternalProviders,
+  isTwoFactorInvalidError,
+  isTwoFactorRequiredError,
+} from "@/auth/api";
 import { consumeSignedOutReason } from "@/auth/inactivity";
 import { checkReferralHighlight } from "@/hooks/use-referral";
 import { Button } from "@/components/ui/button";
@@ -46,6 +52,13 @@ export function LoginPage() {
   // credentials move here (component memory only — never storage) so the code
   // step can repeat the call with them. Cleared on back, on success, and with
   // the component on unmount.
+  const providersQuery = useQuery({
+    queryKey: ["identity", "external-providers"],
+    queryFn: getExternalProviders,
+    retry: false,
+  });
+  const externalProviders = providersQuery.data ?? [];
+
   const [pending, setPending] = useState<Credentials | null>(null);
   const [code, setCode] = useState("");
   const [codeError, setCodeError] = useState<string | null>(null);
@@ -250,6 +263,32 @@ export function LoginPage() {
                 </Button>
               </div>
             </form>
+
+            {externalProviders.length > 0 ? (
+              <div className="mt-6">
+                <div className="flex items-center gap-3 text-xs text-[var(--color-muted-foreground)]">
+                  <span className="h-px flex-1 bg-[var(--color-border)]" aria-hidden />
+                  {t("login.orContinueWith")}
+                  <span className="h-px flex-1 bg-[var(--color-border)]" aria-hidden />
+                </div>
+                <div className="mt-4 space-y-2">
+                  {externalProviders.map((provider) => (
+                    <Button
+                      key={provider.id}
+                      type="button"
+                      variant="outline"
+                      className="h-11 w-full text-sm font-semibold"
+                      onClick={() => {
+                        const returnUrl = `${window.location.origin}/zaloguj-oauth`;
+                        window.location.href = externalLoginUrl(provider.id, returnUrl);
+                      }}
+                    >
+                      {t("login.continueWith", { provider: provider.displayName })}
+                    </Button>
+                  ))}
+                </div>
+              </div>
+            ) : null}
           </>
         )}
       </AuthShell>

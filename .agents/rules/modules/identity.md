@@ -34,6 +34,8 @@ These are the model for background loops: stay alive, log with context, never sw
 
 Login `POST /api/v1/identity/token/issue` (header `X-FSH-App` enforces the operator/tenant app boundary). Refresh `POST /api/v1/identity/token/refresh` cross-checks subject. Session rows are written best-effort during login — failures log a warning and login still succeeds. Admin can't demote/deactivate the last admin or the root-tenant seed admin (guards in `UserRoleService`/`UserStatusService`).
 
+External sign-in (Google/Facebook/GovPl OIDC via the `ExternalAuth` config section; a provider registers only with client credentials, secrets via env vars) — `GET /auth/providers`, `GET /auth/login/{provider}?returnUrl=…` (returnUrl origin must be in `ExternalAuth:AllowedReturnOrigins`), `GET /auth/callback` exchanges the external cookie for the standard token pair delivered in the URL fragment. Linking is by verified email only (`email_verified` required when present), 2FA users are refused (password+TOTP instead), and claims are built for the root tenant (single-tenant product). GovPl is the login.gov.pl national node OIDC slot — mObywatel federates through it; there is no direct mObywatel OAuth for third parties.
+
 ## Tests
 
 `Identity.Tests` is the largest unit suite. When asserting a forwarded `CancellationToken`, assert the specific token (see `testing.md`).

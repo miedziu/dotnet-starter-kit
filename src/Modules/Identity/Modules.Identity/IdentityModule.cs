@@ -20,6 +20,9 @@ using FSH.Modules.Identity.Features.v1.Groups.GetGroupMembers;
 using FSH.Modules.Identity.Features.v1.Groups.GetGroups;
 using FSH.Modules.Identity.Features.v1.Groups.RemoveUserFromGroup;
 using FSH.Modules.Identity.Features.v1.Groups.UpdateGroup;
+using FSH.Modules.Identity.Features.v1.ExternalAuth.ConfirmExternalLoginCallback;
+using FSH.Modules.Identity.Features.v1.ExternalAuth.GetExternalProviders;
+using FSH.Modules.Identity.Features.v1.ExternalAuth.StartExternalLogin;
 using FSH.Modules.Identity.Features.v1.Impersonation.EndImpersonation;
 using FSH.Modules.Identity.Features.v1.Impersonation.GetImpersonationGrants;
 using FSH.Modules.Identity.Features.v1.Impersonation.RevokeImpersonationGrant;
@@ -175,6 +178,8 @@ public class IdentityModule : IModule
         services.AddSingleton<IdentityMetrics>();
 
         services.ConfigureJwtAuth();
+        services.ConfigureExternalAuth(builder.Configuration);
+        services.AddScoped<ExternalAuthService>();
     }
 
     public void MapEndpoints(IEndpointRouteBuilder endpoints)
@@ -194,6 +199,11 @@ public class IdentityModule : IModule
         // tokens
         group.MapGenerateTokenEndpoint().AllowAnonymous().RequireRateLimiting("auth");
         group.MapRefreshTokenEndpoint().AllowAnonymous().RequireRateLimiting("auth");
+
+        // external sign-in (providers appear only when configured)
+        group.MapGetExternalProvidersEndpoint().AllowAnonymous();
+        group.MapStartExternalLoginEndpoint().AllowAnonymous();
+        group.MapConfirmExternalLoginCallbackEndpoint().AllowAnonymous().RequireRateLimiting("auth");
 
         // The outbox is dispatched by the framework's OutboxDispatcherHostedService (on by default), which now claims
         // rows with FOR UPDATE SKIP LOCKED so several instances can drain safely. This module still registers no

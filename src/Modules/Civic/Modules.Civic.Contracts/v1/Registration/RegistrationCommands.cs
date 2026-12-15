@@ -31,6 +31,18 @@ public sealed record StartRegistrationCommand(
     bool TermsAccepted = false,
     bool PrivacyAccepted = false) : ICommand<RegistrationStartedDto>;
 
+/// <summary>
+/// External-auth variant of step 1: the caller is already signed in through an
+/// external provider (Google/Facebook/GovPl), so no Identity account or
+/// password is created — only the Civic profile is started. Idempotent for an
+/// incomplete profile (returns the existing registration token).
+/// </summary>
+/// <param name="TermsAccepted">Must be true: acceptance of the current terms version is recorded (ADR-0008).</param>
+/// <param name="PrivacyAccepted">Must be true: acceptance of the current privacy-policy version is recorded (ADR-0008).</param>
+public sealed record StartExternalRegistrationCommand(
+    bool TermsAccepted = false,
+    bool PrivacyAccepted = false) : ICommand<ExternalRegistrationStartedDto>;
+
 /// <summary>Step 2: stores the chosen TERC unit and resolves the electoral district.</summary>
 public sealed record SetRegistrationTerritoryCommand(
     string RegistrationToken,

@@ -442,6 +442,21 @@ export async function startRegistration(input: {
   });
 }
 
+export type ExternalRegistrationStartedDto = {
+  registrationToken: string;
+};
+
+/** External-auth step 1: start Civic registration for an already signed-in user. */
+export async function startExternalRegistration(input: {
+  termsAccepted: boolean;
+  privacyAccepted: boolean;
+}): Promise<ExternalRegistrationStartedDto> {
+  return apiFetch<ExternalRegistrationStartedDto>("/api/v1/civic/registration/external-start", {
+    method: "POST",
+    body: JSON.stringify(input),
+  });
+}
+
 /** Step 2: store the chosen TERC unit. Needs the step-1 JWT + token. */
 export async function setRegistrationTerritory(
   registrationToken: string,
