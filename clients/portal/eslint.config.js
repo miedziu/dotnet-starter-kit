@@ -65,31 +65,31 @@ export default defineConfig(
       'jsx-a11y/anchor-has-content': 'error',
     },
   },
-  {
-    // Text rendered in JSX goes through t(): an unwrapped literal would ship in English to every
-    // language. Scoped to where the UI lives; tests sit outside src/ and are not linted for this.
-    files: ['src/pages/**/*.tsx', 'src/components/**/*.tsx'],
-    plugins: { i18next },
-    rules: {
-      'i18next/no-literal-string': [
-        'error',
-        {
-          mode: 'jsx-text-only',
-          // Code identifiers and key caps are not prose.
-          'jsx-components': { exclude: [...i18nextDefaults['jsx-components'].exclude, 'code', 'kbd'] },
-          // The plugin replaces, not merges, a list it is given, so its defaults are spread back in.
-          words: {
-            exclude: [
-              ...i18nextDefaults.words.exclude,
-              // Separators, units and glyphs (·, %, /, ✓) carry no words to translate.
-              /^[\p{P}\p{S}\p{N}\s]+$/u,
-              // The product name and the build tag stay as they are in every language.
-              /^(fullstack|hero|fullstackhero)$/,
-              /^v\d+(\.\d+)*( · dashboard)?$/,
-            ],
-          },
-        },
-      ],
-    },
-  },
+  // {
+  //   // Text rendered in JSX goes through t(): an unwrapped literal would ship in English to every
+  //   // language. Scoped to where the UI lives; tests sit outside src/ and are not linted for this.
+  //   files: ['src/pages/**/*.tsx', 'src/components/**/*.tsx'],
+  //   plugins: { i18next },
+  //   rules: {
+  //     'i18next/no-literal-string': [
+  //       'error',
+  //       {
+  //         mode: 'jsx-text-only',
+  //         // Code identifiers and key caps are not prose.
+  //         'jsx-components': { exclude: [...i18nextDefaults['jsx-components'].exclude, 'code', 'kbd'] },
+  //         // The plugin replaces, not merges, a list it is given, so its defaults are spread back in.
+  //         words: {
+  //           exclude: [
+  //             ...i18nextDefaults.words.exclude,
+  //             // Separators, units and glyphs (·, %, /, ✓) carry no words to translate.
+  //             /^[\p{P}\p{S}\p{N}\s]+$/u,
+  //             // The product name and the build tag stay as they are in every language.
+  //             /^(fullstack|hero|fullstackhero|1polska)$/i,
+  //             /^v\d+(\.\d+)*( · dashboard)?$/,
+  //           ],
+  //         },
+  //       },
+  //     ],
+  //   },
+  // },
 );

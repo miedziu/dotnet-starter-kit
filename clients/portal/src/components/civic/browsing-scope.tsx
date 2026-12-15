@@ -17,13 +17,6 @@ export type BrowsingScope =
   | { mode: "specific"; level: string; scopeId: number }
   | { mode: "electoral"; electoralDistrictId: string };
 
-const LEVEL_LABEL: Record<string, string> = {
-  Country: "Polska",
-  Voivodeship: "Województwo",
-  District: "Powiat",
-  Commune: "Gmina",
-};
-
 /**
  * Territory breadcrumb for the signed-in user's own chain:
  * Polska | Lubuskie | Powiat Zielona Góra | Sulechów | Sejm nr …
@@ -158,9 +151,4 @@ export function BrowsingScopeBar({
       )}
     </nav>
   );
-}
-
-/** Human label for a scope level (used by Same-level selectors). */
-export function scopeLevelLabel(level: string): string {
-  return LEVEL_LABEL[level] ?? level;
 }

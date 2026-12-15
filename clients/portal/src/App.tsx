@@ -10,7 +10,8 @@ import {
 } from "lucide-react";
 import { queryClient } from "@/lib/query-client";
 import { AuthProvider } from "@/auth/auth-context";
-import { ThemeProvider, useTheme } from "@/components/theme/theme-provider";
+import { ThemeProvider } from "@/components/theme/theme-provider";
+import { useTheme } from "@/components/theme/use-theme";
 import { router } from "@/routes";
 
 export function App() {

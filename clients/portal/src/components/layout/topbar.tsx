@@ -35,8 +35,8 @@ import { Avatar } from "@/components/ui/avatar";
 import { getMyProfileWithETag } from "@/api/identity";
 import { formatNumber } from "@/lib/list-helpers";
 import { useAuth } from "@/auth/use-auth";
-import { useSseStatus } from "@/sse/sse-context";
-import { useTheme } from "@/components/theme/theme-provider";
+import { useSseStatus } from "@/sse/sse-hooks";
+import { useTheme } from "@/components/theme/use-theme";
 import { cn } from "@/lib/cn";
 
 // ─────────────────────────────────────────────────────────────────────

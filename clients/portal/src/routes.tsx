@@ -1,12 +1,10 @@
-import { lazy, Suspense, type ComponentType } from "react";
+import { lazy, type ComponentType } from "react";
 import { createBrowserRouter, Navigate } from "react-router-dom";
-import { useTranslation } from "react-i18next";
 import { PublicShell } from "@/components/layout/public-shell";
 import { AppShell } from "@/components/layout/app-shell";
 import { ProtectedRoute } from "@/auth/protected-route";
 import { RouteError } from "@/components/route-error";
-import { Skeleton } from "@/components/ui/skeleton";
-import { cn } from "@/lib/cn";
+import { SuspenseRoute } from "@/components/route-fallback";
 import { loadNamespaces, type LazyNamespace } from "@/i18n";
 import { HomePage } from "@/pages/home";
 import { ElectoralDistrictsPage } from "@/pages/electoral-districts";
@@ -52,21 +50,6 @@ const ProfileSettings = lazyNamed(() => import("@/pages/settings/profile"), "Pro
 const SecuritySettings = lazyNamed(() => import("@/pages/settings/security"), "SecuritySettings", ["settings"]);
 const PrivacySettings = lazyNamed(() => import("@/pages/settings/privacy"), "PrivacySettings", ["settings"]);
 
-function RouteFallback() {
-  const { t } = useTranslation("common");
-  return (
-    <div className={cn("space-y-6 ")} role="status" aria-busy="true">
-      <span className="sr-only">{t("list.loading")}</span>
-      <Skeleton className="h-3 w-24" />
-      <Skeleton className="h-8 w-64" />
-      <Skeleton className="h-32 w-full rounded-[20px]" />
-    </div>
-  );
-}
-
-function withSuspense(node: React.ReactNode) {
-  return <Suspense fallback={<RouteFallback />}>{node}</Suspense>;
-}
 
 export const router = createBrowserRouter([
   {
@@ -74,18 +57,18 @@ export const router = createBrowserRouter([
     errorElement: <RouteError />,
     children: [
       { index: true, element: <HomePage /> },
-      { path: "rejony", element: withSuspense(<UnitsPage />) },
-      { path: "rejony/:kind/:code", element: withSuspense(<UnitDetailPage />) },
+      { path: "rejony", element: <SuspenseRoute><UnitsPage /></SuspenseRoute> },
+      { path: "rejony/:kind/:code", element: <SuspenseRoute><UnitDetailPage /></SuspenseRoute> },
       { path: "okregi-wyborcze", element: <ElectoralDistrictsPage /> },
       {
         path: "okregi-wyborcze/:electoralDistrictId",
-        element: withSuspense(<ElectoralDistrictDetailPage />),
+        element: <SuspenseRoute><ElectoralDistrictDetailPage /></SuspenseRoute>,
       },
       { path: "postulaty", element: <ProposalsPage /> },
       { path: "postulaty/:proposalId", element: <ProposalDetailPage /> },
       { path: "kandydaci", element: <CandidatesPage /> },
       { path: "kandydaci/:candidateId", element: <CandidateDetailPage /> },
-      { path: "uzytkownicy/:userName", element: withSuspense(<UserProfilePage />) },
+      { path: "uzytkownicy/:userName", element: <SuspenseRoute><UserProfilePage /></SuspenseRoute> },
       { path: "o-co-chodzi", element: <AboutPage /> },
       { path: "polityka-prywatnosci", element: <PrivacyPolicyPage /> },
       { path: "regulamin", element: <TermsPage /> },
@@ -94,19 +77,19 @@ export const router = createBrowserRouter([
       // confirmation) lives inside PublicShell too, so the main menu and
       // footer stay put on every public page — AuthShell only supplies
       // the centered card, not the chrome.
-      { path: "rejestracja", element: withSuspense(<RegisterPage />) },
-      { path: "login", element: withSuspense(<LoginPage />) },
-      { path: "zapomniane-haslo", element: withSuspense(<ForgotPasswordPage />) },
-      { path: "reset-hasla", element: withSuspense(<ResetPasswordPage />) },
-      { path: "potwierdz-email", element: withSuspense(<ConfirmEmailPage />) },
-      { path: "*", element: withSuspense(<NotFoundPage />) },
+      { path: "rejestracja", element: <SuspenseRoute><RegisterPage /></SuspenseRoute> },
+      { path: "login", element: <SuspenseRoute><LoginPage /></SuspenseRoute> },
+      { path: "zapomniane-haslo", element: <SuspenseRoute><ForgotPasswordPage /></SuspenseRoute> },
+      { path: "reset-hasla", element: <SuspenseRoute><ResetPasswordPage /></SuspenseRoute> },
+      { path: "potwierdz-email", element: <SuspenseRoute><ConfirmEmailPage /></SuspenseRoute> },
+      { path: "*", element: <SuspenseRoute><NotFoundPage /></SuspenseRoute> },
     ],
   },
   {
     // Referral entry point only records the referrer and forwards to
     // /rejestracja (renders null) — no visible page, so no chrome needed.
     path: "/r/:username",
-    element: withSuspense(<ReferralPage />),
+    element: <SuspenseRoute><ReferralPage /></SuspenseRoute>,
     errorElement: <RouteError />,
   },
   {
@@ -119,15 +102,15 @@ export const router = createBrowserRouter([
         element: <AppShell />,
         errorElement: <RouteError />,
         children: [
-          { path: "konto", element: withSuspense(<AppHomePage />) },
+          { path: "konto", element: <SuspenseRoute><AppHomePage /></SuspenseRoute> },
           {
             path: "ustawienia",
-            element: withSuspense(<SettingsLayout />),
+            element: <SuspenseRoute><SettingsLayout /></SuspenseRoute>,
             children: [
               { index: true, element: <Navigate to="profil" replace /> },
-              { path: "profil", element: withSuspense(<ProfileSettings />) },
-              { path: "bezpieczenstwo", element: withSuspense(<SecuritySettings />) },
-              { path: "prywatnosc", element: withSuspense(<PrivacySettings />) },
+              { path: "profil", element: <SuspenseRoute><ProfileSettings /></SuspenseRoute> },
+              { path: "bezpieczenstwo", element: <SuspenseRoute><SecuritySettings /></SuspenseRoute> },
+              { path: "prywatnosc", element: <SuspenseRoute><PrivacySettings /></SuspenseRoute> },
             ],
           },
         ],

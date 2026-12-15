@@ -232,11 +232,12 @@ export function ProposalsPage() {
                   className="h-28 rounded-md border border-[var(--color-input)] bg-[var(--color-card)] px-3 py-2 text-sm"
                 />
               </label>
-              <label className="grid gap-1 text-sm">
+              <label className="grid gap-1 text-sm" htmlFor="proposal-create-tags">
                 <span className="text-[var(--color-muted-foreground)]">
                   Etykiety (po przecinku)
                 </span>
                 <Input
+                  id="proposal-create-tags"
                   name="tags"
                   placeholder="np. drogi, oświetlenie"
                   aria-label="Etykiety (po przecinku)"

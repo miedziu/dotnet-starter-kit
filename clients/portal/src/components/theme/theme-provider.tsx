@@ -1,23 +1,16 @@
 import {
-  createContext,
   useCallback,
-  useContext,
   useEffect,
   useMemo,
   useState,
   type ReactNode,
 } from "react";
-
-export type ThemeMode = "light" | "dark" | "system";
-type ResolvedTheme = "light" | "dark";
-
-type ThemeContextValue = {
-  mode: ThemeMode;
-  resolved: ResolvedTheme;
-  setMode: (mode: ThemeMode) => void;
-};
-
-const ThemeContext = createContext<ThemeContextValue | null>(null);
+import {
+  ThemeContext,
+  type ResolvedTheme,
+  type ThemeContextValue,
+  type ThemeMode,
+} from "@/components/theme/theme-context";
 const THEME_STORAGE_KEY = "fsh.theme";
 // Settings removed with the appearance page — clear leftovers once so stale
 // accent/font classes from older visits cannot leak into the fixed theme.
@@ -94,10 +87,4 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   );
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
-}
-
-export function useTheme() {
-  const ctx = useContext(ThemeContext);
-  if (!ctx) throw new Error("useTheme must be used within ThemeProvider");
-  return ctx;
 }

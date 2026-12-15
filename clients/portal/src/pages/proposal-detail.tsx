@@ -340,11 +340,12 @@ export function ProposalDetailPage() {
                   className="h-32 w-full rounded-md border border-[var(--color-input)] bg-[var(--color-card)] px-3 py-2 text-sm"
                 />
               </label>
-              <label className="grid gap-1 text-sm">
+              <label className="grid gap-1 text-sm" htmlFor="proposal-edit-tags">
                 <span className="text-[var(--color-muted-foreground)]">
                   Etykiety (po przecinku)
                 </span>
                 <Input
+                  id="proposal-edit-tags"
                   name="tags"
                   defaultValue={(d.tags ?? []).join(", ")}
                   aria-label="Etykiety (po przecinku)"
