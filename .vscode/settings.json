@@ -19,7 +19,7 @@
         "**/.[!v]*": true, // exclude all dotfiles except .vscode
         //"**/*.json": true,
         "**/global.json": true,
-        "**/*.md": true, //
+        //"**/*.md": true, //
         "**/*.min.*": true,
         ".vscode/l*": true,
         ".vscode/t*": true,
