@@ -22,7 +22,7 @@ public sealed class CivicUserProfile : BaseEntity<int>, IGlobalEntity
     public const int ModeratorReputationThreshold = 20;
 
     /// <summary>Current version of the terms / privacy policy recorded at registration (ADR-0008).</summary>
-    public const string CurrentDocumentVersion = "1.0";
+    public const string CurrentTermsAndPrivacyVersion = "1.0";
 
     /// <summary>Days between an erasure request and its completion (ADR-0008).</summary>
     public const int ErasureGraceDays = 30;
@@ -77,11 +77,12 @@ public sealed class CivicUserProfile : BaseEntity<int>, IGlobalEntity
     /// <summary>Date of the last district-changing address move; all waits run from here.</summary>
     public DateTime? LastAddressChangeDateUtc { get; private set; }
 
-    /// <summary>Terms version accepted at registration, if any (pre-ADR-0008 accounts have none).</summary>
-    public string? TermsVersion { get; private set; }
-
-    /// <summary>Privacy-policy version accepted at registration, if any.</summary>
-    public string? PrivacyVersion { get; private set; }
+    /// <summary>
+    /// Joint version of the terms and privacy policy accepted at registration,
+    /// if any (pre-ADR-0008 accounts have none). One version covers both
+    /// documents and is bumped whenever either of them changes.
+    /// </summary>
+    public string? TermsAndPrivacyVersion { get; private set; }
 
     /// <summary>When the current documents were accepted at registration.</summary>
     public DateTime? DocumentsAcceptedAtUtc { get; private set; }
@@ -105,21 +106,19 @@ public sealed class CivicUserProfile : BaseEntity<int>, IGlobalEntity
         string registrationToken,
         DateTime expiresAtUtc,
         bool requiredNameFilled = false,
-        string? termsVersion = null,
-        string? privacyVersion = null)
+        string? termsAndPrivacyVersion = null)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(userIntId);
         ArgumentException.ThrowIfNullOrWhiteSpace(registrationToken);
 
-        bool accepted = termsVersion is not null && privacyVersion is not null;
+        bool accepted = termsAndPrivacyVersion is not null;
         return new CivicUserProfile
         {
             Id = userIntId,
             RegistrationToken = registrationToken,
             RegistrationTokenExpiresAtUtc = expiresAtUtc,
             Reputation = requiredNameFilled ? MinimumReputation : (sbyte)1,
-            TermsVersion = termsVersion,
-            PrivacyVersion = privacyVersion,
+            TermsAndPrivacyVersion = termsAndPrivacyVersion,
             DocumentsAcceptedAtUtc = accepted ? DateTime.UtcNow : null,
             CreatedAtUtc = DateTime.UtcNow,
         };

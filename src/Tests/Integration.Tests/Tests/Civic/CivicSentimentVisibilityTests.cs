@@ -131,8 +131,7 @@ public sealed class CivicSentimentVisibilityTests
                 confirmPassword = "Test@1234!",
                 phoneNumber = (string?)null,
                 referralUserNames = (string[]?)null,
-                termsAccepted = true,
-                privacyAccepted = true,
+                termsAndPrivacyAccepted = true,
             });
         step1Response.StatusCode.ShouldBe(
             HttpStatusCode.OK,

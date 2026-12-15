@@ -14,8 +14,7 @@ public sealed record StartRegistrationRequest(
     string? PhoneNumber,
     string[]? ReferralUserNames,
     string? RequiredName = null,
-    bool TermsAccepted = false,
-    bool PrivacyAccepted = false);
+    bool TermsAndPrivacyAccepted = false);
 
 /// <summary>Anonymous registration step 1: creates the account and signs in.</summary>
 public static class StartRegistrationEndpoint
@@ -34,8 +33,7 @@ public static class StartRegistrationEndpoint
                         request.ReferralUserNames,
                         origin,
                         request.RequiredName,
-                        request.TermsAccepted,
-                        request.PrivacyAccepted);
+                        request.TermsAndPrivacyAccepted);
 
                     return Results.Ok(await mediator.Send(command, ct));
                 })

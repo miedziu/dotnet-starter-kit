@@ -8,8 +8,7 @@ namespace FSH.Modules.Civic.Features.v1.Registration.StartExternalRegistration;
 
 /// <summary>Body for external registration start.</summary>
 public sealed record StartExternalRegistrationRequest(
-    bool TermsAccepted = false,
-    bool PrivacyAccepted = false);
+    bool TermsAndPrivacyAccepted = false);
 
 /// <summary>Starts Civic registration for a signed-in external-auth user.</summary>
 public static class StartExternalRegistrationEndpoint
@@ -20,8 +19,7 @@ public static class StartExternalRegistrationEndpoint
                 async (StartExternalRegistrationRequest request, IMediator mediator, CancellationToken ct) =>
                 {
                     var command = new StartExternalRegistrationCommand(
-                        request.TermsAccepted,
-                        request.PrivacyAccepted);
+                        request.TermsAndPrivacyAccepted);
                     return Results.Ok(await mediator.Send(command, ct));
                 })
             .WithName("StartExternalRegistration")

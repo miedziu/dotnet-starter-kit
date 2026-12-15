@@ -110,8 +110,7 @@ public sealed class CivicRegistrationReferralTests
                 confirmPassword = "Test@1234!",
                 phoneNumber = (string?)null,
                 referralUserNames,
-                termsAccepted = true,
-                privacyAccepted = true,
+                termsAndPrivacyAccepted = true,
             });
         step1Response.StatusCode.ShouldBe(
             HttpStatusCode.OK,

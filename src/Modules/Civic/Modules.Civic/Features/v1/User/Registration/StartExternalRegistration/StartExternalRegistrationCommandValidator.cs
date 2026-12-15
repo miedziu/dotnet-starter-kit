@@ -7,11 +7,8 @@ public sealed class StartExternalRegistrationCommandValidator : AbstractValidato
 {
     public StartExternalRegistrationCommandValidator()
     {
-        RuleFor(x => x.TermsAccepted)
+        RuleFor(x => x.TermsAndPrivacyAccepted)
             .Equal(true)
-            .WithMessage("Musisz zaakceptować regulamin, aby założyć konto.");
-        RuleFor(x => x.PrivacyAccepted)
-            .Equal(true)
-            .WithMessage("Musisz zaakceptować politykę prywatności, aby założyć konto.");
+            .WithMessage("Musisz zaakceptować regulamin i politykę prywatności, aby założyć konto.");
     }
 }

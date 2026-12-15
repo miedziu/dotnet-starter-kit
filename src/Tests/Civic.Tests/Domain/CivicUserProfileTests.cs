@@ -49,11 +49,9 @@ public sealed class CivicUserProfileTests
     {
         var profile = CivicUserProfile.StartRegistration(
             UserIntId, "token", DateTime.UtcNow.AddHours(1),
-            termsVersion: CivicUserProfile.CurrentDocumentVersion,
-            privacyVersion: CivicUserProfile.CurrentDocumentVersion);
+            termsAndPrivacyVersion: CivicUserProfile.CurrentTermsAndPrivacyVersion);
 
-        profile.TermsVersion.ShouldBe(CivicUserProfile.CurrentDocumentVersion);
-        profile.PrivacyVersion.ShouldBe(CivicUserProfile.CurrentDocumentVersion);
+        profile.TermsAndPrivacyVersion.ShouldBe(CivicUserProfile.CurrentTermsAndPrivacyVersion);
         profile.DocumentsAcceptedAtUtc.ShouldNotBeNull();
     }
 

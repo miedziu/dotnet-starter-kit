@@ -250,10 +250,6 @@ namespace FSH.Starter.Migrations.PostgreSQL.Civic
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
 
-                    b.Property<string>("PrivacyVersion")
-                        .HasMaxLength(50)
-                        .HasColumnType("character varying(50)");
-
                     b.Property<bool>("ProposalVotesPublicByDefault")
                         .HasColumnType("boolean");
 
@@ -270,7 +266,7 @@ namespace FSH.Starter.Migrations.PostgreSQL.Civic
                     b.Property<short>("Reputation")
                         .HasColumnType("smallint");
 
-                    b.Property<string>("TermsVersion")
+                    b.Property<string>("TermsAndPrivacyVersion")
                         .HasMaxLength(50)
                         .HasColumnType("character varying(50)");
 

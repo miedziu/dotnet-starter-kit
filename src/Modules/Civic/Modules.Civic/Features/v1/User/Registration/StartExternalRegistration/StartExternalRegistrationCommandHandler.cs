@@ -81,8 +81,7 @@ public sealed class StartExternalRegistrationCommandHandler(
             token,
             DateTime.UtcNow.Add(TokenLifetime),
             requiredNameFilled: false,
-            termsVersion: command.TermsAccepted ? CivicUserProfile.CurrentDocumentVersion : null,
-            privacyVersion: command.PrivacyAccepted ? CivicUserProfile.CurrentDocumentVersion : null);
+            termsAndPrivacyVersion: command.TermsAndPrivacyAccepted ? CivicUserProfile.CurrentTermsAndPrivacyVersion : null);
 
         dbContext.UserProfiles.Add(profile);
         await dbContext.SaveChangesAsync(cancellationToken).ConfigureAwait(false);

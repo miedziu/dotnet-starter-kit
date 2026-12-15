@@ -70,7 +70,7 @@ export function RegisterPage() {
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [phone, setPhone] = useState("");
-  const [documentsAccepted, setDocumentsAccepted] = useState(false);
+  const [termsAndPrivacyAccepted, setTermsAndPrivacyAccepted] = useState(false);
   // RequiredName: a hidden field real users never see or fill. Bots that do fill
   // it get reputation -128 on their new profile.
   const [requiredName, setRequiredName] = useState("");
@@ -110,8 +110,7 @@ export function RegisterPage() {
         phoneNumber: phone.trim() || null,
         referralUsernames: storedReferralUsernames.length > 0 ? storedReferralUsernames : null,
         requiredName,
-        termsAccepted: documentsAccepted,
-        privacyAccepted: documentsAccepted,
+        termsAndPrivacyAccepted,
       }),
     onSuccess: (result) => {
       tokenStore.setTokens(result.accessToken, result.refreshToken);
@@ -125,8 +124,7 @@ export function RegisterPage() {
   const externalStep1 = useMutation({
     mutationFn: () =>
       startExternalRegistration({
-        termsAccepted: documentsAccepted,
-        privacyAccepted: documentsAccepted,
+        termsAndPrivacyAccepted,
       }),
     onSuccess: (result) => {
       setRegistrationToken(result.registrationToken);
@@ -233,8 +231,8 @@ export function RegisterPage() {
                 <input
                   type="checkbox"
                   className="mt-0.5"
-                  checked={documentsAccepted}
-                  onChange={(e) => setDocumentsAccepted(e.target.checked)}
+                  checked={termsAndPrivacyAccepted}
+                  onChange={(e) => setTermsAndPrivacyAccepted(e.target.checked)}
                   required
                 />
                 <span>
@@ -328,8 +326,8 @@ export function RegisterPage() {
                 <input
                   type="checkbox"
                   className="mt-0.5"
-                  checked={documentsAccepted}
-                  onChange={(e) => setDocumentsAccepted(e.target.checked)}
+                  checked={termsAndPrivacyAccepted}
+                  onChange={(e) => setTermsAndPrivacyAccepted(e.target.checked)}
                   required
                 />
                 <span>

@@ -18,8 +18,7 @@ namespace FSH.Modules.Civic.Contracts.v1.Registration;
 /// </param>
 /// <param name="Origin">Request origin, used to build the email-confirmation link.</param>
 /// <param name="RequiredName">Hidden form field real users leave empty; filling it marks a bot-like registration (reputation -128).</param>
-/// <param name="TermsAccepted">Must be true: acceptance of the current terms version is recorded (ADR-0008).</param>
-/// <param name="PrivacyAccepted">Must be true: acceptance of the current privacy-policy version is recorded (ADR-0008).</param>
+/// <param name="TermsAndPrivacyAccepted">Must be true: acceptance of the current terms and privacy-policy versions is recorded (ADR-0008).</param>
 public sealed record StartRegistrationCommand(
     string Email,
     string Password,
@@ -28,8 +27,7 @@ public sealed record StartRegistrationCommand(
     string[]? ReferralUserNames,
     string Origin,
     string? RequiredName = null,
-    bool TermsAccepted = false,
-    bool PrivacyAccepted = false) : ICommand<RegistrationStartedDto>;
+    bool TermsAndPrivacyAccepted = false) : ICommand<RegistrationStartedDto>;
 
 /// <summary>
 /// External-auth variant of step 1: the caller is already signed in through an
@@ -37,11 +35,9 @@ public sealed record StartRegistrationCommand(
 /// password is created — only the Civic profile is started. Idempotent for an
 /// incomplete profile (returns the existing registration token).
 /// </summary>
-/// <param name="TermsAccepted">Must be true: acceptance of the current terms version is recorded (ADR-0008).</param>
-/// <param name="PrivacyAccepted">Must be true: acceptance of the current privacy-policy version is recorded (ADR-0008).</param>
+/// <param name="TermsAndPrivacyAccepted">Must be true: acceptance of the current terms and privacy-policy versions is recorded (ADR-0008).</param>
 public sealed record StartExternalRegistrationCommand(
-    bool TermsAccepted = false,
-    bool PrivacyAccepted = false) : ICommand<ExternalRegistrationStartedDto>;
+    bool TermsAndPrivacyAccepted = false) : ICommand<ExternalRegistrationStartedDto>;
 
 /// <summary>Step 2: stores the chosen TERC unit and resolves the electoral district.</summary>
 public sealed record SetRegistrationTerritoryCommand(

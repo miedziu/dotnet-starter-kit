@@ -432,8 +432,7 @@ export async function startRegistration(input: {
   phoneNumber?: string | null;
   referralUsernames?: string[] | null;
   requiredName?: string | null;
-  termsAccepted: boolean;
-  privacyAccepted: boolean;
+  termsAndPrivacyAccepted: boolean;
 }): Promise<RegistrationStartedDto> {
   return apiFetch<RegistrationStartedDto>("/api/v1/civic/registration/step1", {
     method: "POST",
@@ -448,8 +447,7 @@ export type ExternalRegistrationStartedDto = {
 
 /** External-auth step 1: start Civic registration for an already signed-in user. */
 export async function startExternalRegistration(input: {
-  termsAccepted: boolean;
-  privacyAccepted: boolean;
+  termsAndPrivacyAccepted: boolean;
 }): Promise<ExternalRegistrationStartedDto> {
   return apiFetch<ExternalRegistrationStartedDto>("/api/v1/civic/registration/external-start", {
     method: "POST",

@@ -14,16 +14,12 @@ public sealed class StartRegistrationCommandValidatorTests
         null,
         referralUserNames,
         "https://localhost:5175",
-        TermsAccepted: true,
-        PrivacyAccepted: true);
+        TermsAndPrivacyAccepted: true);
 
-    [Theory]
-    [InlineData(false, true)]
-    [InlineData(true, false)]
-    [InlineData(false, false)]
-    public void Should_Fail_When_Document_Acceptance_Missing(bool terms, bool privacy)
+    [Fact]
+    public void Should_Fail_When_Document_Acceptance_Missing()
     {
-        var result = _sut.Validate(Command(null) with { TermsAccepted = terms, PrivacyAccepted = privacy });
+        var result = _sut.Validate(Command(null) with { TermsAndPrivacyAccepted = false });
 
         result.IsValid.ShouldBeFalse();
     }
