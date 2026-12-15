@@ -13,33 +13,55 @@ import { t } from "@/locales/pl";
  * pair in the URL fragment (never sent to a server). New external users land
  * in the registration wizard to finish their Civic profile.
  */
+type HashParams = {
+  errorCode: string | null;
+  accessToken: string | null;
+  refreshToken: string | null;
+};
+
+function parseHashParams(): HashParams {
+  const params = new URLSearchParams(window.location.hash.slice(1));
+  const error = params.get("error");
+  const accessToken = params.get("accessToken");
+  const refreshToken = params.get("refreshToken");
+  return {
+    errorCode: error || !accessToken || !refreshToken ? (error ?? "external_login_failed") : null,
+    accessToken,
+    refreshToken,
+  };
+}
+
 export function OAuthCallbackPage() {
   const navigate = useNavigate();
-  const [errorCode, setErrorCode] = useState<string | null>(null);
+  // Capture the fragment once, on first render. Deriving the error (instead
+  // of setState in an effect) avoids a cascading render, and reusing the
+  // captured tokens keeps a StrictMode double-effect from re-reading the
+  // hash after it has been stripped below and reporting a false failure.
+  const [hash] = useState(parseHashParams);
+  const errorCode = hash.errorCode;
 
   useEffect(() => {
-    const params = new URLSearchParams(window.location.hash.slice(1));
-    const error = params.get("error");
-    const accessToken = params.get("accessToken");
-    const refreshToken = params.get("refreshToken");
-
-    if (error || !accessToken || !refreshToken) {
-      setErrorCode(error ?? "external_login_failed");
-      return;
-    }
+    if (errorCode || !hash.accessToken || !hash.refreshToken) return;
 
     tokenStore.setTenant(env.defaultTenant);
-    tokenStore.setTokens(accessToken, refreshToken);
+    tokenStore.setTokens(hash.accessToken, hash.refreshToken);
     window.history.replaceState(null, "", window.location.pathname);
 
+    let cancelled = false;
     getMyCivicProfile()
       .then((profile) => {
-        navigate(profile.isRegistrationComplete ? "/konto" : "/rejestracja", { replace: true });
+        if (!cancelled) {
+          navigate(profile.isRegistrationComplete ? "/konto" : "/rejestracja", { replace: true });
+        }
       })
       .catch(() => {
-        navigate("/konto", { replace: true });
+        if (!cancelled) navigate("/konto", { replace: true });
       });
-  }, [navigate]);
+
+    return () => {
+      cancelled = true;
+    };
+  }, [navigate, errorCode, hash]);
 
   if (errorCode) {
     return (
