@@ -51,9 +51,12 @@ public sealed class GetCandidateSupportQueryHandler(
             .GetReferralPointValueAsync(dbContext, cancellationToken)
             .ConfigureAwait(false);
 
+        // EXISTS join instead of a voter-id IN list: the parameter list
+        // would grow with every supporter and defeat index usage.
         Dictionary<int, int> referralCounts = await dbContext.Referrals
             .AsNoTracking()
-            .Where(r => voterIntIds.Contains(r.ReferrerUserIntId))
+            .Where(r => dbContext.CandidateVotes.Any(v =>
+                v.CandidateId == query.CandidateId && v.UserIntId == r.ReferrerUserIntId))
             .GroupBy(r => r.ReferrerUserIntId)
             .Select(g => new { UserIntId = g.Key, Count = g.Count() })
             .ToDictionaryAsync(x => x.UserIntId, x => x.Count, cancellationToken)
@@ -71,23 +74,24 @@ public sealed class GetCandidateSupportQueryHandler(
                 .ResolveAsync(currentUser.GetUserId(), cancellationToken)
                 .ConfigureAwait(false);
 
-            if (currentIntId is not null && voterIntIds.Contains(currentIntId.Value))
+            // One voter per candidate per election (PK), so indexing the
+            // projected rows by user id is safe and avoids linear scans.
+            Dictionary<int, bool> voteByUser = voteRows.ToDictionary(v => v.UserIntId, v => v.IsPublic);
+            if (currentIntId is not null && voteByUser.TryGetValue(currentIntId.Value, out bool isPublic))
             {
                 myContribution = CivicPointsCalculator.BasePoints +
                     (referralCounts.GetValueOrDefault(currentIntId.Value) * value);
-                myVoteIsPublic = voteRows
-                    .First(v => v.UserIntId == currentIntId.Value)
-                    .IsPublic;
+                myVoteIsPublic = isPublic;
             }
         }
 
         var publicRows = voteRows.Where(v => v.IsPublic).ToList();
-        List<int> publicVoterIntIds = [.. publicRows.Select(v => v.UserIntId)];
         Dictionary<int, string?> publicNames = publicRows.Count == 0
             ? []
             : (await dbContext.UserProfiles
                 .AsNoTracking()
-                .Where(p => publicVoterIntIds.Contains(p.Id))
+                .Where(p => dbContext.CandidateVotes.Any(v =>
+                    v.CandidateId == query.CandidateId && v.IsPublic && v.UserIntId == p.Id))
                 .Select(p => new { p.Id, p.UserName })
                 .ToListAsync(cancellationToken)
                 .ConfigureAwait(false))

@@ -49,6 +49,8 @@ public sealed class CivicDbContext : BaseDbContext
 
     public DbSet<ReferralPointVote> ReferralPointVotes => Set<ReferralPointVote>();
 
+    public DbSet<CivicSetting> CivicSettings => Set<CivicSetting>();
+
     public DbSet<CandidateVote> CandidateVotes => Set<CandidateVote>();
 
     public DbSet<Tag> Tags => Set<Tag>();

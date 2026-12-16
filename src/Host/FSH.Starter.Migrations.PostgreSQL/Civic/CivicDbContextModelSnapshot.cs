@@ -197,6 +197,20 @@ namespace FSH.Starter.Migrations.PostgreSQL.Civic
                     b.ToTable("Referrals", "civic");
                 });
 
+            modelBuilder.Entity("FSH.Modules.Civic.Domain.CivicSetting", b =>
+                {
+                    b.Property<string>("Key")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("Value")
+                        .HasColumnType("text");
+
+                    b.HasKey("Key");
+
+                    b.ToTable("CivicSettings", "civic");
+                });
+
             modelBuilder.Entity("FSH.Modules.Civic.Domain.CivicUserProfile", b =>
                 {
                     b.Property<int>("Id")

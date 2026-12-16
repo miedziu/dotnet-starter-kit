@@ -1,41 +1,116 @@
+using System.Globalization;
 using FSH.Modules.Civic.Contracts.Dtos;
 using FSH.Modules.Civic.Data;
 using FSH.Modules.Civic.Domain;
 using FSH.Modules.Civic.Features.v1.Candidates;
 using FSH.Modules.Civic.Features.v1.Profiles;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 
 namespace FSH.Modules.Civic.Features.v1.Points;
 
 /// <summary>
-/// Derives the referral point value and every user's balance. Nothing is
-/// snapshotted: changing the referral value immediately rescales earned
-/// points and therefore CandidateVote weights. A Registered user also holds
-/// <see cref="BasePoints"/> granted on completing registration.
+/// Derives the referral point value and every user's balance. The rounded
+/// average referral value is stored in CivicSettings under
+/// <see cref="CivicSetting.ReferralAverageValueKey"/> and refreshed once a
+/// day by a Hangfire job; readers parse it defensively (missing, malformed,
+/// or out-of-range values fall back to the clamped minimum with a warning)
+/// and never recalculate it themselves. The vote count is always counted
+/// live. A Registered user also holds <see cref="BasePoints"/> granted on
+/// completing registration.
 /// </summary>
 internal static class CivicPointsCalculator
 {
     public const int BasePoints = 5;
 
+    /// <summary>
+    /// The current referral point value as stored in CivicSettings by the
+    /// daily job (already threshold-gated, rounded, and clamped there).
+    /// Missing or malformed values fall back to the minimum with a warning;
+    /// this reader never recalculates or writes.
+    /// </summary>
     public static async Task<int> GetReferralPointValueAsync(
         CivicDbContext dbContext,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        ILogger? logger = null)
     {
-        (_, int value) = await GetReferralSnapshotAsync(dbContext, cancellationToken)
+        string? raw = await dbContext.CivicSettings
+            .AsNoTracking()
+            .Where(s => s.Key == CivicSetting.ReferralAverageValueKey)
+            .Select(s => s.Value)
+            .FirstOrDefaultAsync(cancellationToken)
             .ConfigureAwait(false);
-        return value;
+
+        if (raw is null)
+        {
+            logger?.LogWarning(
+                "[Civic] referral average setting {Key} is missing or empty; using {Default}.",
+                CivicSetting.ReferralAverageValueKey,
+                ReferralPointVote.MinimumValue);
+            return ReferralPointVote.MinimumValue;
+        }
+
+        if (!int.TryParse(raw, NumberStyles.Integer, CultureInfo.InvariantCulture, out int parsed))
+        {
+            logger?.LogWarning(
+                "[Civic] referral average setting {Key} has invalid value {RawValue}; using {Default}.",
+                CivicSetting.ReferralAverageValueKey,
+                raw,
+                ReferralPointVote.MinimumValue);
+            return ReferralPointVote.MinimumValue;
+        }
+
+        int clamped = Math.Clamp(parsed, ReferralPointVote.MinimumValue, ReferralPointVote.MaximumValue);
+        if (clamped != parsed)
+        {
+            logger?.LogWarning(
+                "[Civic] referral average setting {Key} value {RawValue} is out of range; clamped to {Clamped}.",
+                CivicSetting.ReferralAverageValueKey,
+                parsed,
+                clamped);
+        }
+
+        return clamped;
     }
 
     /// <summary>
-    /// Vote count and derived referral value from a single aggregate query.
+    /// Live vote count together with the current referral point value. The
+    /// value is the daily-stored one (already threshold-gated and clamped by
+    /// <see cref="RecalculateStoredAverageAsync"/>); only the count is live.
     /// Callers that also display the vote count (e.g. MyPoints) must use this
     /// instead of counting a second time.
     /// </summary>
     internal static async Task<(int VoteCount, int Value)> GetReferralSnapshotAsync(
         CivicDbContext dbContext,
+        CancellationToken cancellationToken,
+        ILogger? logger = null)
+    {
+        ArgumentNullException.ThrowIfNull(dbContext);
+
+        int voteCount = await dbContext.ReferralPointVotes
+            .CountAsync(cancellationToken)
+            .ConfigureAwait(false);
+        int value = await GetReferralPointValueAsync(dbContext, cancellationToken, logger)
+            .ConfigureAwait(false);
+
+        return (voteCount, value);
+    }
+
+    /// <summary>
+    /// Daily refresh driven by the Hangfire job: aggregates the referral
+    /// votes, rounds the average to an int, clamps it to the valid range,
+    /// and upserts it as a string under
+    /// <see cref="CivicSetting.ReferralAverageValueKey"/>. Returns the
+    /// stored average.
+    /// </summary>
+    internal static async Task<int> RecalculateStoredAverageAsync(
+        CivicDbContext dbContext,
+        ILogger? logger,
         CancellationToken cancellationToken)
     {
-        var snapshot = await dbContext.ReferralPointVotes
+        ArgumentNullException.ThrowIfNull(dbContext);
+
+        var aggregate = await dbContext.ReferralPointVotes
             .GroupBy(_ => 1)
             .Select(g => new
             {
@@ -45,41 +120,57 @@ internal static class CivicPointsCalculator
             .FirstOrDefaultAsync(cancellationToken)
             .ConfigureAwait(false);
 
-        if (snapshot is null || snapshot.Count == 0)
+        int voteCount = aggregate?.Count ?? 0;
+        int roundedAverage = voteCount == 0
+            ? ReferralPointVote.MinimumValue
+            : (int)Math.Round(aggregate!.Sum / voteCount, MidpointRounding.AwayFromZero);
+
+        // The threshold gate lives here, at write time: readers take the
+        // stored value as-is, so every surface (MyPoints, candidate
+        // support, public profiles) agrees between daily recalculations.
+        int average = ComputeReferralValue(voteCount, roundedAverage);
+
+        string stored = average.ToString(CultureInfo.InvariantCulture);
+        CivicSetting? setting = await dbContext.CivicSettings
+            .FirstOrDefaultAsync(s => s.Key == CivicSetting.ReferralAverageValueKey, cancellationToken)
+            .ConfigureAwait(false);
+
+        if (setting is null)
         {
-            return (0, ReferralPointVote.MinimumValue);
+            dbContext.CivicSettings.Add(
+                CivicSetting.Create(CivicSetting.ReferralAverageValueKey, stored));
+        }
+        else
+        {
+            setting.SetValue(stored);
         }
 
-        double average = snapshot.Sum / snapshot.Count;
-        return (snapshot.Count, ComputeReferralValue(snapshot.Count, average));
+        await dbContext.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+
+        if (logger is not null && logger.IsEnabled(LogLevel.Information))
+        {
+            logger.LogInformation(
+                "[Civic] stored referral average {Average} from {VoteCount} vote(s).",
+                average,
+                aggregate?.Count ?? 0);
+        }
+
+        return average;
     }
 
-    /// <summary>Pure rounding rule, exposed for unit tests.</summary>
-    internal static int ComputeReferralValue(int voteCount, double average)
+    /// <summary>
+    /// Pure threshold/clamp rule, exposed for unit tests. The stored average
+    /// is already a rounded int (see <see cref="RecalculateStoredAverageAsync"/>),
+    /// so no rounding happens here.
+    /// </summary>
+    internal static int ComputeReferralValue(int voteCount, int average)
     {
         if (voteCount <= ReferralPointVote.VoteThreshold)
         {
             return ReferralPointVote.MinimumValue;
         }
 
-        int rounded = (int)Math.Round(average, MidpointRounding.AwayFromZero);
-        return Math.Clamp(rounded, ReferralPointVote.MinimumValue, ReferralPointVote.MaximumValue);
-    }
-
-    public static async Task<int> GetReferralCountAsync(
-        CivicDbContext dbContext,
-        ICivicProfileIntIdResolver profileResolver,
-        Guid userId,
-        CancellationToken cancellationToken)
-    {
-        int? userIntId = await profileResolver
-            .ResolveAsync(userId, cancellationToken)
-            .ConfigureAwait(false);
-
-        return userIntId is null
-            ? 0
-            : await CountReferralsAsync(dbContext, userIntId.Value, cancellationToken)
-                .ConfigureAwait(false);
+        return Math.Clamp(average, ReferralPointVote.MinimumValue, ReferralPointVote.MaximumValue);
     }
 
     private static Task<int> CountReferralsAsync(
@@ -87,18 +178,6 @@ internal static class CivicPointsCalculator
         int userIntId,
         CancellationToken cancellationToken) =>
         dbContext.Referrals.CountAsync(r => r.ReferrerUserIntId == userIntId, cancellationToken);
-
-    /// <summary>Referral-derived points only (excludes Base points).</summary>
-    public static async Task<int> GetEarnedPointsAsync(
-        CivicDbContext dbContext,
-        ICivicProfileIntIdResolver profileResolver,
-        Guid userId,
-        CancellationToken cancellationToken)
-    {
-        int value = await GetReferralPointValueAsync(dbContext, cancellationToken).ConfigureAwait(false);
-        int referrals = await GetReferralCountAsync(dbContext, profileResolver, userId, cancellationToken).ConfigureAwait(false);
-        return referrals * value;
-    }
 
     /// <summary>Total points a voter brings to a candidate: Base points plus earned referral points.</summary>
     public static async Task<int> GetTotalPointsForVoterAsync(
@@ -116,7 +195,8 @@ internal static class CivicPointsCalculator
         CivicDbContext dbContext,
         ICivicProfileIntIdResolver profileResolver,
         Guid userId,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        ILogger? logger = null)
     {
         CivicUserProfile? profile = await profileResolver
             .LoadProfileAsync(userId, cancellationToken)
@@ -125,7 +205,7 @@ internal static class CivicPointsCalculator
         int? userIntId = profile?.Id;
         int basePoints = profile is { IsRegistrationComplete: true } ? BasePoints : 0;
 
-        (int voteCount, int value) = await GetReferralSnapshotAsync(dbContext, cancellationToken)
+        (int voteCount, int value) = await GetReferralSnapshotAsync(dbContext, cancellationToken, logger)
             .ConfigureAwait(false);
         int referralCount = userIntId is null
             ? 0

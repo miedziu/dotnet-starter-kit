@@ -205,6 +205,7 @@ public sealed class CivicModule : IModule
 
         // Daily erasure finalisation (ADR-0008): anonymises accounts whose
         // 30-day grace period has elapsed. No-op when nothing is due.
+        // Plus the daily referral-average refresh stored in CivicSettings.
         var jobManager = endpoints.ServiceProvider.GetService<Hangfire.IRecurringJobManager>();
         if (jobManager is not null)
         {
@@ -212,6 +213,11 @@ public sealed class CivicModule : IModule
                 "civic-account-erasure",
                 Job.FromExpression<Features.v1.Profiles.AccountErasureJob>(j => j.RunAsync(CancellationToken.None)),
                 "15 3 * * *",
+                new RecurringJobOptions { TimeZone = TimeZoneInfo.Utc });
+            jobManager.AddOrUpdate(
+                "civic-referral-value",
+                Job.FromExpression<Features.v1.Points.ReferralValueRecalculationJob>(j => j.RunAsync(CancellationToken.None)),
+                "30 3 * * *",
                 new RecurringJobOptions { TimeZone = TimeZoneInfo.Utc });
         }
     }

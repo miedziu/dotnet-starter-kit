@@ -1,3 +1,4 @@
+using System.Globalization;
 using FSH.Modules.Civic.Domain;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
@@ -80,6 +81,18 @@ public static class CivicSeedData
         if (!anyProposal)
         {
             dbContext.Proposals.AddRange(BuildProposals());
+            await dbContext.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        }
+
+        // Initial stored referral average; the daily job overwrites it.
+        bool hasReferralAverage = await dbContext.CivicSettings
+            .AnyAsync(s => s.Key == CivicSetting.ReferralAverageValueKey, cancellationToken)
+            .ConfigureAwait(false);
+        if (!hasReferralAverage)
+        {
+            dbContext.CivicSettings.Add(CivicSetting.Create(
+                CivicSetting.ReferralAverageValueKey,
+                ReferralPointVote.MinimumValue.ToString(CultureInfo.InvariantCulture)));
             await dbContext.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         }
 

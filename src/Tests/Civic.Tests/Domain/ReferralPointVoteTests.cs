@@ -6,15 +6,14 @@ namespace Civic.Tests.Domain;
 public sealed class ReferralPointVoteTests
 {
     [Theory]
-    [InlineData(10, 15.0, 10)]
-    [InlineData(11, 15.0, 15)]
-    [InlineData(11, 15.4, 15)]
-    [InlineData(11, 15.5, 16)]
-    [InlineData(25, 1.0, 10)]
-    [InlineData(25, 99.0, 20)]
-    public void ComputeReferralValue_Uses_Rounded_Average_After_Threshold(
+    [InlineData(10, 15, 10)]
+    [InlineData(11, 15, 15)]
+    [InlineData(11, 16, 16)]
+    [InlineData(25, 1, 10)]
+    [InlineData(25, 99, 20)]
+    public void ComputeReferralValue_Clamps_Average_After_Threshold(
         int voteCount,
-        double average,
+        int average,
         int expected)
     {
         CivicPointsCalculator.ComputeReferralValue(voteCount, average).ShouldBe(expected);
