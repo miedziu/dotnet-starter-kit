@@ -260,6 +260,10 @@ namespace FSH.Starter.Migrations.PostgreSQL.Civic
                     b.Property<short>("Reputation")
                         .HasColumnType("smallint");
 
+                    b.Property<string>("TermsAndPrivacyVersion")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
                     b.Property<DateTime?>("UpdatedAtUtc")
                         .HasColumnType("timestamp with time zone");
 
