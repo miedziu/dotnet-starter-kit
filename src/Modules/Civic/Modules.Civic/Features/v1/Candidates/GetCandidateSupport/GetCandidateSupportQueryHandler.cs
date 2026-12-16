@@ -36,10 +36,13 @@ public sealed class GetCandidateSupportQueryHandler(
             return new CandidateSupportDto(query.CandidateId, candidate.FullName, 0, 0, 0);
         }
 
-        List<CandidateVote> voteRows = await dbContext.CandidateVotes
+        // Only the voter id and visibility are read below; projecting avoids
+        // materializing full vote entities for every supporter.
+        var voteRows = await dbContext.CandidateVotes
             .AsNoTracking()
             .Where(v => v.CandidateId == query.CandidateId)
             .OrderBy(v => v.CreatedAtUtc)
+            .Select(v => new { v.UserIntId, v.IsPublic })
             .ToListAsync(cancellationToken)
             .ConfigureAwait(false);
         List<int> voterIntIds = [.. voteRows.Select(v => v.UserIntId)];
@@ -78,12 +81,13 @@ public sealed class GetCandidateSupportQueryHandler(
             }
         }
 
-        List<CandidateVote> publicRows = [.. voteRows.Where(v => v.IsPublic)];
+        var publicRows = voteRows.Where(v => v.IsPublic).ToList();
+        List<int> publicVoterIntIds = [.. publicRows.Select(v => v.UserIntId)];
         Dictionary<int, string?> publicNames = publicRows.Count == 0
             ? []
             : (await dbContext.UserProfiles
                 .AsNoTracking()
-                .Where(p => publicRows.Select(v => v.UserIntId).Contains(p.Id))
+                .Where(p => publicVoterIntIds.Contains(p.Id))
                 .Select(p => new { p.Id, p.UserName })
                 .ToListAsync(cancellationToken)
                 .ConfigureAwait(false))

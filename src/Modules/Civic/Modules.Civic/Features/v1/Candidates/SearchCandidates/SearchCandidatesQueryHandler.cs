@@ -50,12 +50,12 @@ public sealed class SearchCandidatesQueryHandler(
 
         if (!string.IsNullOrWhiteSpace(query.Search))
         {
-            string term = query.Search.Trim();
+            string pattern = LikePattern.ContainsPattern(query.Search.Trim());
             q = q.Where(c =>
-                EF.Functions.ILike(c.FullName, $"%{term}%") ||
-                EF.Functions.ILike(c.Party ?? string.Empty, $"%{term}%") ||
-                EF.Functions.ILike(c.Bio ?? string.Empty, $"%{term}%") ||
-                EF.Functions.ILike(c.BodyMarkdown ?? string.Empty, $"%{term}%"));
+                EF.Functions.ILike(c.FullName, pattern) ||
+                EF.Functions.ILike(c.Party ?? string.Empty, pattern) ||
+                EF.Functions.ILike(c.Bio ?? string.Empty, pattern) ||
+                EF.Functions.ILike(c.BodyMarkdown ?? string.Empty, pattern));
         }
 
         if (!string.IsNullOrWhiteSpace(query.Tag))

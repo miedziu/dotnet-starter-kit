@@ -21,21 +21,37 @@ internal static class CivicPointsCalculator
         CivicDbContext dbContext,
         CancellationToken cancellationToken)
     {
-        int voteCount = await dbContext.ReferralPointVotes
-            .CountAsync(cancellationToken)
+        (_, int value) = await GetReferralSnapshotAsync(dbContext, cancellationToken)
+            .ConfigureAwait(false);
+        return value;
+    }
+
+    /// <summary>
+    /// Vote count and derived referral value from a single aggregate query.
+    /// Callers that also display the vote count (e.g. MyPoints) must use this
+    /// instead of counting a second time.
+    /// </summary>
+    internal static async Task<(int VoteCount, int Value)> GetReferralSnapshotAsync(
+        CivicDbContext dbContext,
+        CancellationToken cancellationToken)
+    {
+        var snapshot = await dbContext.ReferralPointVotes
+            .GroupBy(_ => 1)
+            .Select(g => new
+            {
+                Count = g.Count(),
+                Sum = g.Sum(v => (double)v.Value),
+            })
+            .FirstOrDefaultAsync(cancellationToken)
             .ConfigureAwait(false);
 
-        if (voteCount <= ReferralPointVote.VoteThreshold)
+        if (snapshot is null || snapshot.Count == 0)
         {
-            return ReferralPointVote.MinimumValue;
+            return (0, ReferralPointVote.MinimumValue);
         }
 
-        double average = await dbContext.ReferralPointVotes
-            .Select(v => (double)v.Value)
-            .AverageAsync(cancellationToken)
-            .ConfigureAwait(false);
-
-        return ComputeReferralValue(voteCount, average);
+        double average = snapshot.Sum / snapshot.Count;
+        return (snapshot.Count, ComputeReferralValue(snapshot.Count, average));
     }
 
     /// <summary>Pure rounding rule, exposed for unit tests.</summary>
@@ -109,14 +125,12 @@ internal static class CivicPointsCalculator
         int? userIntId = profile?.Id;
         int basePoints = profile is { IsRegistrationComplete: true } ? BasePoints : 0;
 
-        int value = await GetReferralPointValueAsync(dbContext, cancellationToken).ConfigureAwait(false);
+        (int voteCount, int value) = await GetReferralSnapshotAsync(dbContext, cancellationToken)
+            .ConfigureAwait(false);
         int referralCount = userIntId is null
             ? 0
             : await CountReferralsAsync(dbContext, userIntId.Value, cancellationToken)
                 .ConfigureAwait(false);
-        int voteCount = await dbContext.ReferralPointVotes
-            .CountAsync(cancellationToken)
-            .ConfigureAwait(false);
         int? myReferralVote = userIntId is null
             ? null
             : await dbContext.ReferralPointVotes

@@ -36,11 +36,11 @@ public sealed class SearchProposalsQueryHandler(CivicDbContext dbContext, ICurre
 
         if (!string.IsNullOrWhiteSpace(query.Search))
         {
-            string term = query.Search.Trim();
+            string pattern = LikePattern.ContainsPattern(query.Search.Trim());
             proposals = proposals.Where(d =>
-                EF.Functions.ILike(d.Title, $"%{term}%") ||
-                EF.Functions.ILike(d.Description, $"%{term}%") ||
-                EF.Functions.ILike(d.BodyMarkdown ?? string.Empty, $"%{term}%"));
+                EF.Functions.ILike(d.Title, pattern) ||
+                EF.Functions.ILike(d.Description, pattern) ||
+                EF.Functions.ILike(d.BodyMarkdown ?? string.Empty, pattern));
         }
 
         if (!string.IsNullOrWhiteSpace(query.ScopeLevel))
