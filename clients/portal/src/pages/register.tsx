@@ -5,6 +5,7 @@ import { ArrowLeft, ArrowRight, Check, Loader2 } from "lucide-react";
 import {
   completeRegistration,
   getMyCivicProfile,
+  listCities,
   listCommunes,
   setRegistrationTerritory,
   startExternalRegistration,
@@ -84,6 +85,7 @@ export function RegisterPage() {
   const [voivodeshipCode, setVoivodeshipCode] = useState(0);
   const [districtCode, setDistrictCode] = useState(0);
   const [communeCode, setCommuneCode] = useState(0);
+  const [cityCode, setCityCode] = useState(0);
 
   // Step 3
   const [userName, setUserName] = useState("");
@@ -99,6 +101,16 @@ export function RegisterPage() {
     enabled: districtCode > 0,
     staleTime: 30 * 60_000,
   });
+
+  const cities = useQuery({
+    queryKey: ["civic", "cities", communeCode],
+    queryFn: () => listCities(communeCode),
+    enabled: communeCode > 0,
+    staleTime: 30 * 60_000,
+  });
+
+  const singleCity = cities.data?.length === 1 ? cities.data[0] : null;
+  const effectiveCityCode = singleCity ? singleCity.code : cityCode;
 
   const step1 = useMutation({
     mutationFn: () =>
@@ -138,7 +150,8 @@ export function RegisterPage() {
       setRegistrationTerritory(registrationToken, {
         voivodeshipCode,
         districtCode,
-        communeCode,
+        communeCode: communeCode || null,
+        cityCode: effectiveCityCode || null,
       }),
     onSuccess: () => {
       setError(null);
@@ -371,6 +384,7 @@ export function RegisterPage() {
                     setVoivodeshipCode(Number(e.target.value));
                     setDistrictCode(0);
                     setCommuneCode(0);
+                    setCityCode(0);
                   }}
                   className="h-10 w-full rounded-md border border-[var(--color-input)] bg-[var(--color-card)] px-3 text-sm"
                 >
@@ -392,6 +406,7 @@ export function RegisterPage() {
                   onChange={(e) => {
                     setDistrictCode(Number(e.target.value));
                     setCommuneCode(0);
+                    setCityCode(0);
                   }}
                   className="h-10 w-full rounded-md border border-[var(--color-input)] bg-[var(--color-card)] px-3 text-sm disabled:opacity-60"
                 >
@@ -408,9 +423,11 @@ export function RegisterPage() {
                 <select
                   id="reg-gmina"
                   value={communeCode || ""}
-                  required
                   disabled={!selectedDistrictName || communes.isLoading}
-                  onChange={(e) => setCommuneCode(Number(e.target.value))}
+                  onChange={(e) => {
+                    setCommuneCode(Number(e.target.value));
+                    setCityCode(0);
+                  }}
                   className="h-10 w-full rounded-md border border-[var(--color-input)] bg-[var(--color-card)] px-3 text-sm disabled:opacity-60"
                 >
                   <option value="">
@@ -423,6 +440,29 @@ export function RegisterPage() {
                   ))}
                 </select>
               </Field>
+
+              {communeCode > 0 ? (
+                <Field id="reg-miasto" label={t("civic.register.city")}>
+                  <select
+                    id="reg-miasto"
+                    value={effectiveCityCode || ""}
+                    disabled={cities.isLoading || singleCity !== null}
+                    onChange={(e) => setCityCode(Number(e.target.value))}
+                    className="h-10 w-full rounded-md border border-[var(--color-input)] bg-[var(--color-card)] px-3 text-sm disabled:opacity-60"
+                  >
+                    {singleCity === null ? (
+                      <option value="">
+                        {cities.isLoading ? t("civic.register.loadingCities") : t("civic.register.chooseCity")}
+                      </option>
+                    ) : null}
+                    {cities.data?.map((c) => (
+                      <option key={c.code} value={c.code}>
+                        {c.name}
+                      </option>
+                    ))}
+                  </select>
+                </Field>
+              ) : null}
 
               <SubmitRow pending={pending} label={t("civic.register.next")} error={error} />
             </form>

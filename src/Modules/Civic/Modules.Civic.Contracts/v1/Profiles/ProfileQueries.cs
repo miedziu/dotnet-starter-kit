@@ -21,7 +21,8 @@ public sealed record GetPublicUserProfileQuery(string UserName) : IQuery<PublicU
 public sealed record ChangeTerritoryCommand(
     int VoivodeshipCode,
     int DistrictCode,
-    int CommuneCode) : ICommand<CivicProfileDto>;
+    int? CommuneCode = null,
+    int? CityCode = null) : ICommand<CivicProfileDto>;
 
 /// <summary>
 /// Admin-only: set a user's reputation to an absolute value in [-128, 127]

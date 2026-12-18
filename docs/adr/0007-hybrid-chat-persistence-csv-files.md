@@ -1,6 +1,6 @@
 # Unit chats split persistence: in-memory large rooms, CSV files for local rooms
 
-Country, Voivodeship, and ElectoralDistrict chat rooms stay in the process-local in-memory store (last 10 messages, lost on restart). District (powiat), Commune (gmina), and future City rooms persist to server-side no-header CSV text files named by zero-padded TERYT code only, one message per row as `unixSeconds,userIntId,"body"` with the body always quoted and CR/LF rejected in chat bodies, so room identity derives from the filename and parsing stays trivial.
+Country, Voivodeship, and ElectoralDistrict chat rooms stay in the process-local in-memory store (last 10 messages, lost on restart). District (powiat), Commune (gmina), and City (miejscowość — multi-city communes only, ADR-0010) rooms persist to server-side no-header CSV text files, one message per row as `unixSeconds,userIntId,"body"` with the body always quoted and CR/LF rejected in chat bodies, so room identity derives from the filename and parsing stays trivial. District and commune files are named by their zero-padded TERYT code (`0201`, `0201011`); city files carry a `city-` prefix and zero-padded SIMC code (`city-0809065`), because SIMC and TERC codes are both seven digits.
 
 ## Considered Options
 

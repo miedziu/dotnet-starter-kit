@@ -127,9 +127,24 @@ public static class TercSeed
         bool hasTerritories = await dbContext.Voivodeships
             .AnyAsync(cancellationToken)
             .ConfigureAwait(false);
+        bool hasCities = await dbContext.Cities
+            .AnyAsync(cancellationToken)
+            .ConfigureAwait(false);
+
+        // Loading/parsing the SIMC snapshot is only needed while one of the two
+        // datasets is still empty; per-tenant seeding passes run after the first
+        // pass has populated both and can skip the file read entirely.
+        IReadOnlyList<CitySeed.Row> cityRows = [];
+        if (!hasTerritories || !hasCities)
+        {
+            cityRows = await CitySeed
+                .LoadAsync(logger, cancellationToken)
+                .ConfigureAwait(false);
+        }
 
         if (!hasTerritories)
         {
+            HashSet<int> communeCodesWithCities = [.. cityRows.Select(r => r.CommuneCode)];
             string path = Path.Combine(SeedDirectory, TercFileName);
             if (!File.Exists(path))
             {
@@ -143,13 +158,20 @@ public static class TercSeed
                     .ReadAllLinesAsync(path, Encoding.UTF8, cancellationToken)
                     .ConfigureAwait(false);
                 Snapshot snapshot = ParseTerc(tercLines);
+                // A commune is a Territory only when it contains at least one
+                // city-level locality. TERC's aggregate urban-rural row (RODZ=3)
+                // has no SIMC rows, so it is dropped; its RODZ=4/5 parts stay.
+                IReadOnlyList<(int Code, int DistrictCode, string Name, int Type)> communes =
+                    cityRows.Count == 0
+                        ? snapshot.Communes
+                        : [.. snapshot.Communes.Where(c => communeCodesWithCities.Contains(c.Code))];
 
                 dbContext.Voivodeships.AddRange(
                     snapshot.Voivodeships.Select(v => Voivodeship.Create(v.Code, v.Name)));
                 dbContext.Districts.AddRange(
                     snapshot.Districts.Select(d => District.Create(d.Code, d.VoivodeshipCode, d.Name)));
                 dbContext.Communes.AddRange(
-                    snapshot.Communes.Select(c => Commune.Create(c.Code, c.DistrictCode, c.Name, c.Type)));
+                    communes.Select(c => Commune.Create(c.Code, c.DistrictCode, c.Name, c.Type)));
 
                 await dbContext.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
                 await InsertRawRowsAsync(dbContext, snapshot.Raw, logger, cancellationToken)
@@ -161,9 +183,14 @@ public static class TercSeed
                         "[Civic] imported {Voivodeships} voivodeships, {Districts} districts, {Communes} communes",
                         snapshot.Voivodeships.Count,
                         snapshot.Districts.Count,
-                        snapshot.Communes.Count);
+                        communes.Count);
                 }
             }
+        }
+
+        if (!hasCities)
+        {
+            await CitySeed.SeedAsync(dbContext, cityRows, logger, cancellationToken).ConfigureAwait(false);
         }
 
         await ApplyElectoralMappingAsync(dbContext, logger, cancellationToken).ConfigureAwait(false);

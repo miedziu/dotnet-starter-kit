@@ -20,6 +20,7 @@ internal static class CivicProfileMapper
             profile.VoivodeshipCode,
             profile.DistrictCode,
             profile.CommuneCode,
+            profile.CityCode,
             profile.ElectoralDistrictId,
             profile.Reputation,
             profile.AddressChangeCount,

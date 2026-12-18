@@ -10,7 +10,8 @@ namespace FSH.Modules.Civic.Features.v1.Profiles.ChangeTerritory;
 public sealed record ChangeTerritoryRequest(
     int VoivodeshipCode,
     int DistrictCode,
-    int CommuneCode);
+    int? CommuneCode = null,
+    int? CityCode = null);
 
 /// <summary>Changes the Registered user's territory (district-changing moves are throttled).</summary>
 public static class ChangeTerritoryEndpoint
@@ -23,7 +24,8 @@ public static class ChangeTerritoryEndpoint
                         new ChangeTerritoryCommand(
                             request.VoivodeshipCode,
                             request.DistrictCode,
-                            request.CommuneCode),
+                            request.CommuneCode,
+                            request.CityCode),
                         ct)))
             .WithName("ChangeTerritory")
             .WithSummary("Change the caller's territory")

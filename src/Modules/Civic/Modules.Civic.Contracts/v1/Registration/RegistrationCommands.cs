@@ -39,12 +39,17 @@ public sealed record StartRegistrationCommand(
 public sealed record StartExternalRegistrationCommand(
     bool TermsAndPrivacyAccepted = false) : ICommand<ExternalRegistrationStartedDto>;
 
-/// <summary>Step 2: stores the chosen TERC unit and resolves the electoral district.</summary>
+/// <summary>
+/// Step 2: stores the chosen territory and resolves the electoral district.
+/// The powiat is required; the commune and city are optional. A commune with
+/// exactly one city gets that city filled in by the handler.
+/// </summary>
 public sealed record SetRegistrationTerritoryCommand(
     string RegistrationToken,
     int VoivodeshipCode,
     int DistrictCode,
-    int CommuneCode) : ICommand<CivicProfileDto>;
+    int? CommuneCode = null,
+    int? CityCode = null) : ICommand<CivicProfileDto>;
 
 /// <summary>Step 3: stores the display username and names, and records the referral.</summary>
 public sealed record CompleteRegistrationCommand(

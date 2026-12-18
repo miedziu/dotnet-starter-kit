@@ -33,6 +33,8 @@ public sealed class CivicDbContext : BaseDbContext
 
     public DbSet<Commune> Communes => Set<Commune>();
 
+    public DbSet<City> Cities => Set<City>();
+
     public DbSet<Country> Countries => Set<Country>();
 
     public DbSet<Candidate> Candidates => Set<Candidate>();

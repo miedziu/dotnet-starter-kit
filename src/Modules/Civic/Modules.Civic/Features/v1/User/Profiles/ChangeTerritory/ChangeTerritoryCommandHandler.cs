@@ -54,22 +54,25 @@ public sealed class ChangeTerritoryCommandHandler(
 
         DateTime now = DateTime.UtcNow;
 
-        bool unchanged = profile.VoivodeshipCode == command.VoivodeshipCode
-            && profile.DistrictCode == command.DistrictCode
-            && profile.CommuneCode == command.CommuneCode;
-        if (unchanged)
-        {
-            return await ToDtoAsync(profile, userId, cancellationToken).ConfigureAwait(false);
-        }
-
-        District district = await TerritoryValidator
-            .ValidateTripleAsync(
+        TerritorySelection selection = await TerritoryValidator
+            .ValidateAsync(
                 dbContext,
                 command.VoivodeshipCode,
                 command.DistrictCode,
                 command.CommuneCode,
+                command.CityCode,
                 cancellationToken)
             .ConfigureAwait(false);
+        District district = selection.District;
+
+        bool unchanged = profile.VoivodeshipCode == command.VoivodeshipCode
+            && profile.DistrictCode == command.DistrictCode
+            && profile.CommuneCode == selection.CommuneCode
+            && profile.CityCode == selection.CityCode;
+        if (unchanged)
+        {
+            return await ToDtoAsync(profile, userId, cancellationToken).ConfigureAwait(false);
+        }
 
         if (AddressChangeEvaluator.BlockedUntil(profile, now) is { } blockedUntil)
         {
@@ -84,7 +87,8 @@ public sealed class ChangeTerritoryCommandHandler(
         profile.SetTerritory(
             command.VoivodeshipCode,
             command.DistrictCode,
-            command.CommuneCode,
+            selection.CommuneCode,
+            selection.CityCode,
             district.ElectoralDistrictId);
 
         if (districtChanging)
@@ -131,7 +135,8 @@ public sealed class ChangeTerritoryCommandHandler(
                     proposal.ScopeId,
                     profile.VoivodeshipCode,
                     profile.DistrictCode,
-                    profile.CommuneCode))
+                    profile.CommuneCode,
+                    profile.CityCode))
             {
                 dbContext.ProposalVotes.Remove(vote);
             }

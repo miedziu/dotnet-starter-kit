@@ -66,11 +66,13 @@ public sealed class SearchProposalsQueryHandler(CivicDbContext dbContext, ICurre
             int? voivodeshipCode = viewerProfile.VoivodeshipCode;
             int? districtCode = viewerProfile.DistrictCode;
             int? communeCode = viewerProfile.CommuneCode;
+            int? cityCode = viewerProfile.CityCode;
             proposals = proposals.Where(d =>
                 (d.ScopeLevel == ProposalScopeLevel.Country && d.ScopeId == Country.PolandId)
                 || (d.ScopeLevel == ProposalScopeLevel.Voivodeship && d.ScopeId == voivodeshipCode)
                 || (d.ScopeLevel == ProposalScopeLevel.District && d.ScopeId == districtCode)
-                || (d.ScopeLevel == ProposalScopeLevel.Commune && d.ScopeId == communeCode));
+                || (d.ScopeLevel == ProposalScopeLevel.Commune && d.ScopeId == communeCode)
+                || (d.ScopeLevel == ProposalScopeLevel.City && d.ScopeId == cityCode));
         }
 
         if (!string.IsNullOrWhiteSpace(query.Tag))

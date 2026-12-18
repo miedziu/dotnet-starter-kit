@@ -9,9 +9,11 @@ public sealed record ChatAppendResult(bool Accepted, int RetryAfterSeconds, Chat
 
 /// <summary>
 /// Unit chat storage (ADR-0007). Voivodeship and electoral rooms are ephemeral:
-/// a process-local ring of the last ten messages. District and commune rooms
-/// persist to no-header CSV files named by zero-padded TERYT code, one row per
-/// message as <c>unixSeconds,userIntId,"body"</c>, and reload at startup.
+/// a process-local ring of the last ten messages. District, commune and city
+/// rooms persist to no-header CSV files named by kind and zero-padded TERYT/SIMC
+/// code, one row per message as <c>unixSeconds,userIntId,"body"</c>, and reload
+/// at startup. City files carry a <c>city-</c> prefix because SIMC and TERC
+/// codes are both seven digits.
 /// </summary>
 public interface ICivicChatStore
 {
@@ -49,7 +51,7 @@ public sealed class InMemoryCivicChatStore : ICivicChatStore
     {
     }
 
-    /// <summary>Creates a store persisting district/commune rooms under <paramref name="chatDirectory"/>.</summary>
+    /// <summary>Creates a store persisting district/commune/city rooms under <paramref name="chatDirectory"/>.</summary>
     public InMemoryCivicChatStore(string? chatDirectory)
     {
         _chatDirectory = chatDirectory;
@@ -172,13 +174,28 @@ public sealed class InMemoryCivicChatStore : ICivicChatStore
     private void LoadPersistedRoom(string path)
     {
         string fileName = Path.GetFileNameWithoutExtension(path);
-        if (!int.TryParse(fileName, NumberStyles.None, CultureInfo.InvariantCulture, out int code))
+        string kind;
+        int code;
+        if (fileName.StartsWith("city-", StringComparison.OrdinalIgnoreCase))
         {
-            return;
+            if (!int.TryParse(fileName[5..], NumberStyles.None, CultureInfo.InvariantCulture, out code))
+            {
+                return;
+            }
+
+            kind = "city";
+        }
+        else
+        {
+            if (!int.TryParse(fileName, NumberStyles.None, CultureInfo.InvariantCulture, out code))
+            {
+                return;
+            }
+
+            // District codes are at most 4 digits (woj*100+pow); commune codes are 7.
+            kind = fileName.Length <= 4 ? "district" : "commune";
         }
 
-        // District codes are at most 4 digits (woj*100+pow); commune codes are 7.
-        string kind = fileName.Length <= 4 ? "district" : "commune";
         string key = $"{kind}:{code.ToString(CultureInfo.InvariantCulture)}";
         var room = new Room(persisted: true);
 
@@ -264,9 +281,12 @@ public sealed class InMemoryCivicChatStore : ICivicChatStore
         string kind = KindOf(roomKey);
         string idPart = roomKey[(roomKey.IndexOf(':', StringComparison.Ordinal) + 1)..];
         int code = int.Parse(idPart, CultureInfo.InvariantCulture);
-        return kind == "district"
-            ? code.ToString("D4", CultureInfo.InvariantCulture)
-            : code.ToString("D7", CultureInfo.InvariantCulture);
+        return kind switch
+        {
+            "district" => code.ToString("D4", CultureInfo.InvariantCulture),
+            "city" => $"city-{code.ToString("D7", CultureInfo.InvariantCulture)}",
+            _ => code.ToString("D7", CultureInfo.InvariantCulture),
+        };
     }
 
     private static string KindOf(string roomKey)
@@ -277,7 +297,8 @@ public sealed class InMemoryCivicChatStore : ICivicChatStore
 
     private static bool IsPersistedKind(string kind) =>
         string.Equals(kind, "district", StringComparison.OrdinalIgnoreCase)
-        || string.Equals(kind, "commune", StringComparison.OrdinalIgnoreCase);
+        || string.Equals(kind, "commune", StringComparison.OrdinalIgnoreCase)
+        || string.Equals(kind, "city", StringComparison.OrdinalIgnoreCase);
 
     private static string NormalizeRoomKey(string roomKey) => roomKey.Trim();
 

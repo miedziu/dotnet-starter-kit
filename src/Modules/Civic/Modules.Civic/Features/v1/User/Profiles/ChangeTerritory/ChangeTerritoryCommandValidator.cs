@@ -9,6 +9,7 @@ public sealed class ChangeTerritoryCommandValidator : AbstractValidator<ChangeTe
     {
         RuleFor(x => x.VoivodeshipCode).GreaterThan(0);
         RuleFor(x => x.DistrictCode).GreaterThan(0);
-        RuleFor(x => x.CommuneCode).GreaterThan(0);
+        RuleFor(x => x.CommuneCode).GreaterThan(0).When(x => x.CommuneCode.HasValue);
+        RuleFor(x => x.CityCode).GreaterThan(0).When(x => x.CityCode.HasValue);
     }
 }

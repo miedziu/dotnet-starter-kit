@@ -345,8 +345,18 @@ export type CommuneDto = {
   code: number;
   districtCode: number;
   name: string;
-  /** TERC type: 1 urban, 2 rural, 3 urban-rural, 4 city in urban-rural. */
+  /** TERC type: 1 urban, 2 rural, 3 urban-rural, 4 city, 5 rural area, 8 Warsaw district, 9 delegatura. */
   type: number;
+  /** Number of SIMC city-level localities under this commune. */
+  cityCount: number;
+};
+
+export type CityDto = {
+  code: number;
+  communeCode: number;
+  name: string;
+  /** SIMC kind: 1 village, 95 Warsaw district, 96 town, 98 delegatura. */
+  kind: number;
 };
 
 /** Communes of one TERC powiat. Public. */
@@ -360,6 +370,19 @@ export async function listCommunes(districtCode: number): Promise<CommuneDto[]> 
 /** One TERC commune. Public. */
 export async function getCommune(code: number): Promise<CommuneDto> {
   return apiFetch<CommuneDto>(`/api/v1/civic/territories/communes/${code}`, { skipAuth: true });
+}
+
+/** City-level localities of one TERC commune. Public. */
+export async function listCities(communeCode: number): Promise<CityDto[]> {
+  return apiFetch<CityDto[]>(
+    `/api/v1/civic/territories/communes/${communeCode}/cities`,
+    { skipAuth: true },
+  );
+}
+
+/** One SIMC city-level locality. Public. */
+export async function getCity(code: number): Promise<CityDto> {
+  return apiFetch<CityDto>(`/api/v1/civic/territories/cities/${code}`, { skipAuth: true });
 }
 
 // ---------------------------------------------------------------------------
@@ -385,6 +408,7 @@ export type CivicProfileDto = {
   voivodeshipCode?: number | null;
   districtCode?: number | null;
   communeCode?: number | null;
+  cityCode?: number | null;
   electoralDistrictId?: string | null;
   reputation: number;
   addressChangeCount: number;
@@ -455,10 +479,15 @@ export async function startExternalRegistration(input: {
   });
 }
 
-/** Step 2: store the chosen TERC unit. Needs the step-1 JWT + token. */
+/** Step 2: store the chosen territory (commune and city are optional). Needs the step-1 JWT + token. */
 export async function setRegistrationTerritory(
   registrationToken: string,
-  input: { voivodeshipCode: number; districtCode: number; communeCode: number },
+  input: {
+    voivodeshipCode: number;
+    districtCode: number;
+    communeCode?: number | null;
+    cityCode?: number | null;
+  },
 ): Promise<CivicProfileDto> {
   return apiFetch<CivicProfileDto>("/api/v1/civic/registration/step2", {
     method: "PUT",
@@ -539,7 +568,8 @@ export async function getPublicUserProfile(userName: string): Promise<PublicUser
 export async function changeMyTerritory(input: {
   voivodeshipCode: number;
   districtCode: number;
-  communeCode: number;
+  communeCode?: number | null;
+  cityCode?: number | null;
 }): Promise<CivicProfileDto> {
   return apiFetch<CivicProfileDto>("/api/v1/civic/profile/territory", {
     method: "PUT",
@@ -598,7 +628,7 @@ export async function setUserReputation(userId: string, value: number): Promise<
 // Unit chats (in-memory on the server)
 // ---------------------------------------------------------------------------
 
-export type ChatRoomKind = "voivodeship" | "district" | "commune" | "electoral";
+export type ChatRoomKind = "voivodeship" | "district" | "commune" | "city" | "electoral";
 
 export type ChatMessageDto = {
   id: string;

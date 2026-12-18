@@ -52,6 +52,9 @@ public sealed class CivicUserProfile : BaseEntity<int>, IGlobalEntity
 
     public int? CommuneCode { get; private set; }
 
+    /// <summary>Optional SIMC city-level territory below <see cref="CommuneCode"/>.</summary>
+    public int? CityCode { get; private set; }
+
     /// <summary>Resolved from <see cref="DistrictCode"/> via the powiat mapping.</summary>
     public Guid? ElectoralDistrictId { get; private set; }
 
@@ -175,11 +178,17 @@ public sealed class CivicUserProfile : BaseEntity<int>, IGlobalEntity
         RegistrationTokenExpiresAtUtc > utcNow &&
         string.Equals(RegistrationToken, token, StringComparison.Ordinal);
 
-    public void SetTerritory(int voivodeshipCode, int districtCode, int communeCode, Guid? electoralDistrictId)
+    public void SetTerritory(
+        int voivodeshipCode,
+        int districtCode,
+        int? communeCode,
+        int? cityCode,
+        Guid? electoralDistrictId)
     {
         VoivodeshipCode = voivodeshipCode;
         DistrictCode = districtCode;
         CommuneCode = communeCode;
+        CityCode = cityCode;
         ElectoralDistrictId = electoralDistrictId;
         UpdatedAtUtc = DateTime.UtcNow;
     }

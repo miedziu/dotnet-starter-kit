@@ -185,6 +185,14 @@ internal static class ProposalDtoFactory
                         .ConfigureAwait(false);
                     foreach (var entry in communes) names[(level, entry.Key)] = entry.Value;
                     break;
+                case ProposalScopeLevel.City:
+                    Dictionary<int, string> cities = await dbContext.Cities
+                        .AsNoTracking()
+                        .Where(c => ids.Contains(c.Id))
+                        .ToDictionaryAsync(c => c.Id, c => c.Name, cancellationToken)
+                        .ConfigureAwait(false);
+                    foreach (var entry in cities) names[(level, entry.Key)] = entry.Value;
+                    break;
                 default:
                     foreach (int id in ids) names[(level, id)] = id.ToString(CultureInfo.InvariantCulture);
                     break;

@@ -5,6 +5,7 @@ using FSH.Modules.Identity.Contracts.DTOs;
 using FSH.Modules.Identity.Contracts.Services;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using Npgsql;
 
 namespace FSH.Modules.Civic.Data;
 
@@ -30,6 +31,11 @@ public sealed class CivicDbInitializer(
     /// for each Admin-role Identity user, so moderator powers come from the
     /// stored value itself — reputation logic never branches on isAdmin.
     /// </summary>
+    private const int AdminProfileSeedAttempts = 5;
+
+    private static bool IsUniqueConstraintViolation(DbUpdateException ex) =>
+        ex.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation };
+
     public async Task SeedAsync(CancellationToken cancellationToken)
     {
         await CivicSeedData.SeedAsync(dbContext, logger, cancellationToken).ConfigureAwait(false);
@@ -70,7 +76,6 @@ public sealed class CivicDbInitializer(
 
             var commune = await dbContext.Communes
                 .AsNoTracking()
-                .Where(c => c.Type <= 3)
                 .OrderBy(c => c.Id)
                 .Select(c => new { c.Id, c.DistrictCode })
                 .FirstOrDefaultAsync(cancellationToken)
@@ -81,6 +86,15 @@ public sealed class CivicDbInitializer(
                 return;
             }
 
+            List<int> communeCities = await dbContext.Cities
+                .AsNoTracking()
+                .Where(city => city.CommuneCode == commune.Id)
+                .OrderBy(city => city.Id)
+                .Select(city => city.Id)
+                .ToListAsync(cancellationToken)
+                .ConfigureAwait(false);
+            int? adminCityCode = communeCities.Count == 1 ? communeCities[0] : null;
+
             District? district = await dbContext.Districts
                 .AsNoTracking()
                 .FirstOrDefaultAsync(d => d.Id == commune.DistrictCode, cancellationToken)
@@ -90,20 +104,57 @@ public sealed class CivicDbInitializer(
                 continue;
             }
 
-            string handle = await UniqueAdminHandleAsync(cancellationToken).ConfigureAwait(false);
-            var profile = CivicUserProfile.StartRegistration(
-                userIntId,
-                $"seed-{userId:N}",
-                DateTime.UtcNow.AddYears(10));
-            profile.SetTerritory(district.VoivodeshipCode, district.Id, commune.Id, district.ElectoralDistrictId);
-            profile.CompleteRegistration(handle, "Platform", "Administrator");
-            profile.SetReputation(CivicUserProfile.MaximumReputation);
-
-            dbContext.UserProfiles.Add(profile);
-            await dbContext.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
-            if (logger.IsEnabled(LogLevel.Information))
+            for (int attempt = 1; attempt <= AdminProfileSeedAttempts; attempt++)
             {
-                logger.LogInformation("[Civic] seeded admin civic profile {UserId}", userId);
+                string handle = await UniqueAdminHandleAsync(cancellationToken).ConfigureAwait(false);
+                var profile = CivicUserProfile.StartRegistration(
+                    userIntId,
+                    $"seed-{userId:N}",
+                    DateTime.UtcNow.AddYears(10));
+                profile.SetTerritory(
+                    district.VoivodeshipCode,
+                    district.Id,
+                    commune.Id,
+                    adminCityCode,
+                    district.ElectoralDistrictId);
+                profile.CompleteRegistration(handle, "Platform", "Administrator");
+                profile.SetReputation(CivicUserProfile.MaximumReputation);
+
+                dbContext.UserProfiles.Add(profile);
+                try
+                {
+                    await dbContext.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+                }
+                catch (DbUpdateException ex) when (IsUniqueConstraintViolation(ex))
+                {
+                    // Two tenant provisioning jobs can seed their admins at the same
+                    // time; the global profile table is shared, so both may pick the
+                    // same handle. Drop the rejected entity, then either skip (the same
+                    // admin was seeded concurrently) or retry with the next free handle.
+                    dbContext.Entry(profile).State = EntityState.Detached;
+                    bool alreadySeeded = await dbContext.UserProfiles
+                        .AsNoTracking()
+                        .AnyAsync(p => p.Id == userIntId, cancellationToken)
+                        .ConfigureAwait(false);
+                    if (alreadySeeded)
+                    {
+                        break;
+                    }
+
+                    if (attempt == AdminProfileSeedAttempts)
+                    {
+                        throw;
+                    }
+
+                    continue;
+                }
+
+                if (logger.IsEnabled(LogLevel.Information))
+                {
+                    logger.LogInformation("[Civic] seeded admin civic profile {UserId}", userId);
+                }
+
+                break;
             }
         }
     }

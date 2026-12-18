@@ -1,20 +1,21 @@
-import { Link, useParams } from "react-router-dom";
+import { Link, Navigate, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft } from "lucide-react";
-import { getCommune } from "@/api/civic";
+import { getCity, getCommune } from "@/api/civic";
 import { districtName, voivodeshipName } from "@/data/terc";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { UnitChat } from "@/components/civic/unit-chat";
 import { t } from "@/locales/pl";
 
-type UnitKind = "voivodeship" | "district" | "commune";
+type UnitKind = "voivodeship" | "district" | "commune" | "city";
 
 // Polish URL segment -> internal (API) chat kind.
 const URL_KINDS: Partial<Record<string, UnitKind>> = {
   wojewodztwo: "voivodeship",
   powiat: "district",
   gmina: "commune",
+  miasto: "city",
 };
 
 export function UnitDetailPage() {
@@ -31,6 +32,20 @@ export function UnitDetailPage() {
     staleTime: 30 * 60_000,
   });
 
+  const city = useQuery({
+    queryKey: ["civic", "city", numericCode],
+    queryFn: () => getCity(numericCode),
+    enabled: valid && kind === "city",
+    staleTime: 30 * 60_000,
+  });
+
+  const cityCommune = useQuery({
+    queryKey: ["civic", "commune", city.data?.communeCode],
+    queryFn: () => getCommune(city.data!.communeCode),
+    enabled: valid && kind === "city" && city.data != null,
+    staleTime: 30 * 60_000,
+  });
+
   if (!valid) {
     return (
       <div className="mx-auto w-full max-w-3xl px-4 py-16 md:px-6">
@@ -43,24 +58,25 @@ export function UnitDetailPage() {
   }
 
   if (kind === "commune" && commune.isLoading) {
-    return (
-      <div className="mx-auto w-full max-w-3xl space-y-4 px-4 py-12 md:px-6">
-        <Skeleton className="h-8 w-40" />
-        <Skeleton className="h-24 rounded-xl" />
-        <Skeleton className="h-64 rounded-xl" />
-      </div>
-    );
+    return <UnitDetailSkeleton />;
+  }
+
+  if (kind === "city" && (city.isLoading || (city.data && cityCommune.isLoading))) {
+    return <UnitDetailSkeleton />;
   }
 
   if (kind === "commune" && (commune.isError || !commune.data)) {
-    return (
-      <div className="mx-auto w-full max-w-3xl px-4 py-16 md:px-6">
-        <p className="text-sm text-[var(--color-muted-foreground)]">{t("civic.units.notFound")}</p>
-        <Button asChild variant="outline" size="sm" className="mt-4">
-          <Link to="/rejony">{t("civic.units.back")}</Link>
-        </Button>
-      </div>
-    );
+    return <UnitDetailNotFound />;
+  }
+
+  if (kind === "city" && (city.isError || !city.data || cityCommune.isError || !cityCommune.data)) {
+    return <UnitDetailNotFound />;
+  }
+
+  // A single-city commune has no separate city page: its only locality is the
+  // commune unit itself.
+  if (kind === "city" && cityCommune.data && cityCommune.data.cityCount <= 1) {
+    return <Navigate to={`/rejony/gmina/${cityCommune.data.code}`} replace />;
   }
 
   let title: string;
@@ -75,6 +91,18 @@ export function UnitDetailPage() {
     breadcrumb = district
       ? `${voivodeshipName(voivodeshipCode) ?? t("civic.units.voivodeshipNamed", { code: voivodeshipCode })} · ${t("civic.units.district")}`
       : t("civic.units.district");
+  } else if (kind === "city") {
+    const cityRow = city.data!;
+    const c = cityCommune.data!;
+    title = cityRow.name;
+    const district = districtName(c.districtCode);
+    const voivodeship = voivodeshipName(Math.floor(c.districtCode / 100));
+    breadcrumb = [
+      voivodeship ?? t("civic.units.voivodeshipNamed", { code: 0 }),
+      district ?? t("civic.units.districtNamed", { code: c.districtCode }),
+      c.name,
+      t("civic.units.city"),
+    ].join(" · ");
   } else {
     const c = commune.data!;
     title = c.name;
@@ -104,6 +132,27 @@ export function UnitDetailPage() {
       </header>
 
       <UnitChat kind={kind} id={String(numericCode)} title={title} />
+    </div>
+  );
+}
+
+function UnitDetailSkeleton() {
+  return (
+    <div className="mx-auto w-full max-w-3xl space-y-4 px-4 py-12 md:px-6">
+      <Skeleton className="h-8 w-40" />
+      <Skeleton className="h-24 rounded-xl" />
+      <Skeleton className="h-64 rounded-xl" />
+    </div>
+  );
+}
+
+function UnitDetailNotFound() {
+  return (
+    <div className="mx-auto w-full max-w-3xl px-4 py-16 md:px-6">
+      <p className="text-sm text-[var(--color-muted-foreground)]">{t("civic.units.notFound")}</p>
+      <Button asChild variant="outline" size="sm" className="mt-4">
+        <Link to="/rejony">{t("civic.units.back")}</Link>
+      </Button>
     </div>
   );
 }

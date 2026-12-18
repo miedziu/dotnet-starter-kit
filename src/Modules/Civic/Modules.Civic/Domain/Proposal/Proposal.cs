@@ -2,7 +2,10 @@ using FSH.Framework.Core.Domain;
 
 namespace FSH.Modules.Civic.Domain;
 
-/// <summary>TERC level a proposal is scoped to. City is reserved for a future level.</summary>
+/// <summary>
+/// TERC/SIMC level a proposal is scoped to. City is the optional level below
+/// the commune (a SIMC locality; ADR-0010).
+/// </summary>
 public enum ProposalScopeLevel
 {
     None = 0,

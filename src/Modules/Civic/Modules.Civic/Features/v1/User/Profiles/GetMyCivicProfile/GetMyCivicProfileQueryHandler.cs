@@ -37,6 +37,7 @@ public sealed class GetMyCivicProfileQueryHandler(
                 VoivodeshipCode: null,
                 DistrictCode: null,
                 CommuneCode: null,
+                CityCode: null,
                 ElectoralDistrictId: null);
         }
 

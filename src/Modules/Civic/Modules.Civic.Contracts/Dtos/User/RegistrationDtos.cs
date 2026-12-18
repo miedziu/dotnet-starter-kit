@@ -35,6 +35,7 @@ public sealed record CivicProfileDto(
     int? VoivodeshipCode,
     int? DistrictCode,
     int? CommuneCode,
+    int? CityCode,
     Guid? ElectoralDistrictId,
     sbyte Reputation = 1,
     byte AddressChangeCount = 0,

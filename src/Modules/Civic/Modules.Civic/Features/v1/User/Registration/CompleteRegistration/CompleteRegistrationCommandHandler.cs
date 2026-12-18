@@ -28,10 +28,10 @@ public sealed class CompleteRegistrationCommandHandler(
             .LoadAsync(profileResolver, currentUser, command.RegistrationToken, cancellationToken)
             .ConfigureAwait(false);
 
-        if (profile.DistrictCode is null || profile.CommuneCode is null)
+        if (profile.DistrictCode is null)
         {
             throw new CustomException(
-                "Wybierz województwo, powiat i gminę przed zakończeniem rejestracji.",
+                "Wybierz województwo i powiat przed zakończeniem rejestracji.",
                 (IEnumerable<string>?)null,
                 HttpStatusCode.BadRequest);
         }

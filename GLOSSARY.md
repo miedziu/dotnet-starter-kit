@@ -104,7 +104,7 @@ _Avoid_: Starting balance
 ### Territory and elections
 
 **Territory**:
-A territorial unit a person belongs to by where they live, or a **Proposal** is scoped to: the Country, a **Voivodeship**, a **TERC District**, or a **Commune** (later a City).
+A territorial unit a person belongs to by where they live, or a **Proposal** is scoped to: the Country, a **Voivodeship**, a **TERC District**, a **Commune**, or a **City**.
 _Avoid_: Unit (portal UI label only), District unqualified, **ElectoralDistrict** (elections only)
 
 **Voivodeship** (PL: _Województwo_):
@@ -116,8 +116,12 @@ A **Territory** level between a **Voivodeship** and a **Commune**; a person's **
 _Avoid_: District unqualified, **ElectoralDistrict**
 
 **Commune** (PL: _Gmina_):
-The smallest current **Territory** level, below a **TERC District**; a City is a reserved finer level beneath it that is not yet offered.
-_Avoid_: Municipality unqualified, City (before it is offered)
+A **Territory** level between a **TERC District** and a **City**.
+_Avoid_: Municipality unqualified
+
+**City** (PL UI label: _Miejscowość_):
+The finest **Territory** level, below a **Commune**: an independent locality in SIMC, the official register of localities — one that is not part of another locality, of a residential kind such as a town, village, or settlement. A part of another locality is not a **City** level. The Polish UI label _Miejscowość_ is a translation only; in code and the API the level is always **City**, even though most **City** units are villages, not towns.
+_Avoid_: Locality as a separate level, part of a locality as a level, **Commune** called a city by its type label
 
 **ElectoralDistrict**:
 One of the 41 electoral districts a **Candidate** stands in, used for elections only — never for scoping a **Proposal**; a person's **ElectoralDistrict** is derived from their **TERC District**. The portal's Polish UI label is _Okręg wyborczy_, a translation only — not the original 1Polska site's Constituency, which could also scope a Postulate or Representative.
@@ -140,7 +144,7 @@ The **Territory** level or **ElectoralDistrict** currently being viewed — by d
 _Avoid_: Territory switch (implies moving home), **Address change**
 
 **Territory chat** (PL: _Czat jednostki_):
-A chat room for a **Territory** — **Voivodeship**, **TERC District**, or **Commune** — or for an **ElectoralDistrict**: anyone may read, but only a **Registered user** of that **Territory** or **ElectoralDistrict** may post, **Admin**s excepted.
+A chat room for a **Territory** — **Voivodeship**, **TERC District**, **Commune**, or **City** — or for an **ElectoralDistrict**: anyone may read, but only a **Registered user** of that **Territory** or **ElectoralDistrict** may post, **Admin**s excepted.
 _Avoid_: Unit chat (portal UI label only), **Browsing scope** (viewing a room grants no posting right)
 
 

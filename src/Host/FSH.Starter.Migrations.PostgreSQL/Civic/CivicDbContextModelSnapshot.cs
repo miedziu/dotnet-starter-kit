@@ -182,6 +182,29 @@ namespace FSH.Starter.Migrations.PostgreSQL.Civic
                     b.ToTable("CandidateVotes", "civic");
                 });
 
+            modelBuilder.Entity("FSH.Modules.Civic.Domain.City", b =>
+                {
+                    b.Property<int>("Id")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("CommuneCode")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Kind")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CommuneCode");
+
+                    b.ToTable("Cities", "civic");
+                });
+
             modelBuilder.Entity("FSH.Modules.Civic.Domain.CivicReferral", b =>
                 {
                     b.Property<int>("ReferrerUserIntId")
@@ -221,6 +244,9 @@ namespace FSH.Starter.Migrations.PostgreSQL.Civic
 
                     b.Property<bool>("CandidateVotesPublicByDefault")
                         .HasColumnType("boolean");
+
+                    b.Property<int?>("CityCode")
+                        .HasColumnType("integer");
 
                     b.Property<int?>("CommuneCode")
                         .HasColumnType("integer");

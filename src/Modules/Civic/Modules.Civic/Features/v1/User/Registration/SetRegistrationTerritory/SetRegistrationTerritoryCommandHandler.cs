@@ -1,13 +1,11 @@
-using System.Net;
-using FSH.Framework.Core.Context;
-using FSH.Framework.Core.Exceptions;
 using FSH.Modules.Civic.Contracts.Dtos;
 using FSH.Modules.Civic.Contracts.v1.Registration;
 using FSH.Modules.Civic.Data;
 using FSH.Modules.Civic.Domain;
 using FSH.Modules.Civic.Features.v1.Profiles;
+using FSH.Modules.Civic.Features.v1.Territories;
 using Mediator;
-using Microsoft.EntityFrameworkCore;
+using FSH.Framework.Core.Context;
 
 namespace FSH.Modules.Civic.Features.v1.Registration.SetRegistrationTerritory;
 
@@ -26,36 +24,22 @@ public sealed class SetRegistrationTerritoryCommandHandler(
             .LoadAsync(profileResolver, currentUser, command.RegistrationToken, cancellationToken)
             .ConfigureAwait(false);
 
-        bool voivodeshipExists = await dbContext.Voivodeships
-            .AnyAsync(v => v.Id == command.VoivodeshipCode, cancellationToken)
-            .ConfigureAwait(false);
-
-        District? district = await dbContext.Districts
-            .AsNoTracking()
-            .FirstOrDefaultAsync(
-                d => d.Id == command.DistrictCode && d.VoivodeshipCode == command.VoivodeshipCode,
+        TerritorySelection selection = await TerritoryValidator
+            .ValidateAsync(
+                dbContext,
+                command.VoivodeshipCode,
+                command.DistrictCode,
+                command.CommuneCode,
+                command.CityCode,
                 cancellationToken)
             .ConfigureAwait(false);
-
-        bool communeMatches = await dbContext.Communes
-            .AnyAsync(
-                c => c.Id == command.CommuneCode && c.DistrictCode == command.DistrictCode,
-                cancellationToken)
-            .ConfigureAwait(false);
-
-        if (!voivodeshipExists || district is null || !communeMatches)
-        {
-            throw new CustomException(
-                "Wybrane województwo, powiat i gmina nie tworzą prawidłowej jednostki TERC.",
-                (IEnumerable<string>?)null,
-                HttpStatusCode.BadRequest);
-        }
 
         profile.SetTerritory(
             command.VoivodeshipCode,
             command.DistrictCode,
-            command.CommuneCode,
-            district.ElectoralDistrictId);
+            selection.CommuneCode,
+            selection.CityCode,
+            selection.District.ElectoralDistrictId);
 
         await dbContext.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
 

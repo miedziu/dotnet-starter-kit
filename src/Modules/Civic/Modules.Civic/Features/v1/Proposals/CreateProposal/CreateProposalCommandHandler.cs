@@ -32,14 +32,6 @@ public sealed class CreateProposalCommandHandler(
             throw new CustomException($"Nieprawidłowy poziom zakresu propozycji: '{command.ScopeLevel}'.", (IEnumerable<string>?)null, HttpStatusCode.BadRequest);
         }
 
-        if (scopeLevel == ProposalScopeLevel.City)
-        {
-            throw new CustomException(
-                "Propozycje ograniczone do miasta nie są jeszcze dostępne.",
-                (IEnumerable<string>?)null,
-                HttpStatusCode.BadRequest);
-        }
-
         ProposalType proposalType;
         if (string.Equals(
                 command.ProposalType,
@@ -142,7 +134,8 @@ public sealed class CreateProposalCommandHandler(
                     command.ScopeId,
                     profile.VoivodeshipCode,
                     profile.DistrictCode,
-                    profile.CommuneCode))
+                    profile.CommuneCode,
+                    profile.CityCode))
             {
                 throw new ForbiddenException("Możesz tworzyć propozycje wyłącznie we własnym obszarze terytorialnym.");
             }

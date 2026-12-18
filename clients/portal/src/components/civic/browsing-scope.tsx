@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { ChevronRight } from "lucide-react";
 import { useAuth } from "@/auth/use-auth";
 import {
+  getCity,
   getCommune,
   getElectoralDistrict,
   getMyCivicProfile,
@@ -20,7 +21,9 @@ export type BrowsingScope =
 
 /**
  * Territory breadcrumb for the signed-in user's own chain:
- * Polska | Lubuskie | Powiat Zielona Góra | Sulechów | Sejm nr …
+ * Polska | Lubuskie | Powiat Zielona Góra | Sulechów (miasto) | Sejm nr …
+ * A city segment appears only for multi-city communes (single-city communes
+ * hide their only locality and stop at the commune).
  * Clicking a segment sets the browsing scope for the host list page;
  * it never changes the user's registered Territory (ADR-0005 scope model).
  */
@@ -43,6 +46,16 @@ export function BrowsingScopeBar({
     queryKey: ["civic", "commune", profile.data?.communeCode],
     queryFn: () => getCommune(profile.data!.communeCode!),
     enabled: profile.data?.communeCode != null,
+    staleTime: 300_000,
+  });
+
+  const multiCity =
+    profile.data?.cityCode != null && (commune.data?.cityCount ?? 0) > 1;
+
+  const city = useQuery({
+    queryKey: ["civic", "city", profile.data?.cityCode],
+    queryFn: () => getCity(profile.data!.cityCode!),
+    enabled: isAuthenticated && multiCity,
     staleTime: 300_000,
   });
 
@@ -111,6 +124,17 @@ export function BrowsingScopeBar({
         scopeId: p.communeCode,
       },
       active: scope.mode === "specific" && scope.level === "Commune",
+    });
+  }
+  if (multiCity && p?.cityCode != null && city.data) {
+    segments.push({
+      label: city.data.name,
+      scope: {
+        mode: "specific",
+        level: "City",
+        scopeId: p.cityCode,
+      },
+      active: scope.mode === "specific" && scope.level === "City",
     });
   }
   if (p?.electoralDistrictId && district.data) {

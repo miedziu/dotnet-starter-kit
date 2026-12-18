@@ -32,7 +32,7 @@ public static class CivicDemoSeedData
 
     private const int DistrictCount = 41;
     private const int ZielonaGoraDistrictCode = 809;
-    private const int SulechowCommuneCode = 809063;
+    private const int SulechowCommuneCode = 809064;
     private const int ReferralPointVoteValue = 15;
 
     private sealed record ProposalTemplate(string Title, string Description);
@@ -152,21 +152,34 @@ public static class CivicDemoSeedData
 
         int lastSeedUserIntId = FirstSeedUserIntId + (DistrictCount * CandidatesPerDistrict) - 1;
 
-        // A territory (first commune of type <= 3) inside a powiat mapped to each district.
-        var territories = new Dictionary<int, (int VoivodeshipCode, int DistrictCode, int CommuneCode)>();
+        // A commune inside a powiat mapped to each district. Communes with a
+        // single SIMC locality get that city filled in automatically.
+        var territories = new Dictionary<int, (int VoivodeshipCode, int DistrictCode, int CommuneCode, int? CityCode)>();
         foreach (ElectoralDistrict district in districts)
         {
             var territory = await (
                 from d in dbContext.Districts.AsNoTracking()
                 join c in dbContext.Communes.AsNoTracking() on d.Id equals c.DistrictCode
-                where d.ElectoralDistrictId == district.Id && c.Type <= 3
+                where d.ElectoralDistrictId == district.Id
                 orderby c.Id
                 select new { VoivodeshipCode = d.VoivodeshipCode, DistrictCode = d.Id, CommuneCode = c.Id })
                 .FirstOrDefaultAsync(cancellationToken)
                 .ConfigureAwait(false);
             if (territory is not null)
             {
-                territories[district.Number] = (territory.VoivodeshipCode, territory.DistrictCode, territory.CommuneCode);
+                List<int> communeCities = await dbContext.Cities
+                    .AsNoTracking()
+                    .Where(city => city.CommuneCode == territory.CommuneCode)
+                    .OrderBy(city => city.Id)
+                    .Select(city => city.Id)
+                    .ToListAsync(cancellationToken)
+                    .ConfigureAwait(false);
+                int? cityCode = communeCities.Count == 1 ? communeCities[0] : null;
+                territories[district.Number] = (
+                    territory.VoivodeshipCode,
+                    territory.DistrictCode,
+                    territory.CommuneCode,
+                    cityCode);
             }
         }
 
@@ -215,12 +228,12 @@ public static class CivicDemoSeedData
             }
 
             (string firstName, string lastName) = CandidateNameFor(slot.Sequence);
-            (int voivodeshipCode, int districtCode, int communeCode) = territories[slot.District.Number];
+            (int voivodeshipCode, int districtCode, int communeCode, int? cityCode) = territories[slot.District.Number];
             var profile = CivicUserProfile.StartRegistration(
                 userIntId,
                 $"seed-demo-{userIntId}",
                 DateTime.UtcNow.AddYears(10));
-            profile.SetTerritory(voivodeshipCode, districtCode, communeCode, slot.District.Id);
+            profile.SetTerritory(voivodeshipCode, districtCode, communeCode, cityCode, slot.District.Id);
             profile.CompleteRegistration($"demo.candidate.{slot.Sequence + 1:000}", firstName, lastName);
             profilesToAdd.Add(profile);
         }
@@ -555,7 +568,7 @@ public static class CivicDemoSeedData
         // Powiat zielonogórski: templates 1-2 (protokoły, budżet powiatu).
         targets.Add((ProposalScopeLevel.District, ZielonaGoraDistrictCode, "powiat zielonogórski", 0));
         targets.Add((ProposalScopeLevel.District, ZielonaGoraDistrictCode, "powiat zielonogórski", 1));
-        // Gmina Sulechów: template 1 (protokoły).
+        // Gmina Sulechów (city part): template 1 (protokoły).
         targets.Add((ProposalScopeLevel.Commune, SulechowCommuneCode, "Sulechów", 0));
         return targets;
     }

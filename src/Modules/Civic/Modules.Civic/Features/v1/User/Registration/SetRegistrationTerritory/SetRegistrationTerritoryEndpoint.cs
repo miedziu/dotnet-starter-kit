@@ -10,9 +10,10 @@ namespace FSH.Modules.Civic.Features.v1.Registration.SetRegistrationTerritory;
 public sealed record SetRegistrationTerritoryRequest(
     int VoivodeshipCode,
     int DistrictCode,
-    int CommuneCode);
+    int? CommuneCode = null,
+    int? CityCode = null);
 
-/// <summary>Registration step 2: stores the chosen TERC unit.</summary>
+/// <summary>Registration step 2: stores the chosen territory.</summary>
 public static class SetRegistrationTerritoryEndpoint
 {
     internal static RouteHandlerBuilder MapSetRegistrationTerritoryEndpoint(this IEndpointRouteBuilder endpoints)
@@ -25,12 +26,13 @@ public static class SetRegistrationTerritoryEndpoint
                         token,
                         request.VoivodeshipCode,
                         request.DistrictCode,
-                        request.CommuneCode);
+                        request.CommuneCode,
+                        request.CityCode);
 
                     return Results.Ok(await mediator.Send(command, ct));
                 })
             .WithName("SetRegistrationTerritory")
-            .WithSummary("Store the chosen TERC unit (JWT + X-Registration-Token)")
+            .WithSummary("Store the chosen territory (JWT + X-Registration-Token)")
             .RequireAuthorization();
     }
 }

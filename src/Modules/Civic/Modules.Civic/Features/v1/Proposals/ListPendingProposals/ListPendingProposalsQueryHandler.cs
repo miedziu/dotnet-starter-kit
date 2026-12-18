@@ -57,6 +57,7 @@ public sealed class ListPendingProposalsQueryHandler(
             int voivodeshipCode = viewer.VoivodeshipCode ?? -1;
             int districtCode = viewer.DistrictCode ?? -1;
             int communeCode = viewer.CommuneCode ?? -1;
+            int cityCode = viewer.CityCode ?? -1;
 
             proposals = proposals.Where(p =>
                 p.AuthorUserIntId == viewerIntId ||
@@ -64,7 +65,8 @@ public sealed class ListPendingProposalsQueryHandler(
                     (p.ScopeLevel == ProposalScopeLevel.Country ||
                         (p.ScopeLevel == ProposalScopeLevel.Voivodeship && p.ScopeId == voivodeshipCode) ||
                         (p.ScopeLevel == ProposalScopeLevel.District && p.ScopeId == districtCode) ||
-                        (p.ScopeLevel == ProposalScopeLevel.Commune && p.ScopeId == communeCode))));
+                        (p.ScopeLevel == ProposalScopeLevel.Commune && p.ScopeId == communeCode) ||
+                        (p.ScopeLevel == ProposalScopeLevel.City && p.ScopeId == cityCode))));
         }
 
         proposals = proposals.OrderByDescending(p => p.CreatedAtUtc);

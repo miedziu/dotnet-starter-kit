@@ -28,14 +28,15 @@ internal static class ProposalScope
         int scopeId,
         int? voivodeshipCode,
         int? districtCode,
-        int? communeCode) =>
+        int? communeCode,
+        int? cityCode) =>
         scopeLevel switch
         {
             ProposalScopeLevel.Country => true,
             ProposalScopeLevel.Voivodeship => voivodeshipCode == scopeId,
             ProposalScopeLevel.District => districtCode == scopeId,
             ProposalScopeLevel.Commune => communeCode == scopeId,
-            // City is a future level below Commune; until it exists nothing is in a city scope.
+            ProposalScopeLevel.City => cityCode == scopeId,
             _ => false,
         };
 
@@ -46,5 +47,6 @@ internal static class ProposalScope
             proposal.ScopeId,
             profile.VoivodeshipCode,
             profile.DistrictCode,
-            profile.CommuneCode);
+            profile.CommuneCode,
+            profile.CityCode);
 }

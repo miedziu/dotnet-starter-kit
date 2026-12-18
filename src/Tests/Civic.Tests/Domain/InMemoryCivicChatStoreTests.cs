@@ -119,4 +119,29 @@ public sealed class InMemoryCivicChatStoreTests
             Directory.Delete(directory, recursive: true);
         }
     }
+
+    [Fact]
+    public void Persisted_City_Rooms_Use_A_City_Prefixed_File_And_Reload_After_Restart()
+    {
+        string directory = Directory.CreateTempSubdirectory("civic-chat-").FullName;
+        try
+        {
+            var store = new InMemoryCivicChatStore(directory);
+            Append(store, "city:809065", "guid-c", "Celina", 9, "witaj miasto", T0);
+
+            string cityPath = Path.Combine(directory, "city-0809065.csv");
+            File.Exists(cityPath).ShouldBeTrue();
+
+            var reloaded = new InMemoryCivicChatStore(directory);
+            var messages = reloaded.GetMessages("city:809065");
+            messages.ShouldHaveSingleItem();
+            messages[0].Text.ShouldBe("witaj miasto");
+            messages[0].AuthorId.ShouldBe("9");
+            messages[0].SentAtUtc.ShouldBe(T0);
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
 }

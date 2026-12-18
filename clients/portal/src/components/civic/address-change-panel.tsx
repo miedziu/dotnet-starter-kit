@@ -4,6 +4,7 @@ import { Home, Loader2, ShieldAlert, Star } from "lucide-react";
 import { toast } from "sonner";
 import {
   changeMyTerritory,
+  getCity,
   getCommune,
   getMyCivicProfile,
   setUserReputation,
@@ -68,14 +69,16 @@ export function AddressChangePanel() {
     return () => clearInterval(timer);
   }, [blocked]);
 
-  // Seed the selects from the fetched profile once it lands.
+  // Seed the selects from the fetched profile once it lands. Commune and city
+  // are optional: a profile may stop at the district.
   const initialTriple = useMemo<TerritoryTriple | null>(() => {
     const p = profile.data;
-    if (!p?.voivodeshipCode || !p.districtCode || !p.communeCode) return null;
+    if (!p?.voivodeshipCode || !p.districtCode) return null;
     return {
       voivodeshipCode: p.voivodeshipCode,
       districtCode: p.districtCode,
-      communeCode: p.communeCode,
+      communeCode: p.communeCode ?? 0,
+      cityCode: p.cityCode ?? 0,
     };
   }, [profile.data]);
 
@@ -86,8 +89,21 @@ export function AddressChangePanel() {
     staleTime: 30 * 60_000,
   });
 
+  const currentCity = useQuery({
+    queryKey: ["civic", "city", profile.data?.cityCode],
+    queryFn: () => getCity(profile.data!.cityCode!),
+    enabled: Boolean(profile.data?.cityCode),
+    staleTime: 30 * 60_000,
+  });
+
   const changeTerritory = useMutation({
-    mutationFn: (next: TerritoryTriple) => changeMyTerritory(next),
+    mutationFn: (next: TerritoryTriple) =>
+      changeMyTerritory({
+        voivodeshipCode: next.voivodeshipCode,
+        districtCode: next.districtCode,
+        communeCode: next.communeCode || null,
+        cityCode: next.cityCode || null,
+      }),
     onSuccess: () => {
       toast.success(t("civic.address.saved"));
       void queryClient.invalidateQueries({ queryKey: ["civic", "profile"] });
@@ -113,19 +129,24 @@ export function AddressChangePanel() {
     initialTriple !== null &&
     selected.voivodeshipCode === initialTriple.voivodeshipCode &&
     selected.districtCode === initialTriple.districtCode &&
-    selected.communeCode === initialTriple.communeCode;
+    selected.communeCode === initialTriple.communeCode &&
+    selected.cityCode === initialTriple.cityCode;
   const complete =
     selected !== null &&
     selected.voivodeshipCode > 0 &&
-    selected.districtCode > 0 &&
-    selected.communeCode > 0;
+    selected.districtCode > 0;
 
   const currentTerritoryName = (p: CivicProfileDto | undefined): string => {
     if (!p?.voivodeshipCode) return "—";
     const voivodeship = voivodeshipName(p.voivodeshipCode) ?? String(p.voivodeshipCode);
     const district = districtName(p.districtCode) ?? String(p.districtCode ?? "");
-    const commune = currentCommune.data?.name ?? String(p.communeCode ?? "");
-    return `${commune}, ${district}, ${voivodeship}`;
+    const commune = p.communeCode
+      ? (currentCommune.data?.name ?? String(p.communeCode))
+      : null;
+    const city = p.cityCode
+      ? (currentCity.data?.name ?? String(p.cityCode))
+      : null;
+    return [city, commune, district, voivodeship].filter(Boolean).join(", ");
   };
 
   return (
@@ -172,7 +193,14 @@ export function AddressChangePanel() {
         ) : null}
 
         <TerritoryTripleSelect
-          value={selected ?? { voivodeshipCode: 0, districtCode: 0, communeCode: 0 }}
+          value={
+            selected ?? {
+              voivodeshipCode: 0,
+              districtCode: 0,
+              communeCode: 0,
+              cityCode: 0,
+            }
+          }
           onChange={setTriple}
           disabled={blocked || profile.isLoading}
         />

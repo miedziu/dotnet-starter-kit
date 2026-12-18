@@ -44,7 +44,7 @@ public sealed class CivicDemoSeedDataTests
         proposals.Count(p => p.ScopeLevel == ProposalScopeLevel.Country && p.IsPublished).ShouldBe(7);
         proposals.Count(p => p.ScopeLevel == ProposalScopeLevel.Voivodeship && p.IsPublished).ShouldBe(16 * 7);
         proposals.Count(p => p.ScopeLevel == ProposalScopeLevel.District && p.ScopeId == 809).ShouldBe(2);
-        proposals.Count(p => p.ScopeLevel == ProposalScopeLevel.Commune && p.ScopeId == 809063).ShouldBe(1);
+        proposals.Count(p => p.ScopeLevel == ProposalScopeLevel.Commune && p.ScopeId == 809064).ShouldBe(1);
     }
 
     [Fact]

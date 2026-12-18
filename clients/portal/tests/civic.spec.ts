@@ -299,6 +299,7 @@ test("referral links accumulate in the browser, banner names the most recent ref
   await page.getByLabel("E-mail").fill("carol@example.com");
   await page.getByLabel("Hasło", { exact: true }).fill("password-123");
   await page.getByLabel("Potwierdź hasło").fill("password-123");
+  await page.locator('input[type="checkbox"]').check();
   await page.getByRole("button", { name: "Dalej" }).click();
 
   // Step 1 submission advances the wizard to the territory step.
@@ -365,9 +366,18 @@ test("profile highlights the last stored referrer user, decrements once, and off
       },
     }),
   );
-  await page.route("**/api/v1/civic/territories/communes/**", (route) =>
+  await page.route("**/api/v1/civic/territories/communes/201011/cities", (route) =>
+    route.fulfill({ json: [] }),
+  );
+  await page.route("**/api/v1/civic/territories/communes/201011", (route) =>
     route.fulfill({
-      json: { code: 201011, districtCode: 201, name: "Bolesławiec", type: 1 },
+      json: {
+        code: 201011,
+        districtCode: 201,
+        name: "Bolesławiec",
+        type: 1,
+        cityCount: 1,
+      },
     }),
   );
   await page.route("**/api/v1/civic/points/me", (route) =>
@@ -480,4 +490,298 @@ test("login page shows external provider buttons when the API configures them", 
   await expect(
     page.getByRole("button", { name: "Kontynuuj przez mObywatel / login.gov.pl" }),
   ).toBeVisible();
+});
+
+async function mockTerritoryFixtures(page: Page) {
+  await page.route("**/api/v1/civic/territories/districts/809/communes", (route) =>
+    route.fulfill({
+      json: [
+        { code: 809064, districtCode: 809, name: "Sulechów (miasto)", type: 4, cityCount: 1 },
+        {
+          code: 809065,
+          districtCode: 809,
+          name: "Sulechów (obszar wiejski)",
+          type: 5,
+          cityCount: 2,
+        },
+      ],
+    }),
+  );
+  await page.route("**/api/v1/civic/territories/communes/809064/cities", (route) =>
+    route.fulfill({
+      json: [{ code: 8090641, communeCode: 809064, name: "Sulechów", kind: 96 }],
+    }),
+  );
+  await page.route("**/api/v1/civic/territories/communes/809065/cities", (route) =>
+    route.fulfill({
+      json: [
+        { code: 8090651, communeCode: 809065, name: "Kruszyna", kind: 1 },
+        { code: 8090652, communeCode: 809065, name: "Mozów", kind: 1 },
+      ],
+    }),
+  );
+  await page.route("**/api/v1/civic/territories/communes/809064", (route) =>
+    route.fulfill({
+      json: {
+        code: 809064,
+        districtCode: 809,
+        name: "Sulechów (miasto)",
+        type: 4,
+        cityCount: 1,
+      },
+    }),
+  );
+  await page.route("**/api/v1/civic/territories/communes/809065", (route) =>
+    route.fulfill({
+      json: {
+        code: 809065,
+        districtCode: 809,
+        name: "Sulechów (obszar wiejski)",
+        type: 5,
+        cityCount: 2,
+      },
+    }),
+  );
+  await page.route("**/api/v1/civic/territories/cities/8090641", (route) =>
+    route.fulfill({
+      json: { code: 8090641, communeCode: 809064, name: "Sulechów", kind: 96 },
+    }),
+  );
+  await page.route("**/api/v1/civic/territories/cities/8090652", (route) =>
+    route.fulfill({
+      json: { code: 8090652, communeCode: 809065, name: "Mozów", kind: 1 },
+    }),
+  );
+}
+
+async function reachRegistrationTerritoryStep(page: Page): Promise<void> {
+  await mockCivicApi(page);
+  await mockTerritoryFixtures(page);
+  await page.route("**/api/v1/civic/registration/step1", (route) =>
+    route.fulfill({
+      json: {
+        userId: "55555555-5555-5555-5555-555555555555",
+        registrationToken: "registration-token",
+        accessToken: fakeJwt(),
+        refreshToken: "refresh-token",
+        accessTokenExpiresAt: new Date(Date.now() + 3600_000).toISOString(),
+        refreshTokenExpiresAt: new Date(Date.now() + 86400_000).toISOString(),
+      },
+    }),
+  );
+  await page.goto("/rejestracja");
+  await page.getByLabel("E-mail").fill("carol@example.com");
+  await page.getByLabel("Hasło", { exact: true }).fill("password-123");
+  await page.getByLabel("Potwierdź hasło").fill("password-123");
+  await page.locator('input[type="checkbox"]').check();
+  await page.getByRole("button", { name: "Dalej" }).click();
+  await expect(page.locator("#reg-woj")).toBeVisible();
+}
+
+test("registration auto-fills and locks the only city of a single-city commune", async ({
+  page,
+}) => {
+  let step2Body: Record<string, unknown> | null = null;
+  await reachRegistrationTerritoryStep(page);
+  await page.route("**/api/v1/civic/registration/step2", async (route) => {
+    step2Body = route.request().postDataJSON() as Record<string, unknown>;
+    await route.fulfill({ json: {} });
+  });
+
+  await page.locator("#reg-woj").selectOption("8");
+  await page.locator("#reg-powiat").selectOption("809");
+  await page.locator("#reg-gmina").selectOption("809064");
+
+  await expect(page.locator("#reg-miasto")).toHaveValue("8090641");
+  await expect(page.locator("#reg-miasto")).toBeDisabled();
+
+  await page.getByRole("button", { name: "Dalej" }).click();
+  await expect(page.locator("#reg-username")).toBeVisible();
+  expect(step2Body).toMatchObject({
+    voivodeshipCode: 8,
+    districtCode: 809,
+    communeCode: 809064,
+    cityCode: 8090641,
+  });
+});
+
+test("registration lets a multi-city commune pick an optional city", async ({ page }) => {
+  let step2Body: Record<string, unknown> | null = null;
+  await reachRegistrationTerritoryStep(page);
+  await page.route("**/api/v1/civic/registration/step2", async (route) => {
+    step2Body = route.request().postDataJSON() as Record<string, unknown>;
+    await route.fulfill({ json: {} });
+  });
+
+  await page.locator("#reg-woj").selectOption("8");
+  await page.locator("#reg-powiat").selectOption("809");
+  await page.locator("#reg-gmina").selectOption("809065");
+
+  await expect(page.locator("#reg-miasto")).toBeEnabled();
+  await expect(page.locator("#reg-miasto option")).toHaveText([
+    "Wybierz miejscowość",
+    "Kruszyna",
+    "Mozów",
+  ]);
+  await page.locator("#reg-miasto").selectOption("8090652");
+
+  await page.getByRole("button", { name: "Dalej" }).click();
+  await expect(page.locator("#reg-username")).toBeVisible();
+  expect(step2Body).toMatchObject({
+    voivodeshipCode: 8,
+    districtCode: 809,
+    communeCode: 809065,
+    cityCode: 8090652,
+  });
+});
+
+test("registration accepts a district without a commune or city", async ({ page }) => {
+  let step2Body: Record<string, unknown> | null = null;
+  await reachRegistrationTerritoryStep(page);
+  await page.route("**/api/v1/civic/registration/step2", async (route) => {
+    step2Body = route.request().postDataJSON() as Record<string, unknown>;
+    await route.fulfill({ json: {} });
+  });
+
+  await page.locator("#reg-woj").selectOption("8");
+  await page.locator("#reg-powiat").selectOption("809");
+  await page.getByRole("button", { name: "Dalej" }).click();
+
+  await expect(page.locator("#reg-username")).toBeVisible();
+  expect(step2Body).toMatchObject({
+    voivodeshipCode: 8,
+    districtCode: 809,
+    communeCode: null,
+    cityCode: null,
+  });
+});
+
+test("city unit page opens a chat for a multi-city locality", async ({ page }) => {
+  await mockCivicApi(page);
+  await mockTerritoryFixtures(page);
+  await page.route("**/api/v1/civic/chat/city/8090652/messages", (route) =>
+    route.fulfill({
+      json: {
+        roomKey: "city:8090652",
+        roomKind: "city",
+        roomId: "8090652",
+        roomName: "Mozów",
+        canPost: false,
+        messages: [],
+      },
+    }),
+  );
+
+  await page.goto("/rejony/miasto/8090652");
+
+  await expect(page.getByRole("heading", { name: "Mozów", exact: true })).toBeVisible();
+  await expect(page.locator("header p").first()).toContainText("Miejscowość");
+  await expect(page).toHaveURL(/\/rejony\/miasto\/8090652$/);
+});
+
+test("a single-city locality redirects to its commune page", async ({ page }) => {
+  await mockCivicApi(page);
+  await mockTerritoryFixtures(page);
+  await page.route("**/api/v1/civic/chat/commune/809064/messages", (route) =>
+    route.fulfill({
+      json: {
+        roomKey: "commune:809064",
+        roomKind: "commune",
+        roomId: "809064",
+        roomName: "Sulechów (miasto)",
+        canPost: false,
+        messages: [],
+      },
+    }),
+  );
+
+  await page.goto("/rejony/miasto/8090641");
+
+  await expect(page).toHaveURL(/\/rejony\/gmina\/809064$/);
+  await expect(
+    page.getByRole("heading", { name: "Sulechów (miasto)", exact: true }),
+  ).toBeVisible();
+});
+
+async function mockSignedInWithProfile(
+  page: Page,
+  profile: Record<string, unknown>,
+): Promise<void> {
+  const token = fakeJwt();
+  await page.addInitScript(
+    (accessToken) => {
+      localStorage.setItem("fsh.portal.accessToken", accessToken);
+      localStorage.setItem("fsh.portal.refreshToken", "refresh-token");
+      localStorage.setItem("fsh.portal.tenant", "root");
+      localStorage.setItem("fsh.portal.permissions", "[]");
+    },
+    token,
+  );
+  await page.route("**/api/v1/identity/permissions", (route) => route.fulfill({ json: [] }));
+  await page.route("**/api/v1/identity/profile", (route) =>
+    route.fulfill({
+      json: {
+        id: "55555555-5555-5555-5555-555555555555",
+        userName: "carol",
+        firstName: "Carol",
+        lastName: "Example",
+        email: "carol@example.com",
+        isActive: true,
+        emailConfirmed: true,
+      },
+    }),
+  );
+  await page.route("**/api/v1/civic/profile/me", (route) =>
+    route.fulfill({
+      json: {
+        userId: "55555555-5555-5555-5555-555555555555",
+        userName: "carol",
+        displayName: "Carol Example",
+        firstName: "Carol",
+        lastName: "Example",
+        isRegistrationComplete: true,
+        voivodeshipCode: 8,
+        districtCode: 809,
+        electoralDistrictId: "11111111-1111-1111-1111-111111111111",
+        reputation: 1,
+        addressChangeCount: 0,
+        lastAddressChangeDateUtc: null,
+        addressChangeBlockedUntilUtc: null,
+        nextProposalAllowedAtUtc: null,
+        proposalVotesPublicByDefault: false,
+        candidateVotesPublicByDefault: false,
+        ...profile,
+      },
+    }),
+  );
+}
+
+test("browsing scope shows the city segment for a multi-city commune", async ({ page }) => {
+  await mockCivicApi(page);
+  await mockTerritoryFixtures(page);
+  await mockSignedInWithProfile(page, {
+    communeCode: 809065,
+    cityCode: 8090652,
+  });
+
+  await page.goto("/postulaty");
+
+  await expect(page.getByRole("button", { name: "Mozów" })).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Sulechów (obszar wiejski)" }),
+  ).toBeVisible();
+});
+
+test("browsing scope hides the city segment for a single-city commune", async ({ page }) => {
+  await mockCivicApi(page);
+  await mockTerritoryFixtures(page);
+  await mockSignedInWithProfile(page, {
+    communeCode: 809064,
+    cityCode: 8090641,
+  });
+
+  await page.goto("/postulaty");
+
+  await expect(page.getByRole("button", { name: "Sulechów (miasto)" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Sulechów", exact: true })).toHaveCount(0);
 });

@@ -6,16 +6,9 @@ import { VOIVODESHIPS, districtName, districtsOf, voivodeshipName } from "@/data
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { t } from "@/locales/pl";
+import { t, type StringKey } from "@/locales/pl";
 
-type UnitTypeKey =
-  | "civic.units.typeUrban"
-  | "civic.units.typeRural"
-  | "civic.units.typeUrbanRural"
-  | "civic.units.typeCity"
-  | "civic.units.typeRuralArea";
-
-function typeKey(type: number): UnitTypeKey {
+function typeKey(type: number): StringKey {
   switch (type) {
     case 1:
       return "civic.units.typeUrban";
@@ -25,8 +18,14 @@ function typeKey(type: number): UnitTypeKey {
       return "civic.units.typeUrbanRural";
     case 4:
       return "civic.units.typeCity";
-    default:
+    case 5:
       return "civic.units.typeRuralArea";
+    case 8:
+      return "civic.units.typeDistrict";
+    case 9:
+      return "civic.units.typeDelegatura";
+    default:
+      return "civic.units.typeOther";
   }
 }
 

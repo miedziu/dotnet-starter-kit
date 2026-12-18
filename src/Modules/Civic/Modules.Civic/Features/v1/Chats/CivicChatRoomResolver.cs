@@ -1,6 +1,7 @@
 using FSH.Framework.Core.Context;
 using FSH.Framework.Shared.Constants;
 using FSH.Modules.Civic.Data;
+using FSH.Modules.Civic.Domain;
 using FSH.Modules.Civic.Features.v1.Profiles;
 using Microsoft.EntityFrameworkCore;
 
@@ -20,14 +21,14 @@ public sealed record ChatRoomContext(
 /// <summary>
 /// Turns a <c>(kind, id)</c> route pair into a concrete room. Reading is public;
 /// posting is limited to admins and to the caller's own voivodeship, powiat,
-/// commune and electoral district.
+/// commune, city (multi-city communes only) and electoral district.
 /// </summary>
 public sealed class CivicChatRoomResolver(
     CivicDbContext dbContext,
     ICurrentUser currentUser,
     ICivicProfileIntIdResolver profileResolver)
 {
-    public static readonly string[] Kinds = ["voivodeship", "district", "commune", "electoral"];
+    public static readonly string[] Kinds = ["voivodeship", "district", "commune", "city", "electoral"];
 
     public async Task<ChatRoomContext?> ResolveAsync(
         string kind,
@@ -48,6 +49,7 @@ public sealed class CivicChatRoomResolver(
         int? voivodeshipCode = null;
         int? districtCode = null;
         int? communeCode = null;
+        int? cityCode = null;
         Guid? electoralDistrictId = null;
         bool isRegistrationComplete = false;
         int userIntId = 0;
@@ -65,6 +67,7 @@ public sealed class CivicChatRoomResolver(
                 voivodeshipCode = profile.VoivodeshipCode;
                 districtCode = profile.DistrictCode;
                 communeCode = profile.CommuneCode;
+                cityCode = profile.CityCode;
                 electoralDistrictId = profile.ElectoralDistrictId;
                 userIntId = profile.Id;
             }
@@ -117,6 +120,24 @@ public sealed class CivicChatRoomResolver(
                         .ConfigureAwait(false)
                     ?? $"Gmina {code}";
                 isOwnUnit = communeCode == code;
+                break;
+            }
+
+            case "city":
+            {
+                if (!int.TryParse(normalizedId, out int code)) return null;
+                City? city = await dbContext.Cities
+                    .AsNoTracking()
+                    .FirstOrDefaultAsync(c => c.Id == code, cancellationToken)
+                    .ConfigureAwait(false);
+                name = city?.Name ?? $"Miejscowość {code}";
+                bool multiCity = city is not null
+                    && await dbContext.Cities
+                        .AnyAsync(
+                            c => c.CommuneCode == city.CommuneCode && c.Id != city.Id,
+                            cancellationToken)
+                        .ConfigureAwait(false);
+                isOwnUnit = multiCity && cityCode == code;
                 break;
             }
 
