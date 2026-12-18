@@ -159,31 +159,45 @@ public static class TercSeed
                     .ConfigureAwait(false);
                 Snapshot snapshot = ParseTerc(tercLines);
                 // A commune is a Territory only when it contains at least one
-                // city-level locality. TERC's aggregate urban-rural row (RODZ=3)
-                // has no SIMC rows, so it is dropped; its RODZ=4/5 parts stay.
+                // city-level locality (SIMC row). TERC's aggregate urban-rural
+                // row (RODZ=3) has no localities of its own, and any gmina
+                // without a matching SIMC row is skipped so empty gminas never
+                // reach the normalised Communes table. When no commune matches
+                // (SIMC data missing or the snapshots do not overlap), the
+                // whole territory import is skipped and the tables stay empty,
+                // so a later run with complete reference data can retry instead
+                // of being blocked by partially seeded voivodeships/districts.
                 IReadOnlyList<(int Code, int DistrictCode, string Name, int Type)> communes =
-                    cityRows.Count == 0
-                        ? snapshot.Communes
-                        : [.. snapshot.Communes.Where(c => communeCodesWithCities.Contains(c.Code))];
+                    [.. snapshot.Communes.Where(c => communeCodesWithCities.Contains(c.Code))];
 
-                dbContext.Voivodeships.AddRange(
-                    snapshot.Voivodeships.Select(v => Voivodeship.Create(v.Code, v.Name)));
-                dbContext.Districts.AddRange(
-                    snapshot.Districts.Select(d => District.Create(d.Code, d.VoivodeshipCode, d.Name)));
-                dbContext.Communes.AddRange(
-                    communes.Select(c => Commune.Create(c.Code, c.DistrictCode, c.Name, c.Type)));
-
-                await dbContext.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
-                await InsertRawRowsAsync(dbContext, snapshot.Raw, logger, cancellationToken)
-                    .ConfigureAwait(false);
-
-                if (logger.IsEnabled(LogLevel.Information))
+                if (communes.Count == 0)
                 {
-                    logger.LogInformation(
-                        "[Civic] imported {Voivodeships} voivodeships, {Districts} districts, {Communes} communes",
-                        snapshot.Voivodeships.Count,
-                        snapshot.Districts.Count,
-                        communes.Count);
+                    logger.LogWarning(
+                        "[Civic] no TERC communes contain a SIMC locality ({Communes} TERC communes, {CityRows} SIMC rows); territory tables left empty.",
+                        snapshot.Communes.Count,
+                        cityRows.Count);
+                }
+                else
+                {
+                    dbContext.Voivodeships.AddRange(
+                        snapshot.Voivodeships.Select(v => Voivodeship.Create(v.Code, v.Name)));
+                    dbContext.Districts.AddRange(
+                        snapshot.Districts.Select(d => District.Create(d.Code, d.VoivodeshipCode, d.Name)));
+                    dbContext.Communes.AddRange(
+                        communes.Select(c => Commune.Create(c.Code, c.DistrictCode, c.Name, c.Type)));
+
+                    await dbContext.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+                    await InsertRawRowsAsync(dbContext, snapshot.Raw, logger, cancellationToken)
+                        .ConfigureAwait(false);
+
+                    if (logger.IsEnabled(LogLevel.Information))
+                    {
+                        logger.LogInformation(
+                            "[Civic] imported {Voivodeships} voivodeships, {Districts} districts, {Communes} communes",
+                            snapshot.Voivodeships.Count,
+                            snapshot.Districts.Count,
+                            communes.Count);
+                    }
                 }
             }
         }
