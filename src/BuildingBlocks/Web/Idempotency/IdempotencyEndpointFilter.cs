@@ -247,6 +247,11 @@ public sealed class IdempotencyEndpointFilter : IEndpointFilter
 
             if (captured.Body.Length > 0)
             {
+                // HttpResponseStream may ignore the token it is handed (TestServer's in-memory
+                // response body does), so make the disconnect contract explicit: never write to a
+                // client that is gone. The response is already stored at this point, which is the
+                // whole reason the store is sequenced ahead of the socket write.
+                httpContext.RequestAborted.ThrowIfCancellationRequested();
                 await httpContext.Response.Body.WriteAsync(captured.Body, httpContext.RequestAborted).ConfigureAwait(false);
             }
 
@@ -366,6 +371,9 @@ public sealed class IdempotencyEndpointFilter : IEndpointFilter
 
         if (cached.Body.Length > 0)
         {
+            // Same disconnect check as the first response: the entry exists either way, and a
+            // stream that ignores the token must not turn a gone client into a silent success.
+            httpContext.RequestAborted.ThrowIfCancellationRequested();
             await httpContext.Response.Body.WriteAsync(cached.Body, httpContext.RequestAborted).ConfigureAwait(false);
         }
 

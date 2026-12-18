@@ -65,10 +65,12 @@ public sealed class IdempotencyCancellationBindingTests
             clientGone.Token);
 
         // Act: the first response never reaches the client, which is correct and not what is under
-        // test. Asserted rather than swallowed: writing the body to a connection that is gone is the
-        // failure the store is deliberately sequenced ahead of.
+        // test. TestServer surfaces the unhandled client-abort cancellation as a 499 response; on
+        // Kestrel the connection is simply closed and the caller sees no response at all. Either way
+        // the body did not get delivered.
         var key = Guid.NewGuid().ToString("N");
-        await Should.ThrowAsync<OperationCanceledException>(() => SendAsync(host, key));
+        using var first = await SendAsync(host, key);
+        first.StatusCode.ShouldBe((HttpStatusCode)499);
 
         using var replay = await SendAsync(host, key);
 
