@@ -22,7 +22,6 @@ public sealed class GetCommuneByCodeQueryHandler(CivicDbContext dbContext)
             .Select(c => new
             {
                 c.Id,
-                c.DistrictCode,
                 c.Name,
                 c.Type,
                 CityCount = dbContext.Cities.Count(city => city.CommuneCode == c.Id),
@@ -31,10 +30,12 @@ public sealed class GetCommuneByCodeQueryHandler(CivicDbContext dbContext)
             .ConfigureAwait(false)
             ?? throw new NotFoundException($"Nie znaleziono gminy {query.Code}.");
 
+        int districtCode = row.Id / 1000;
+
         int sameNameCount = await dbContext.Communes
             .AsNoTracking()
             .CountAsync(
-                c => c.DistrictCode == row.DistrictCode
+                c => c.DistrictCode == districtCode
                     && c.Name == row.Name
                     && dbContext.Cities.Any(city => city.CommuneCode == c.Id),
                 cancellationToken)
@@ -42,7 +43,6 @@ public sealed class GetCommuneByCodeQueryHandler(CivicDbContext dbContext)
 
         return new CommuneDto(
             row.Id,
-            row.DistrictCode,
             CommuneLabels.Format(row.Name, row.Type, sameNameCount > 1),
             row.Type,
             row.CityCount);

@@ -27,7 +27,6 @@ public sealed class GetCommunesByDistrictQueryHandler(CivicDbContext dbContext)
             .Select(c => new
             {
                 c.Id,
-                c.DistrictCode,
                 c.Name,
                 c.Type,
                 CityCount = dbContext.Cities.Count(city => city.CommuneCode == c.Id),
@@ -47,7 +46,6 @@ public sealed class GetCommunesByDistrictQueryHandler(CivicDbContext dbContext)
         [
             .. rows.Select(r => new CommuneDto(
                 r.Id,
-                r.DistrictCode,
                 CommuneLabels.Format(r.Name, r.Type, duplicateNames.Contains(r.Name)),
                 r.Type,
                 r.CityCount)),
